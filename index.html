@@ -1117,7 +1117,7 @@
       { id: 'slopeField', label: 'slopeField', descZh: '微分斜率场', descEn: 'Slope Field', pre: 'slopeField(', suf: ')', hintZh: "slopeField(dy/dx = x - y, [0, 1]) 或 (f, x, x1, x2, y, y1, y2, [[0,1],[0,-1]])", hintEn: 'slopeField(dy/dx = x - y, [0, 1]) or (f, x, x1, x2, y, y1, y2, [[0,1],[0,-1]])' },
       { id: 'odeVectorField', label: 'odeVecFld', descZh: 'ODE 矢量场', descEn: 'ODE Vec Field', pre: 'odeVectorField(', suf: ')', hintZh: "odeVectorField(dy/dx = x - y, [0, 1]) | 二阶相平面 (y''+sin(y)=0, [1,0]) | 系统 ([y,-x], [1,0])", hintEn: "odeVectorField(dy/dx = x - y, [0, 1]) | phase (y''+sin(y)=0, [1,0]) | system ([y,-x], [1,0])" },
       { id: 'odeSystem', label: 'odeSystem', descZh: '耦合 ODE 相图', descEn: 'ODE System', pre: 'odeSystem(', suf: ')', hintZh: 'odeSystem("y", "-x", t, [1, 0], [0, 10])  RK4 二维微分方程组与相平面', hintEn: 'odeSystem(dx, dy, t, [x0, y0] [, [t0, t1]])  Coupled ODE phase portrait' },
-      { id: 'eulerMethod', label: 'eulerMethod', descZh: '欧拉数值法', descEn: 'Euler Method', pre: 'eulerMethod(', suf: ')', hintZh: 'eulerMethod(dy/dx = x + y, 0, 1, 0.2, 5) 或 target: eulerMethod(dy/dx = x + y, [0, 1], 1, 5)', hintEn: 'eulerMethod(dy/dx = x + y, 0, 1, 0.2, 5) or (eq, [x0, y0], xEnd, n)' },
+      { id: 'eulerMethod', label: 'eulerMethod', descZh: '欧拉数值法', descEn: 'Euler Method', pre: 'eulerMethod(', suf: ')', hintZh: 'eulerMethod(dy/dx = x + y, 0, 1, 0.2, 5) 或 (eq, [x0, y0], xEnd, h|n)', hintEn: 'eulerMethod(dy/dx = x + y, 0, 1, 0.2, 5) or (eq, [x0, y0], xEnd, h|n)' },
       { id: 'arcLength', label: 'arcLength', descZh: '曲线弧长', descEn: 'Arc Length', pre: 'arcLength(', suf: ')', hintZh: 'arcLength(x^(3/2), x, 0, 4)', hintEn: 'arcLength(x^(3/2), x, 0, 4)' },
       { id: 'doubleInt', tex: '\\iint_D f\\,\\mathrm{d}A', descZh: '二重积分', descEn: 'Double Int', pre: 'doubleInt(', suf: ')', hintZh: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  支持变限如 y: [0, 1-x] 与 3D 曲面', hintEn: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  Supports variable bounds & 3D surface' },
       { id: 'tripleInt', tex: '\\iiint_V f\\,\\mathrm{d}V', descZh: '三重积分', descEn: 'Triple Int', pre: 'tripleInt(', suf: ')', hintZh: 'tripleInt(x*y*z, x, 0, 1, y, 0, 2, z, 0, 3)  支持变限四面体如 1-x, 1-x-y', hintEn: 'tripleInt(f, x, x1, x2, y, y1, y2, z, z1, z2)  Supports variable bounds' },
@@ -1431,7 +1431,7 @@
     'det', 'inv', 'eigs', 'transpose', 'trace', 'norm', 'dot', 'cross', 'unitV', 'vecAngle', 'vecProj', 'vecAnalyze', 'luDecomp', 'qrDecomp', 'svd', 'svdDecomp',
     'Re', 'Im', 'Arg', 'arg', 'Mod', 'Res', 'residue', 'conj', 're', 'im',
     'diff', 'integrate', 'defint', 'limit', 'sum', 'prod', 'product', 'taylor', 'ode', 'odeSystem', 'laplace', 'invLaplace', 'fourier', 'ifourier', 'fft', 'ifft',
-    'slopeField', 'odeVectorField', 'dirField', 'directionField', 'phaseField', 'eulerMethod', 'arcLength', 'doubleInt', 'tripleInt', 'lineInt', 'surfaceInt', 'jacobian', 'fourierSeries', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'divCurl', 'rref', 'markov',
+    'slopeField', 'odeVectorField', 'dirField', 'directionField', 'phaseField', 'eulerMethod', 'euler', 'arcLength', 'doubleInt', 'tripleInt', 'lineInt', 'surfaceInt', 'jacobian', 'fourierSeries', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'divCurl', 'rref', 'markov',
     'dijkstra', 'mst', 'routeInspect', 'chinesePostman', 'criticalPath', 'cpa', 'simplex', 'maxFlow', 'binPack', 'sortAlgo', 'assignProb', 'hungarian', 'tsp', 'recurrence', 'truthTable',
     'solve', 'csolve', 'argand', 'polarForm', 'complex', 'ineq', 'inequality', 'nsolve', 'completeSquare', 'conic', 'linProg', 'propFrac', 'crt', 'factor', 'expand', 'simplify', 'partfrac',
     'plot', 'plot3d', 'parametric', 'implicit', 'implicit3d', 'vectorField', 'polar', 'scatter', 'slider',
@@ -2353,27 +2353,31 @@
       return wrap(`sum(${f}, ${k}, ${a}, ${b})`);
     }
 
-    if (/欧拉(?:数值)?法|euler(?:'s)?\s*method/i.test(core) && !/^eulerMethod\(/i.test(core)) {
+    if (/欧拉(?:数值)?法|euler(?:'s)?\s*method/i.test(core) && !/^(?:eulerMethod|euler)\(/i.test(core)) {
       let body = core.replace(/^(?:用?欧拉(?:数值)?法(?:求解?|计算)?|(?:using|use)\s+euler(?:'s)?\s*method|euler(?:'s)?\s*method)\s*(?:for|of|to\s+solve|求解?|计算)?\s*[:：]?\s*/i, '').trim();
       body = body.replace(/\s*(?:用?欧拉(?:数值)?法(?:求解?|计算)?|with\s+euler(?:'s)?\s*method)\s*$/i, '').trim();
       const icM = body.match(/([a-zA-Z])\s*\(\s*([^)]+)\s*\)\s*=\s*([^,，;\s]+)/);
-      const hM = body.match(/(?:\bh\s*=|步长\s*[=：:]?\s*|step\s*(?:size)?\s*[=：:]?\s*)([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)/i);
-      const nM = body.match(/(?:\bn\s*=|steps?\s*[=：:]?\s*)(\d+)|(\d+)\s*(?:步|steps?)\b/i);
-      const xEndM = body.match(/(?:\bto\b|至|到)\s*(?:[a-zA-Z]\s*=\s*)?([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)/i);
+      const ptM = !icM ? body.match(/(?:初值(?:\s*条件)?|at|ic|from)\s*(?:点)?\s*[\(\[]\s*([+-]?\d*\.?\d+(?:\/\d+)?)\s*,\s*([+-]?\d*\.?\d+(?:\/\d+)?)\s*[\)\]]/i) : null;
+      const hM = body.match(/(?:^|[\s,，;])(?:步长\s*(?:为|是)?\s*(?:h|Δ[a-zA-Z]|d[xt])?\s*[=：:]?\s*|(?:\bh|\bstep\s*(?:size)?|Δ[a-zA-Z]|delta\s*[a-zA-Z]|\bd[xt])(?:\s*(?:is|[=：:])\s*|\s+(?:is\s+)?))([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)/i);
+      const nM = body.match(/(?:^|[\s,，;])(?:(?:总?步数)\s*(?:为|是)?\s*[=：:]?\s*(\d+)|(?:\bn|\bsteps)\s*(?:is|[=：:])\s*(\d+)(?!\.\d))|(?:共\s*)?(\d+)\s*(?:步|steps?)\b/i);
+      const xEndM = body.match(/(?:^|[\s,，;])(?:(?:\b(?:to|at)\b|至|到|在)\s*(?:[a-zA-Z]\s*=\s*)?([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)|(?:求|估算?|近似|find|estimate|approx(?:imate)?)\s*[a-zA-Z]\s*\(\s*([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)\s*\)(?!\s*=)|[xt]\s*=\s*([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)(?=\s*$|\s*[,，;]))/i);
       const tailMeta = body.match(/\s*(?:,|with|given|满足|且|在|初值(?:\s*条件)?)\s+/i);
-      const cutIndices = [icM, hM, nM, xEndM, tailMeta].filter(Boolean).map(mt => mt.index);
+      const cutIndices = [icM, ptM, hM, nM, xEndM, tailMeta].filter(Boolean).map(mt => mt.index);
       const cutAt = cutIndices.length ? Math.min(...cutIndices) : body.length;
       const eqClean = prepMath(body.slice(0, cutAt).replace(/(?:[,，;.\s]|初值(?:条件)?|initial\s+condition)+$/i, '').trim());
       if (eqClean) {
-        const x0 = icM ? prepMath(icM[2].trim()) : '0';
-        const y0 = icM ? prepMath(icM[3].trim()) : '1';
+        const x0 = icM ? prepMath(icM[2].trim()) : (ptM ? prepMath(ptM[1].trim()) : '0');
+        const y0 = icM ? prepMath(icM[3].trim()) : (ptM ? prepMath(ptM[2].trim()) : '1');
         const hVal = hM ? prepMath(hM[1]) : null;
-        const nVal = nM ? (nM[1] || nM[2]) : null;
-        if (!hVal && xEndM) {
-          return wrap(`eulerMethod(${eqClean}, [${x0}, ${y0}], ${prepMath(xEndM[1])}, ${nVal || '5'})`);
+        const nVal = nM ? (nM[1] || nM[2] || nM[3]) : null;
+        const xEndVal = xEndM ? prepMath(xEndM[1] || xEndM[2] || xEndM[3]) : null;
+        if (xEndVal && hVal && !nVal) {
+          return wrap(`eulerMethod(${eqClean}, [${x0}, ${y0}], ${xEndVal}, h=${hVal})`);
         }
-        const nFinal = nVal || (xEndM && hVal ? String(Math.max(1, Math.round(Math.abs((Number(evaluateMath(prepMath(xEndM[1]))) - Number(evaluateMath(x0))) / Number(evaluateMath(hVal)))))) : '5');
-        return wrap(`eulerMethod(${eqClean}, ${x0}, ${y0}, ${hVal || '0.2'}, ${nFinal})`);
+        if (xEndVal && !hVal) {
+          return wrap(`eulerMethod(${eqClean}, [${x0}, ${y0}], ${xEndVal}, ${nVal || '5'})`);
+        }
+        return wrap(`eulerMethod(${eqClean}, ${x0}, ${y0}, ${hVal || '0.2'}, ${nVal || '5'})`);
       }
     }
 
@@ -2435,7 +2439,7 @@
     m = core.match(/^(?:(?:解|求解)?微分方程|solve\s+(?:the\s+)?ode|ode)\s*[:：]?\s*(.+)$/i);
     if (m || /y'+|dy\s*\/\s*dx/i.test(core)) {
       let body = m ? m[1] : core;
-      if (!/^(?:steps|ode|plot|diff|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod)\(/i.test(core) && /=/.test(body)) {
+      if (!/^(?:steps|ode|plot|diff|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|euler)\(/i.test(core) && /=/.test(body)) {
         const icParts = [];
         let eqMain = body;
         const icM = body.match(/^(.*?)\s*(?:,|with|given|满足|且)\s*(y\([^)]+\)\s*=.*)$/i);
@@ -7546,7 +7550,7 @@
       try { return polishTeX(nerdamer(casStr).toTeX(), bSet); } catch (e) { return String(casStr); }
     };
 
-    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|blackbody|bindingE|dampedSHM|compton|beamBend|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|vanDerWaals|empirical|clausius|polyprotic|electrolysis|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|solow|gini|portfolio|cournot|varRisk)\(/i;
+    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|euler|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|blackbody|bindingE|dampedSHM|compton|beamBend|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|vanDerWaals|empirical|clausius|polyprotic|electrolysis|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|solow|gini|portfolio|cournot|varRisk)\(/i;
     if (directSubjectRe.test(inner)) {
       return evalSingleExpr(-1, inner, false, true);
     }
@@ -9735,35 +9739,128 @@
   }
 
   function computeEulerMethod(args) {
-    if (args.length < 4) throw new Error("用法: eulerMethod(dy/dx = f(x,y) | f(x,y), x0, y0, h, n) 或 eulerMethod(eq, [x0, y0], xEnd, n)");
-    const parsed = parseFirstOrderODEInput(args[0]);
+    const rawArgs = args.map(s => String(s || '').trim()).filter(Boolean);
+    if (rawArgs.length < 3) throw new Error("用法: eulerMethod(dy/dx = f(x,y) | f(x,y), x0, y0, h, n) 或 eulerMethod(eq, [x0, y0], xEnd, h|n)");
+    const parsed = parseFirstOrderODEInput(rawArgs[0]);
     const { rhs, xName, yName, bound } = parsed;
     const compiled = math.compile(normalizeMathExpr(rhs));
     const scope = getScope();
     const evalF = (xv, yv) => { scope[xName] = xv; scope[yName] = yv; return Number(compiled.evaluate(scope)); };
 
-    let x0, y0, h, n, altMode = '';
-    const a1 = String(args[1] || '').trim();
+    let altMode = '';
+    if (rawArgs.length > 2) {
+      const lastClean = rawArgs[rawArgs.length - 1].replace(/^(['"])(.*)\1$/, '$2').trim().toLowerCase();
+      if (lastClean === 'heun' || lastClean === 'midpoint') {
+        altMode = lastClean;
+        rawArgs.pop();
+      }
+    }
+
+    let x0, y0, idx = 1, usedBracketIC = false;
+    const a1 = rawArgs[1] || '';
+    const icFnM = a1.match(/^[a-zA-Z_][a-zA-Z0-9_]*\s*\(\s*([^)]+)\s*\)\s*=\s*(.+)$/);
     if (a1.startsWith('[')) {
       const ic = toNums(evaluateMath(a1));
       if (ic.length < 2) throw new Error('初值点需为 [x0, y0]');
       x0 = ic[0]; y0 = ic[1];
-      const a2 = String(args[2] || '').trim();
-      n = Math.min(200, Math.max(1, Math.round(Number(evaluateMath(args[3])))));
-      const hm = a2.match(/^(['"]?)h\s*=\s*(.+?)\1$/i);
-      if (hm) h = Number(evaluateMath(hm[2]));
-      else {
-        const xEnd = Number(evaluateMath(a2));
-        h = (xEnd - x0) / n;
-      }
-      if (args[4]) altMode = String(args[4]).replace(/^['"]|['"]$/g, '').trim().toLowerCase();
+      idx = 2; usedBracketIC = true;
+    } else if (icFnM) {
+      x0 = Number(evaluateMath(icFnM[1])); y0 = Number(evaluateMath(icFnM[2]));
+      idx = 2; usedBracketIC = true;
     } else {
-      if (args.length < 5) throw new Error("用法: eulerMethod(dy/dx = f(x,y), x0, y0, h, n)");
-      x0 = Number(evaluateMath(args[1])); y0 = Number(evaluateMath(args[2]));
-      h = Number(evaluateMath(args[3]));
-      n = Math.min(200, Math.max(1, Math.round(Number(evaluateMath(args[4])))));
-      if (args[5]) altMode = String(args[5]).replace(/^['"]|['"]$/g, '').trim().toLowerCase();
+      if (rawArgs.length < 4) throw new Error("用法: eulerMethod(dy/dx = f(x,y), x0, y0, h, n) 或 eulerMethod(eq, x0, y0, xEnd, h=...)");
+      x0 = Number(evaluateMath(a1)); y0 = Number(evaluateMath(rawArgs[2]));
+      idx = 3; usedBracketIC = false;
     }
+
+    const rem = rawArgs.slice(idx);
+    if (!rem.length) throw new Error('请指定步长 h 与步数 n 或终点坐标 xEnd');
+
+    let namedH = null, hPos = -1, namedN = null, namedXEnd = null;
+    const posVals = [];
+    rem.forEach((rawTok, rIdx) => {
+      const tok = rawTok.replace(/^(['"])(.*)\1$/, '$2').trim();
+      if (tok.startsWith('[')) {
+        const arr = toNums(evaluateMath(tok));
+        if (arr.length >= 2) namedXEnd = arr[arr.length - 1];
+        else if (arr.length === 1) namedXEnd = arr[0];
+        return;
+      }
+      const nm = tok.match(/^(h|step\s*size|stepsize|step|dx|dt|Δx|Δt|n|steps|xEnd|x_end|end|to|target|[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/i);
+      if (nm) {
+        const k = nm[1].toLowerCase().replace(/\s+/g, '');
+        const v = Number(evaluateMath(nm[2]));
+        if (k === 'h' || k === 'step' || k === 'stepsize' || k === 'dx' || k === 'dt' || k === 'δx' || k === 'δt') {
+          namedH = v; hPos = rIdx;
+        } else if (k === 'n' || k === 'steps') {
+          namedN = Math.min(200, Math.max(1, Math.round(v)));
+        } else if (k === 'xend' || k === 'x_end' || k === 'end' || k === 'to' || k === 'target' || k === xName.toLowerCase()) {
+          namedXEnd = v;
+        } else {
+          posVals.push({ val: Number(evaluateMath(rawTok)), pos: rIdx });
+        }
+        return;
+      }
+      posVals.push({ val: Number(evaluateMath(rawTok)), pos: rIdx });
+    });
+
+    const isPosInt = v => isFinite(v) && v >= 1 && Math.abs(v - Math.round(v)) < 1e-9;
+    const stepsFromSpan = (span, stepVal) => {
+      if (!isFinite(stepVal) || stepVal === 0) throw new Error('步长 h 必须为非零实数');
+      let step = stepVal;
+      if (span !== 0 && span * step < 0) step = -step;
+      const ratio = Math.abs(span / step);
+      const cnt = Math.min(200, Math.max(1, Math.abs(ratio - Math.round(ratio)) < 1e-6 ? Math.round(ratio) : Math.ceil(ratio)));
+      return { hVal: step, nVal: cnt };
+    };
+
+    let h, n;
+    if (namedH !== null) {
+      h = namedH;
+      if (namedXEnd !== null && namedN === null) {
+        ({ hVal: h, nVal: n } = stepsFromSpan(namedXEnd - x0, namedH));
+      } else if (namedN !== null) {
+        n = namedN;
+      } else if (posVals.length >= 1) {
+        if (posVals[0].pos < hPos) {
+          ({ hVal: h, nVal: n } = stepsFromSpan(posVals[0].val - x0, namedH));
+        } else {
+          n = Math.min(200, Math.max(1, Math.round(posVals[0].val)));
+        }
+      } else {
+        n = 5;
+      }
+    } else if (namedN !== null) {
+      n = namedN;
+      if (namedXEnd !== null) h = (namedXEnd - x0) / n;
+      else if (posVals.length >= 1) h = usedBracketIC ? (posVals[0].val - x0) / n : posVals[0].val;
+      else h = 0.2;
+    } else if (namedXEnd !== null) {
+      if (posVals.length >= 1) {
+        const v0 = posVals[0].val;
+        if (!isPosInt(v0)) ({ hVal: h, nVal: n } = stepsFromSpan(namedXEnd - x0, v0));
+        else { n = Math.min(200, Math.round(v0)); h = (namedXEnd - x0) / n; }
+      } else {
+        n = 5; h = (namedXEnd - x0) / n;
+      }
+    } else if (posVals.length >= 2) {
+      const v0 = posVals[0].val, v1 = posVals[1].val;
+      if (!isPosInt(v1)) {
+        ({ hVal: h, nVal: n } = stepsFromSpan(v0 - x0, v1));
+      } else if (usedBracketIC) {
+        n = Math.min(200, Math.max(1, Math.round(v1)));
+        h = (v0 - x0) / n;
+      } else {
+        h = v0;
+        n = Math.min(200, Math.max(1, Math.round(v1)));
+      }
+    } else if (posVals.length === 1) {
+      h = posVals[0].val;
+      n = 5;
+    } else {
+      throw new Error("用法: eulerMethod(dy/dx = f(x,y), x0, y0, h, n) 或 eulerMethod(eq, [x0, y0], xEnd, h)");
+    }
+
     if (!isFinite(x0) || !isFinite(y0) || !isFinite(h) || h === 0 || !isFinite(n)) {
       throw new Error('欧拉法参数无效: 请检查 x0, y0, 非零步长 h 和正整数步数 n');
     }
@@ -16779,7 +16876,7 @@
       }
     }
 
-    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp)\((.*)\)$/i);
+    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|euler|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp)\((.*)\)$/i);
     if (mathExtMatch) {
       const cmd = mathExtMatch[1].toLowerCase();
       const rawInner = mathExtMatch[2];
@@ -16791,7 +16888,7 @@
       else if (cmd === 'ineq' || cmd === 'inequality') out = computeInequality(args[0] || rawInner, args[1] || '');
       else if (cmd === 'slopefield') out = computeSlopeField(args);
       else if (['odevectorfield', 'dirfield', 'directionfield', 'phasefield'].includes(cmd)) out = computeODEVectorField(args);
-      else if (cmd === 'eulermethod') out = computeEulerMethod(args);
+      else if (cmd === 'eulermethod' || cmd === 'euler') out = computeEulerMethod(args);
       else if (cmd === 'arclength') out = computeArcLength(args);
       else if (cmd === 'doubleint') out = computeDoubleInt(args);
       else if (cmd === 'tripleint') out = computeTripleInt(args);
