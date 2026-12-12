@@ -206,6 +206,7 @@
     #tab-calculus .tpl-btn .btn-sym { min-height: 44px; }
     #tab-calculus .tpl-btn .btn-sym .katex { font-size: 0.98em; }
     .tpl-btn .btn-sym.sym-long { font-size: 12px; letter-spacing: -0.02em; }
+    .tpl-btn .btn-sym.sym-xlong { font-size: 11px; letter-spacing: -0.03em; }
 
     .tpl-btn {
       background: var(--cell-bg);
@@ -423,6 +424,68 @@
       margin-bottom: 10px;
       white-space: pre-wrap;
       line-height: 1.5;
+    }
+    .steps-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-body { flex: 1; min-width: 0; }
+    .step-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .step-math { overflow-x: auto; padding: 2px 0; }
+    .step-math .katex-display,
+    .step-math .katex-display > .katex { margin: 0 !important; text-align: left !important; }
+    .step-note { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .kpi-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin-top: 2px;
+      word-break: break-word;
     }
     .out-tex { margin-bottom: 10px; color: var(--text); overflow-x: auto; }
     .out-tex .katex-display,
@@ -666,6 +729,7 @@
       #tab-calculus .tpl-btn .btn-sym .katex { font-size: 0.88em; }
       .tpl-btn .btn-sym { font-size: 13px; }
       .tpl-btn .btn-sym.sym-long { font-size: 10.5px; letter-spacing: -0.03em; }
+      .tpl-btn .btn-sym.sym-xlong { font-size: 9.5px; letter-spacing: -0.04em; }
       .tpl-btn .btn-desc { font-size: 10.5px; width: 100%; padding: 0 2px; }
       .kb-hint { padding: 6px 12px; flex-wrap: wrap; }
       .notebook { padding: 14px 12px 100px; }
@@ -732,6 +796,9 @@
     <div class="kb-tab" data-tab="funcs" onclick="switchTab('funcs')">基础函数</div>
     <div class="kb-tab" data-tab="trig" onclick="switchTab('trig')">三角 &amp; 双曲</div>
     <div class="kb-tab" data-tab="vars" onclick="switchTab('vars')">常数 &amp; 变量</div>
+    <div class="kb-tab" data-tab="physics" onclick="switchTab('physics')">物理</div>
+    <div class="kb-tab" data-tab="chem" onclick="switchTab('chem')">化学</div>
+    <div class="kb-tab" data-tab="econ" onclick="switchTab('econ')">经济学</div>
   </div>
   <div class="kb-panels" id="kb-panels"></div>
   <div class="kb-hint" id="kb-hint"></div>
@@ -800,6 +867,10 @@
       tab_funcs: '基础函数',
       tab_trig: '三角 & 双曲',
       tab_vars: '常数 & 变量',
+      tab_physics: '物理',
+      tab_chem: '化学',
+      tab_econ: '经济学',
+      stepsTitle: '推导步骤',
       kbIdleHint: '点击任意符号插入光标；支持多行脚本与自然语言输入',
       kbShortcutHint: `Enter 运行 · ${KEYS.newline} 换行 · ${KEYS.run} 运行脚本 · ${KEYS.newCell} 新建 · ${KEYS.kb} 面板`,
       kbParamLabel: '参数提示：',
@@ -855,6 +926,10 @@
       tab_funcs: 'Functions',
       tab_trig: 'Trig & Hyp',
       tab_vars: 'Constants & Vars',
+      tab_physics: 'Physics',
+      tab_chem: 'Chemistry',
+      tab_econ: 'Economics',
+      stepsTitle: 'Step-by-Step Solution',
       kbIdleHint: 'Click any symbol to insert; supports multiline scripts & natural input',
       kbShortcutHint: `Enter Run · ${KEYS.newline} Newline · ${KEYS.run} Run Script · ${KEYS.newCell} New Cell · ${KEYS.kb} Panel`,
       kbParamLabel: 'Syntax: ',
@@ -913,10 +988,12 @@
       { id: 'laplace', tex: '\\mathcal{L}\\{f\\}', descZh: '拉氏变换', descEn: 'Laplace', pre: 'laplace(', suf: ')', hintZh: 'laplace(f, t, s)  例: laplace(sin(2*t), t, s)', hintEn: 'laplace(f, t, s)  e.g. laplace(sin(2*t), t, s)' },
       { id: 'fourier', tex: '\\mathcal{F}\\{f\\}', descZh: '傅立叶变换', descEn: 'Fourier', pre: 'fourier(', suf: ')', hintZh: 'fourier(f, t, w)  例: fourier(e^(-t^2), t, w)', hintEn: 'fourier(f, t, w)  e.g. fourier(e^(-t^2), t, w)' },
       { id: 'ifourier', tex: '\\mathcal{F}^{-1}\\{F\\}', descZh: '逆傅立叶', descEn: 'Inv Fourier', pre: 'ifourier(', suf: ')', hintZh: 'ifourier(F, w, t)  例: ifourier(1/(4 + w^2), w, t)', hintEn: 'ifourier(F, w, t)  e.g. ifourier(1/(4 + w^2), w, t)' },
-      { id: 'fft', tex: '\\mathrm{FFT}(X)', descZh: '离散FFT', descEn: 'FFT', pre: 'fft(', suf: ')', hintZh: 'fft([x0, x1, ...])  例: fft([1, 0, -1, 0])', hintEn: 'fft([x0, x1, ...])  e.g. fft([1, 0, -1, 0])' }
+      { id: 'fft', tex: '\\mathrm{FFT}(X)', descZh: '离散 FFT', descEn: 'FFT', pre: 'fft(', suf: ')', hintZh: 'fft([x0, x1, ...])  例: fft([1, 0, -1, 0])', hintEn: 'fft([x0, x1, ...])  e.g. fft([1, 0, -1, 0])' },
+      { id: 'steps', label: 'steps', descZh: '步骤求解', descEn: 'Step-by-Step', pre: 'steps(', suf: ')', hintZh: 'steps(expr)  例: steps(limit((x - sin x)/x^3, x, 0)) 或 steps(x^2 - 5*x + 6 = 0)', hintEn: 'steps(expr)  e.g. steps(limit((x - sin x)/x^3, x, 0)) or steps(x^2 - 5*x + 6 = 0)' }
     ],
     algebra: [
       { id: 'deffn', label: 'f(x)=', descZh: '定义函数', descEn: 'Define Fn', pre: 'f(x) = ', suf: '', hintZh: 'f(x) = 表达式  例: f(x) = x^3 - sin(x)', hintEn: 'f(x) = expr  e.g. f(x) = x^3 - sin(x)' },
+      { id: 'steps_alg', label: 'steps', descZh: '步骤求解', descEn: 'Step-by-Step', pre: 'steps(', suf: ')', hintZh: 'steps(eq)  例: steps(x^2 - 5*x + 6 = 0) 或 steps([x+y=5, x-y=1])', hintEn: 'steps(eq)  e.g. steps(x^2 - 5*x + 6 = 0) or steps([x+y=5, x-y=1])' },
       { id: 'solve', label: 'solve', descZh: '符号求解', descEn: 'Solve', pre: 'solve(', suf: ')', hintZh: 'solve(eq, x) 或 solve([eq1,eq2], [x,y])', hintEn: 'solve(eq, x) or solve([eq1,eq2], [x,y])' },
       { id: 'nsolve', label: 'nsolve', descZh: '数值求解', descEn: 'Num Solve', pre: 'nsolve(', suf: ')', hintZh: 'nsolve(eq, x, guess|[a,b])  例: nsolve(x + exp(x) = 0, x, -1)', hintEn: 'nsolve(eq, x, guess|[a,b])  e.g. nsolve(x + exp(x) = 0, x, -1)' },
       { id: 'factor', label: 'factor', descZh: '因式分解', descEn: 'Factor', pre: 'factor(', suf: ')', hintZh: 'factor(expr)  例: factor(x^3 - 1)', hintEn: 'factor(expr)  e.g. factor(x^3 - 1)' },
@@ -976,7 +1053,7 @@
       { id: 'propint', label: 'propInterval', descZh: '比例区间', descEn: 'Prop CI', pre: 'propInterval(', suf: ')', hintZh: 'propInterval(x, n, conf)  例: propInterval(42, 100, 0.95)', hintEn: 'propInterval(x, n, conf)  e.g. propInterval(42, 100, 0.95)' },
       { id: 'ztest', label: 'zTest', descZh: 'Z 检验', descEn: 'Z Test', pre: 'zTest(', suf: ')', hintZh: 'zTest(data, mu0, sigma) 或 zTest(mean, mu0, sigma, n)', hintEn: 'zTest(data, mu0, sigma) or zTest(mean, mu0, sigma, n)' },
       { id: 'ttest', label: 'tTest', descZh: 't 检验', descEn: 't Test', pre: 'tTest(', suf: ')', hintZh: 'tTest(data, mu0) 或 tTest(mean, s, n, mu0)', hintEn: 'tTest(data, mu0) or tTest(mean, s, n, mu0)' },
-      { id: 'ttest2', label: 'tTest2', descZh: '双样本t', descEn: '2-Sample t', pre: 'tTest2(', suf: ')', hintZh: 'tTest2(data1, data2) Welch双样本t检验', hintEn: 'tTest2(data1, data2) Welch 2-sample t-test' },
+      { id: 'ttest2', label: 'tTest2', descZh: '双样本 t', descEn: '2-Sample t', pre: 'tTest2(', suf: ')', hintZh: 'tTest2(data1, data2) Welch双样本t检验', hintEn: 'tTest2(data1, data2) Welch 2-sample t-test' },
       { id: 'chi2test', label: 'chi2Test', descZh: '卡方检验', descEn: 'Chi2 Test', pre: 'chi2Test(', suf: ')', hintZh: 'chi2Test(obs, exp) 或 chi2Test(matrix)', hintEn: 'chi2Test(obs, exp) or chi2Test(matrix)' },
       { id: 'proptest', label: 'propTest', descZh: '比例检验', descEn: 'Prop Test', pre: 'propTest(', suf: ')', hintZh: 'propTest(x, n, p0)  例: propTest(60, 100, 0.5)', hintEn: 'propTest(x, n, p0)  e.g. propTest(60, 100, 0.5)' },
       { id: 'anova', label: 'anova', descZh: '方差分析', descEn: 'ANOVA', pre: 'anova(', suf: ')', hintZh: 'anova(g1, g2, g3) 单因素方差分析', hintEn: 'anova(g1, g2, g3) one-way ANOVA' }
@@ -986,7 +1063,7 @@
       { id: 'boxplot', label: 'boxplot', descZh: '箱线图', descEn: 'Box Plot', pre: 'boxplot(', suf: ')', hintZh: 'boxplot(data) 或 boxplot(g1, g2, ...)', hintEn: 'boxplot(data) or boxplot(g1, g2, ...)' },
       { id: 'histogram', label: 'histogram', descZh: '直方图', descEn: 'Histogram', pre: 'histogram(', suf: ')', hintZh: 'histogram(data [, bins, "normal"])', hintEn: 'histogram(data [, bins, "normal"])' },
       { id: 'cumFreq', label: 'cumFreq', descZh: '累积频数图', descEn: 'Cum Freq', pre: 'cumFreq(', suf: ')', hintZh: 'cumFreq(data [, bins])', hintEn: 'cumFreq(data [, bins])' },
-      { id: 'qqplot', label: 'qqplot', descZh: '正态Q-Q图', descEn: 'Q-Q Plot', pre: 'qqplot(', suf: ')', hintZh: 'qqplot(data)', hintEn: 'qqplot(data)' },
+      { id: 'qqplot', label: 'qqplot', descZh: '正态 Q-Q 图', descEn: 'Q-Q Plot', pre: 'qqplot(', suf: ')', hintZh: 'qqplot(data)', hintEn: 'qqplot(data)' },
       { id: 'barChart', label: 'barChart', descZh: '柱状图', descEn: 'Bar Chart', pre: 'barChart(', suf: ')', hintZh: 'barChart(["A","B","C"], [12, 19, 8])', hintEn: 'barChart(["A","B","C"], [12, 19, 8])' },
       { id: 'pieChart', label: 'pieChart', descZh: '饼图', descEn: 'Pie Chart', pre: 'pieChart(', suf: ')', hintZh: 'pieChart(["A","B","C"], [35, 45, 20])', hintEn: 'pieChart(["A","B","C"], [35, 45, 20])' },
       { id: 'scatter', label: 'scatter', descZh: '散点图', descEn: 'Scatter', pre: 'scatter(', suf: ')', hintZh: 'scatter(X, Y)', hintEn: 'scatter(X, Y)' },
@@ -1045,6 +1122,44 @@
       { id: 'ci', tex: '\\mathrm{i}', descZh: '虚数单位', descEn: 'Imag i', pre: 'i', suf: '', hintZh: '虚数单位 i, i² = -1', hintEn: 'Imaginary unit i, i² = -1' },
       { id: 'cinf', tex: '\\infty', descZh: '无穷大', descEn: 'Infinity', pre: 'infinity', suf: '', hintZh: '正无穷 infinity，负无穷 -infinity', hintEn: 'infinity or -infinity' },
       { id: 'vans', label: 'ans', descZh: '上次结果', descEn: 'Last ans', pre: 'ans', suf: '', hintZh: '引用最近一次结果 (也可用 out1, out2...)', hintEn: 'Last result (or out1, out2...)' }
+    ],
+    physics: [
+      { id: 'physConst', label: 'physConst', descZh: '物理常数', descEn: 'Constants', pre: 'physConst(', suf: ')', hintZh: 'physConst("c") 或 physConst("all")；直接运算可用 _c, _g, _h, _kB, _NA, _R', hintEn: 'physConst("c") or physConst("all"); use _c, _g, _h, _kB, _NA, _R in expressions' },
+      { id: 'unitConvert', label: 'unitConvert', descZh: 'SI 单位换算', descEn: 'Unit Conv', pre: 'unitConvert(', suf: ')', hintZh: 'unitConvert(100, "km/h", "m/s")  支持长度/质量/速度/能量/压强/温度等', hintEn: 'unitConvert(100, "km/h", "m/s")  Length/Mass/Vel/Energy/Press/Temp' },
+      { id: 'kinematics', label: 'kinematics', descZh: '匀变速运动', descEn: 'Kinematics', pre: 'kinematics(', suf: ')', hintZh: 'kinematics("v0=0, a=9.8, t=3")  知三求二 (v0, v, a, t, s)', hintEn: 'kinematics("v0=0, a=9.8, t=3")  Give any 3 of (v0, v, a, t, s)' },
+      { id: 'projectile', label: 'projectile', descZh: '抛体运动', descEn: 'Projectile', pre: 'projectile(', suf: ')', hintZh: 'projectile(v0, angleDeg [, y0, g])  例: projectile(25, 45)', hintEn: 'projectile(v0, angleDeg [, y0, g])  e.g. projectile(25, 45)' },
+      { id: 'ohms', label: 'ohms', descZh: '欧姆定律', descEn: "Ohm's Law", pre: 'ohms(', suf: ')', hintZh: 'ohms("V=12, R=4") 或电阻串并联 ohms("series", [10, 20, 30])', hintEn: 'ohms("V=12, R=4") or ohms("parallel", [10, 20])' },
+      { id: 'rlc', label: 'rlc', descZh: 'RLC 谐振', descEn: 'RLC Circuit', pre: 'rlc(', suf: ')', hintZh: 'rlc(R, L, C [, f])  例: rlc(10, 0.01, 1e-6, 1500)', hintEn: 'rlc(R, L, C [, f])  e.g. rlc(10, 0.01, 1e-6, 1500)' },
+      { id: 'idealGas', label: 'idealGas', descZh: '理想气体', descEn: 'Ideal Gas', pre: 'idealGas(', suf: ')', hintZh: 'idealGas("n=1, T=300, V=0.025")  知三求一 (P, V, n, T)', hintEn: 'idealGas("n=1, T=300, V=0.025")  Give 3 of (P, V, n, T)' },
+      { id: 'lens', label: 'lens', descZh: '薄透镜成像', descEn: 'Thin Lens', pre: 'lens(', suf: ')', hintZh: 'lens("f=0.15, do=0.25")  薄透镜公式与放大率 (f, do, di)', hintEn: 'lens("f=0.15, do=0.25")  Thin lens formula (f, do, di)' },
+      { id: 'relativity', label: 'relativity', descZh: '相对论因子', descEn: 'Relativity', pre: 'relativity(', suf: ')', hintZh: 'relativity(v [, m0])  例: relativity(0.8) 或 relativity(2.4e8, 9.109e-31)', hintEn: 'relativity(v [, m0])  e.g. relativity(0.8) for v/c=0.8' },
+      { id: 'photon', label: 'photon', descZh: '光子能量', descEn: 'Photon', pre: 'photon(', suf: ')', hintZh: 'photon("lambda=500e-9") 或 photon("EeV=2.5")', hintEn: 'photon("lambda=500e-9") or photon("EeV=2.5")' },
+      { id: 'shm', label: 'shm', descZh: '简谐振动', descEn: 'SHM Osc', pre: 'shm(', suf: ')', hintZh: 'shm(m, k [, A]) 或单摆 pendulum(L [, g])  例: shm(0.5, 20, 0.1)', hintEn: 'shm(m, k [, A]) or pendulum(L [, g])  e.g. shm(0.5, 20, 0.1)' }
+    ],
+    chem: [
+      { id: 'element', label: 'element', descZh: '元素查询', descEn: 'Element', pre: 'element(', suf: ')', hintZh: 'element("Fe") 或 element(26)  118 种元素详表', hintEn: 'element("Fe") or element(26)  118-element periodic table' },
+      { id: 'molarMass', label: 'molarMass', descZh: '摩尔质量', descEn: 'Molar Mass', pre: 'molarMass(', suf: ')', hintZh: 'molarMass("CuSO4*5H2O") 或 molarMass("Fe2(SO4)3")', hintEn: 'molarMass("CuSO4*5H2O") or molarMass("Fe2(SO4)3")' },
+      { id: 'balance', label: 'balance', descZh: '化学配平', descEn: 'Balance Eq', pre: 'balance(', suf: ')', hintZh: 'balance("KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2")', hintEn: 'balance("KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2")' },
+      { id: 'stoich', label: 'stoich', descZh: '化学计量', descEn: 'Stoich', pre: 'stoich(', suf: ')', hintZh: 'stoich("Fe2O3 + CO -> Fe + CO2", "Fe2O3", 160)', hintEn: 'stoich("Fe2O3 + CO -> Fe + CO2", "Fe2O3", 160)' },
+      { id: 'pH', label: 'pH', descZh: 'pH 酸碱计算', descEn: 'pH / Acid', pre: 'pH(', suf: ')', hintZh: 'pH(c [, Ka_or_Kb, "base"])  例: pH(0.1, 1.8e-5)', hintEn: 'pH(c [, Ka_or_Kb, "base"])  e.g. pH(0.1, 1.8e-5)' },
+      { id: 'buffer', label: 'buffer', descZh: '缓冲溶液', descEn: 'Buffer pH', pre: 'buffer(', suf: ')', hintZh: 'buffer(pKa, cAcid, cBase)  例: buffer(4.76, 0.1, 0.15)', hintEn: 'buffer(pKa, cAcid, cBase)  e.g. buffer(4.76, 0.1, 0.15)' },
+      { id: 'dilution', label: 'dilution', descZh: '溶液稀释', descEn: 'Dilution', pre: 'dilution(', suf: ')', hintZh: 'dilution("M1=2, V1=0.05, M2=0.5")  知三求一 (M1, V1, M2, V2)', hintEn: 'dilution("M1=2, V1=0.05, M2=0.5")  Solve M1*V1 = M2*V2' },
+      { id: 'gibbs', label: 'gibbs', descZh: '吉布斯自由能', descEn: 'Gibbs ΔG', pre: 'gibbs(', suf: ')', hintZh: 'gibbs(dH_kJ, dS_J, T_K)  例: gibbs(-92.2, -198.7, 298.15)', hintEn: 'gibbs(dH_kJ, dS_J, T_K)  e.g. gibbs(-92.2, -198.7, 298.15)' },
+      { id: 'nernst', label: 'nernst', descZh: '能斯特方程', descEn: 'Nernst Eq', pre: 'nernst(', suf: ')', hintZh: 'nernst(E0, n, Q [, T])  例: nernst(1.10, 2, 0.01)', hintEn: 'nernst(E0, n, Q [, T])  e.g. nernst(1.10, 2, 0.01)' },
+      { id: 'halfLife', label: 'halfLife', descZh: '半衰期衰变', descEn: 'Half-Life', pre: 'halfLife(', suf: ')', hintZh: 'halfLife("N0=100, tHalf=5730, t=11460")  放射性衰变计算与绘图', hintEn: 'halfLife("N0=100, tHalf=5730, t=11460")  Decay solver & plot' }
+    ],
+    econ: [
+      { id: 'equilibrium', label: 'equilibrium', descZh: '供需均衡', descEn: 'Equilibrium', pre: 'equilibrium(', suf: ')', hintZh: 'equilibrium(Pd, Ps [, tax])  例: equilibrium(100 - 2*Q, 10 + Q, 9)', hintEn: 'equilibrium(Pd, Ps [, tax])  e.g. equilibrium(100 - 2*Q, 10 + Q, 9)' },
+      { id: 'elasticity', label: 'elasticity', descZh: '需求弹性', descEn: 'Elasticity', pre: 'elasticity(', suf: ')', hintZh: 'elasticity(P1, Q1, P2, Q2) 或点弹性 elasticity(100 - 2*P, 20)', hintEn: 'elasticity(P1, Q1, P2, Q2) or point elasticity(100 - 2*P, 20)' },
+      { id: 'profitMax', label: 'profitMax', descZh: '利润最大化', descEn: 'Profit Max', pre: 'profitMax(', suf: ')', hintZh: 'profitMax(Pd, TC)  例: profitMax(120 - 2*Q, Q^2 + 20*Q + 100)', hintEn: 'profitMax(Pd, TC)  e.g. profitMax(120 - 2*Q, Q^2 + 20*Q + 100)' },
+      { id: 'cobbDouglas', label: 'cobbDouglas', descZh: '柯布-道格拉斯', descEn: 'Cobb-Douglas', pre: 'cobbDouglas(', suf: ')', hintZh: 'cobbDouglas(A, alpha, beta, K, L) 或效用最优化 (A, a, b, px, py, I)', hintEn: 'cobbDouglas(A, alpha, beta, K, L) or utility opt (A, a, b, px, py, I)' },
+      { id: 'islm', label: 'islm', descZh: 'IS-LM 均衡', descEn: 'IS-LM Model', pre: 'islm(', suf: ')', hintZh: 'islm(C0, c, I0, b, G, T, M_P, k, h)  例: islm(200, 0.8, 300, 20, 250, 200, 1000, 0.5, 50)', hintEn: 'islm(C0, c, I0, b, G, T, M_P, k, h)  IS-LM macro equilibrium' },
+      { id: 'compound', label: 'compound', descZh: '复利计算', descEn: 'Compound Int', pre: 'compound(', suf: ')', hintZh: 'compound(P, r, t [, n|"continuous"])  例: compound(10000, 0.05, 10, 12)', hintEn: 'compound(P, r, t [, n|"continuous"])  e.g. compound(10000, 0.05, 10, 12)' },
+      { id: 'npv', label: 'npv', descZh: 'NPV 净现值', descEn: 'NPV', pre: 'npv(', suf: ')', hintZh: 'npv(rate, [cf0, cf1, ...])  例: npv(0.08, [-1000, 400, 450, 500])', hintEn: 'npv(rate, [cf0, cf1, ...])  e.g. npv(0.08, [-1000, 400, 450, 500])' },
+      { id: 'irr', label: 'irr', descZh: 'IRR 收益率', descEn: 'IRR', pre: 'irr(', suf: ')', hintZh: 'irr([cf0, cf1, ...])  例: irr([-1000, 400, 450, 500])', hintEn: 'irr([cf0, cf1, ...])  e.g. irr([-1000, 400, 450, 500])' },
+      { id: 'loan', label: 'loan', descZh: '分期贷款', descEn: 'Loan / PMT', pre: 'loan(', suf: ')', hintZh: 'loan(principal, annualRate, years [, n])  例: loan(300000, 0.045, 30)', hintEn: 'loan(principal, annualRate, years [, n])  e.g. loan(300000, 0.045, 30)' },
+      { id: 'blackScholes', label: 'blackScholes', descZh: 'BS 期权定价', descEn: 'Black-Scholes', pre: 'blackScholes(', suf: ')', hintZh: 'blackScholes(S, K, T, r, sigma)  例: blackScholes(100, 100, 1, 0.05, 0.2)', hintEn: 'blackScholes(S, K, T, r, sigma)  e.g. blackScholes(100, 100, 1, 0.05, 0.2)' },
+      { id: 'gini', label: 'gini', descZh: '基尼与洛伦兹', descEn: 'Gini & Lorenz', pre: 'gini(', suf: ')', hintZh: 'gini([10, 20, 30, 40, 100])  基尼系数与洛伦兹曲线', hintEn: 'gini([10, 20, 30, 40, 100])  Gini coeff & Lorenz curve' }
     ]
   };
 
@@ -1075,7 +1190,12 @@
     'solve', 'nsolve', 'factor', 'expand', 'simplify', 'partfrac',
     'plot', 'plot3d', 'parametric', 'implicit', 'implicit3d', 'vectorField', 'polar', 'scatter', 'slider',
     'table', 'boxplot', 'histogram', 'cumFreq', 'ogive', 'qqplot', 'barChart', 'pieChart',
-    'linReg', 'polyReg', 'expReg', 'logReg', 'powReg', 'sinReg', 'print'
+    'linReg', 'polyReg', 'expReg', 'logReg', 'powReg', 'sinReg', 'print',
+    'steps', 'step',
+    'physConst', 'unitConvert', 'convert', 'kinematics', 'projectile', 'ohms', 'circuit', 'rlc', 'idealGas', 'lens', 'relativity', 'photon', 'shm', 'pendulum',
+    '_c', '_g', '_h', '_hbar', '_G', '_kB', '_NA', '_R', '_qe', '_me', '_mp', '_eps0', '_mu0', '_ke', '_sigma', '_F',
+    'element', 'molarMass', 'balance', 'stoich', 'pH', 'buffer', 'dilution', 'gibbs', 'nernst', 'halfLife',
+    'equilibrium', 'elasticity', 'profitMax', 'cobbDouglas', 'islm', 'compound', 'npv', 'irr', 'loan', 'blackScholes', 'gini'
   ]);
 
   let parser = math.parser();
@@ -1436,7 +1556,23 @@
         fcdf: (x, df1, df2) => {
           if (df1 <= 0 || df2 <= 0) throw new Error('自由度 df1, df2 必须大于 0');
           return jStat.centralF.cdf(x, df1, df2);
-        }
+        },
+        _c: 299792458,
+        _g: 9.80665,
+        _G: 6.67430e-11,
+        _h: 6.62607015e-34,
+        _hbar: 1.054571817e-34,
+        _kB: 1.380649e-23,
+        _NA: 6.02214076e23,
+        _R: 8.314462618,
+        _qe: 1.602176634e-19,
+        _me: 9.1093837015e-31,
+        _mp: 1.67262192369e-27,
+        _eps0: 8.8541878128e-12,
+        _mu0: 1.25663706212e-6,
+        _ke: 8.9875517923e9,
+        _sigma: 5.670374419e-8,
+        _F: 96485.33212
       });
     }
     math.import(mods, { override: true });
@@ -1575,9 +1711,20 @@
       .replace(/\barc(sin|cos|tan|csc|sec|cot|sinh|cosh|tanh)\s*\(/g, 'a$1(');
   }
 
-  function parseNaturalLanguage(raw) {
+  function parseNaturalLanguage(raw, allowStepWrap = true) {
     const txt = String(raw).trim();
     if (!txt || txt.includes('\n') || txt.includes(';')) return null;
+
+    if (allowStepWrap) {
+      const sm = txt.match(/^(?:分步求解|步骤求解|分步计算|详细步骤)\s*(.+)$/i)
+        || txt.match(/^step\s+by\s+step\s+(.+)$/i);
+      if (sm) {
+        const inner = sm[1].trim();
+        const nested = parseNaturalLanguage(inner, false);
+        return `steps(${nested || inner})`;
+      }
+    }
+
     if (/^[a-zA-Z_][a-zA-Z0-9_]*\s*\([^)]*\)\s*(?:=|$)/.test(txt) && BUILTIN_NAMES.has(txt.match(/^([a-zA-Z_][a-zA-Z0-9_]*)/)[1])) {
       return null;
     }
@@ -1605,7 +1752,13 @@
       return Number.isInteger(n) && n >= 1 ? n : 1;
     };
 
-    let m = txt.match(/^(?:求|计算)?\s*(.+?)\s*(?:当|在)?\s*([a-zA-Z])\s*(?:趋近于|趋于|->|→)\s*([^\s的]+)\s*(?:时)?(?:的)?极限$/i)
+    let m = txt.match(/^(?:配平|化学配平)\s*(.+)$/i) || txt.match(/^balance\s+(.+)$/i);
+    if (m) return `balance("${m[1].trim().replace(/"/g, '')}")`;
+    m = txt.match(/^(?:求)?\s*([A-Za-z0-9()\[\]·•*.\s]+?)\s*(?:的)?摩尔质量$/i)
+      || txt.match(/^molar\s+mass\s+(?:of\s+)?([A-Za-z0-9()\[\]·•*.\s]+)$/i);
+    if (m) return `molarMass("${m[1].trim().replace(/"/g, '')}")`;
+
+    m = txt.match(/^(?:求|计算)?\s*(.+?)\s*(?:当|在)?\s*([a-zA-Z])\s*(?:趋近于|趋于|->|→)\s*([^\s的]+)\s*(?:时)?(?:的)?极限$/i)
       || txt.match(/^limit\s+(?:of\s+)?(.+?)\s+as\s+([a-zA-Z])\s*(?:->|→|approaches|tends\s+to)\s*(.+)$/i);
     if (m) {
       const f = cleanMath(m[1]), v = m[2], a = cleanMath(m[3]).replace(/∞/g, 'infinity');
@@ -4577,6 +4730,1703 @@
     return { headers, rows, csv, raw: `Table (${rows.length} rows × ${headers.length} cols)` };
   }
 
+  function mkStep(titleZh, titleEn, tex, noteZh = '', noteEn = '') {
+    return { titleZh, titleEn, tex, noteZh, noteEn };
+  }
+
+  function computeSteps(rawArg) {
+    const inner = String(rawArg || '').trim();
+    if (!inner) throw new Error('用法: steps(expr)  例: steps(limit((x - sin x)/x^3, x, 0))');
+
+    const safeCAS2TeX = (casStr, bSet = new Set()) => {
+      try { return polishTeX(nerdamer(casStr).toTeX(), bSet); } catch (e) { return String(casStr); }
+    };
+
+    const directSubjectRe = /^(physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|element|molarMass|balance|stoich|pH|buffer|dilution|gibbs|nernst|halfLife|equilibrium|elasticity|profitMax|cobbDouglas|islm|compound|npv|irr|loan|blackScholes|gini)\(/i;
+    if (directSubjectRe.test(inner)) {
+      return evalSingleExpr(-1, inner, false, true);
+    }
+
+    const limM = inner.match(/^limit\((.*)\)$/i);
+    if (limM) {
+      const args = splitArgs(limM[1]);
+      if (args.length < 3) throw new Error('用法: steps(limit(f, x, a))');
+      const v = args[1].trim();
+      const bSet = new Set([v]);
+      const fCAS = substituteCASVars(normalizeCASExpr(args[0]), bSet);
+      const tRaw = args[2].trim();
+      const tCAS = /infinity|∞/i.test(tRaw) ? (/^-/.test(tRaw) ? '-infinity' : 'infinity') : substituteCASVars(normalizeCASExpr(tRaw), new Set());
+      const dirArrow = args[3] ? (/^\s*-/.test(args[3]) ? '^{-}' : '^{+}') : '';
+      const targetNum = /^-infinity$/i.test(tCAS) ? -Infinity : (/infinity/i.test(tCAS) ? Infinity : Number(evalRadMath(tCAS)));
+      const targetTeX = targetNum === Infinity ? '\\infty' : (targetNum === -Infinity ? '-\\infty' : safeCAS2TeX(tCAS));
+
+      const steps = [
+        mkStep('列出所求极限', 'Original Limit', `\\lim_{${v} \\to ${targetTeX}${dirArrow}} ${safeCAS2TeX(fCAS, bSet)}`)
+      ];
+
+      let workF = fCAS, workV = v, workT = tCAS, workTNum = targetNum;
+      if (!isFinite(targetNum)) {
+        const subExpr = nerdamer(fCAS).sub(v, targetNum > 0 ? '(1/tLimVar)' : '(-1/tLimVar)').toString();
+        workF = subExpr; workV = 'tLimVar'; workT = '0'; workTNum = 0;
+        steps.push(mkStep(
+          `变量替换 ${v} = ${targetNum > 0 ? '1/t' : '-1/t'} 化为 t → 0⁺`,
+          `Substitute ${v} = ${targetNum > 0 ? '1/t' : '-1/t'} (t → 0⁺)`,
+          `\\lim_{t \\to 0^{+}} ${safeCAS2TeX(subExpr.replace(/\btLimVar\b/g, 't'), new Set(['t']))}`
+        ));
+      }
+
+      const workB = new Set([workV]);
+      const powP = splitTopPow(workF);
+      const probeSide = (args[3] && /^\s*-/.test(args[3])) ? -1 : 1;
+      if (powP) {
+        const bVal = makeNumericEval(powP[0], workV)(workTNum + probeSide * 1e-5);
+        const eVal = makeNumericEval(powP[1], workV)(workTNum + probeSide * 1e-5);
+        if (isFinite(bVal) && isFinite(eVal) && ((Math.abs(bVal - 1) < 1e-2 && Math.abs(eVal) > 50) || (Math.abs(bVal) < 1e-2 && Math.abs(eVal) < 1e-2) || (Math.abs(bVal) > 500 && Math.abs(eVal) < 1e-2))) {
+          const lnExpr = `(${powP[1]})*log(${powP[0]})`;
+          steps.push(mkStep(
+            '幂指不定式取对数：L = exp(lim g·ln f)',
+            'Take Natural Log of Indeterminate Power',
+            `\\ln L = \\lim_{${workV === 'tLimVar' ? 't' : workV} \\to ${targetTeX === '\\infty' || targetTeX === '-\\infty' ? '0^+' : targetTeX}} ${safeCAS2TeX(lnExpr.replace(/\btLimVar\b/g, 't'), new Set([workV === 'tLimVar' ? 't' : workV]))}`
+          ));
+          workF = lnExpr;
+        }
+      }
+
+      let frac = splitTopFraction(workF);
+      if (!frac) { try { frac = splitTopFraction(nerdamer(workF).toString()); } catch (e) {} }
+      if (frac) {
+        let [numC, denC] = frac;
+        const xProbe = workTNum + probeSide * 1e-4;
+        const nP = makeNumericEval(numC, workV)(xProbe), dP = makeNumericEval(denC, workV)(xProbe);
+        const is00 = isFinite(nP) && isFinite(dP) && Math.abs(nP) < 1e-2 && Math.abs(dP) < 1e-2;
+        const isInfInf = isFinite(nP) && isFinite(dP) && Math.abs(nP) > 100 && Math.abs(dP) > 100;
+        if (is00 || isInfInf) {
+          for (let it = 1; it <= 5; it++) {
+            try {
+              const formStr = is00 ? '0/0' : '∞/∞';
+              numC = nerdamer(`diff(${numC}, ${workV})`).toString();
+              denC = nerdamer(`diff(${denC}, ${workV})`).toString();
+              const dLabel = workV === 'tLimVar' ? 't' : workV;
+              const nShow = safeCAS2TeX(numC.replace(/\btLimVar\b/g, 't'), new Set([dLabel]));
+              const dShow = safeCAS2TeX(denC.replace(/\btLimVar\b/g, 't'), new Set([dLabel]));
+              steps.push(mkStep(
+                `第 ${it} 次应用洛必达法则（${formStr} 型）`,
+                `Apply L'Hôpital's Rule #${it} (${formStr} form)`,
+                `= \\lim_{${dLabel} \\to ${workT === '0' && !isFinite(targetNum) ? '0^+' : targetTeX}} \\frac{${nShow}}{${dShow}}`
+              ));
+              const sN = makeNumericEval(numC, workV)(xProbe), sD = makeNumericEval(denC, workV)(xProbe);
+              if (isFinite(sD) && Math.abs(sD) > 1e-6 && (!isInfInf || Math.abs(sN) < 100)) break;
+            } catch (e) { break; }
+          }
+        }
+      }
+
+      const finalOut = computeLimit(args);
+      steps.push(mkStep('代值化简得最终极限', 'Evaluate & Simplify Final Limit', `L = ${finalOut.tex}`));
+      return { kind: 'steps_out', tex: finalOut.tex, raw: finalOut.raw, steps, numeric: finalOut.numeric, bound: bSet };
+    }
+
+    const diffM = inner.match(/^diff\((.*)\)$/i);
+    if (diffM) {
+      const args = splitArgs(diffM[1]);
+      const v = (args[1] || 'x').trim();
+      const order = args[2] ? Math.max(1, Math.round(Number(evaluateMath(args[2])))) : 1;
+      const bSet = new Set([v]);
+      const fCAS = substituteCASVars(normalizeCASExpr(args[0]), bSet);
+      const fTeX = safeCAS2TeX(fCAS, bSet);
+      const steps = [
+        mkStep(order === 1 ? '写出求导目标' : `写出 ${order} 阶求导目标`, order === 1 ? 'Target Derivative' : `Target Order-${order} Derivative`, `\\frac{\\mathrm{d}${order > 1 ? `^{${order}}` : ''}}{\\mathrm{d}${v}${order > 1 ? `^{${order}}` : ''}}\\left[${fTeX}\\right]`)
+      ];
+
+      try {
+        const node = math.parse(normalizeMathExpr(args[0]));
+        if (node.isOperatorNode) {
+          if (node.op === '*' && node.args.length === 2) {
+            const uS = substituteCASVars(normalizeCASExpr(node.args[0].toString()), bSet);
+            const wS = substituteCASVars(normalizeCASExpr(node.args[1].toString()), bSet);
+            const du = nerdamer(`diff(${uS}, ${v})`).toString();
+            const dw = nerdamer(`diff(${wS}, ${v})`).toString();
+            steps.push(mkStep(
+              '识别乘法法则：(uv)′ = u′v + uv′',
+              'Apply Product Rule: (uv)′ = u′v + uv′',
+              `u = ${safeCAS2TeX(uS, bSet)},\\; u' = ${safeCAS2TeX(du, bSet)},\\; v = ${safeCAS2TeX(wS, bSet)},\\; v' = ${safeCAS2TeX(dw, bSet)}`
+            ));
+          } else if (node.op === '/' && node.args.length === 2) {
+            const uS = substituteCASVars(normalizeCASExpr(node.args[0].toString()), bSet);
+            const wS = substituteCASVars(normalizeCASExpr(node.args[1].toString()), bSet);
+            const du = nerdamer(`diff(${uS}, ${v})`).toString();
+            const dw = nerdamer(`diff(${wS}, ${v})`).toString();
+            steps.push(mkStep(
+              '识别除法法则：(u/v)′ = (u′v − uv′) / v²',
+              'Apply Quotient Rule: (u/v)′ = (u′v − uv′) / v²',
+              `\\frac{\\left(${safeCAS2TeX(du, bSet)}\\right)\\left(${safeCAS2TeX(wS, bSet)}\\right) - \\left(${safeCAS2TeX(uS, bSet)}\\right)\\left(${safeCAS2TeX(dw, bSet)}\\right)}{\\left(${safeCAS2TeX(wS, bSet)}\\right)^2}`
+            ));
+          } else if (node.op === '^') {
+            steps.push(mkStep(
+              '应用幂/指数求导法则',
+              'Apply Power / Exponential Rule',
+              `\\frac{\\mathrm{d}}{\\mathrm{d}${v}}(u^n) = n u^{n-1} u'`
+            ));
+          } else if (node.op === '+' || node.op === '-') {
+            steps.push(mkStep(
+              '按加减线性法则逐项求导',
+              'Differentiate Term-by-Term (Linearity)',
+              `\\frac{\\mathrm{d}}{\\mathrm{d}${v}}(f \\pm g) = f' \\pm g'`
+            ));
+          }
+        } else if (node.isFunctionNode && node.args.length === 1 && node.args[0].toString() !== v) {
+          const uS = substituteCASVars(normalizeCASExpr(node.args[0].toString()), bSet);
+          const du = nerdamer(`diff(${uS}, ${v})`).toString();
+          steps.push(mkStep(
+            `应用链式法则：令内层函数 u = ${uS}`,
+            `Apply Chain Rule with inner u = ${uS}`,
+            `\\frac{\\mathrm{d}y}{\\mathrm{d}${v}} = \\frac{\\mathrm{d}y}{\\mathrm{d}u} \\cdot u'(${v}),\\quad u'(${v}) = ${safeCAS2TeX(du, bSet)}`
+          ));
+        }
+      } catch (e) {}
+
+      let curExpr = fCAS;
+      const maxShow = Math.min(order, 6);
+      for (let k = 1; k <= maxShow; k++) {
+        curExpr = nerdamer(`diff(${curExpr}, ${v})`).toString();
+        const primeMark = k <= 3 ? "'".repeat(k) : `^{(${k})}`;
+        steps.push(mkStep(
+          order === 1 ? '化简导数结果' : `计算第 ${k} 阶导数`,
+          order === 1 ? 'Simplify Derivative' : `Compute Derivative Order ${k}`,
+          `f${primeMark}(${v}) = ${safeCAS2TeX(curExpr, bSet)}`
+        ));
+      }
+      const finalRes = nerdamer(`diff(${fCAS}, ${v}, ${order})`);
+      const finalTeX = polishTeX(finalRes.toTeX(), bSet);
+      return { kind: 'steps_out', tex: finalTeX, raw: finalRes.toString(), steps, bound: bSet };
+    }
+
+    const intM = inner.match(/^(integrate|defint)\((.*)\)$/i);
+    if (intM) {
+      const args = splitArgs(intM[2]);
+      const isDef = intM[1].toLowerCase() === 'defint' || args.length >= 4;
+      const v = (args[1] || 'x').trim();
+      const bSet = new Set([v]);
+      const fCAS = substituteCASVars(normalizeCASExpr(args[0]), bSet);
+      const aCAS = isDef ? substituteCASVars(normalizeCASExpr(args[2]), new Set()) : '';
+      const bCAS = isDef ? substituteCASVars(normalizeCASExpr(args[3]), new Set()) : '';
+
+      const steps = [
+        mkStep(
+          isDef ? '列出定积分表达式' : '列出不定积分表达式',
+          isDef ? 'Target Definite Integral' : 'Target Indefinite Integral',
+          isDef
+            ? `\\int_{${safeCAS2TeX(aCAS)}}^{${safeCAS2TeX(bCAS)}} ${safeCAS2TeX(fCAS, bSet)}\\,\\mathrm{d}${v}`
+            : `\\int ${safeCAS2TeX(fCAS, bSet)}\\,\\mathrm{d}${v}`
+        )
+      ];
+
+      let symAnt = null;
+      try {
+        const resStr = nerdamer(`integrate(${fCAS}, ${v})`).toString();
+        if (!/\bintegrate\s*\(/i.test(resStr) && !/sorry/i.test(resStr)) symAnt = resStr;
+      } catch (e) {}
+
+      if (symAnt) {
+        steps.push(mkStep('求原函数（反导数）', 'Find Antiderivative F(x)', `F(${v}) = ${safeCAS2TeX(symAnt, bSet)}`));
+        if (!isDef) {
+          steps.push(mkStep('加上积分常数 C 并校验 F′ = f', 'Add Constant + C', `\\int ${safeCAS2TeX(fCAS, bSet)}\\,\\mathrm{d}${v} = ${safeCAS2TeX(symAnt, bSet)} + C`));
+        } else if (!/infinity/i.test(aCAS + bCAS)) {
+          steps.push(mkStep(
+            '应用牛顿-莱布尼茨公式 F(b) − F(a)',
+            'Apply Fundamental Theorem F(b) − F(a)',
+            `\\left[${safeCAS2TeX(symAnt, bSet)}\\right]_{${safeCAS2TeX(aCAS)}}^{${safeCAS2TeX(bCAS)}}`
+          ));
+        }
+      } else {
+        steps.push(mkStep(
+          '无初等原函数，启用自适应 Gauss-Kronrod 数值求积',
+          'Non-Elementary Antiderivative: Adaptive Gauss-Kronrod Quadrature',
+          'I \\approx \\sum_{i} w_i f(x_i)'
+        ));
+      }
+
+      const finalOut = computeIntegrate(args, isDef);
+      steps.push(mkStep('得到最终积分结果', 'Final Integral Value', finalOut.tex));
+      return { kind: 'steps_out', tex: finalOut.tex, raw: finalOut.raw, steps, numeric: finalOut.numeric, bound: bSet };
+    }
+
+    const odeM = inner.match(/^ode\((.*)\)$/i);
+    if (odeM) {
+      const args = splitArgs(odeM[1]);
+      const eqRaw = args[0] || '';
+      const yV = (args[1] || 'y').trim();
+      const xV = (args[2] || 'x').trim();
+      const orderMatch = eqRaw.match(/d\^?(\d+)/) || [...eqRaw.matchAll(new RegExp(`${yV}('+)|d(\d+)`, 'g'))];
+      let ord = 1;
+      const pMatches = eqRaw.match(new RegExp(`${yV}('+)`, 'g'));
+      if (pMatches) pMatches.forEach(pm => { ord = Math.max(ord, pm.length - yV.length); });
+      const steps = [
+        mkStep(`识别 ${ord} 阶常微分方程`, `Identify Order-${ord} ODE`, `\\text{${eqRaw.replace(/\\/g, '')}}`, `自变量 ${xV}，未知函数 ${yV}(${xV})`, `Independent: ${xV}, Dependent: ${yV}(${xV})`)
+      ];
+      if (args[3]) {
+        steps.push(mkStep('解析初值条件并求解特征方程 / 数值积分', 'Parse IVP Conditions & Solve', `\\text{IC: } ${args[3]}`));
+      } else {
+        steps.push(mkStep('构造特征方程求齐次通解，必要时使用待定系数法求特解', 'Build Characteristic Equation & Particular Solution', '\\lambda^n + a_1 \\lambda^{n-1} + \\dots + a_n = 0'));
+      }
+      const out = computeODE(args);
+      steps.push(mkStep('得到微分方程解', 'Final ODE Solution', out.tex));
+      if (out.plotTrace) {
+        return { kind: 'steps_plot', tex: out.tex, raw: out.raw, steps, traces: [out.plotTrace], xLabel: out.xLabel, yLabel: out.yLabel };
+      }
+      return { kind: 'steps_out', tex: out.tex, raw: out.raw, steps };
+    }
+
+    let eqTarget = inner;
+    let eqVar = '';
+    const solveM = inner.match(/^solve\((.*)\)$/i);
+    if (solveM) {
+      const sArgs = splitArgs(solveM[1]);
+      eqTarget = (sArgs[0] || '').trim();
+      eqVar = (sArgs[1] || '').trim();
+    }
+
+    if (eqTarget.startsWith('[') && eqTarget.endsWith(']')) {
+      const eqList = splitArgs(eqTarget.slice(1, -1));
+      const vList = eqVar ? splitArgs(eqVar.replace(/^\[|\]$/g, '')) : ['x', 'y', 'z'].slice(0, eqList.length);
+      const bSet = new Set(vList);
+      const out = computeSolve([eqTarget, `[${vList.join(',')}]`]);
+      const steps = [
+        mkStep('列出联立方程组', 'System of Equations', eqList.map(e => safeCAS2TeX(substituteCASVars(normalizeCASExpr(e), bSet), bSet)).join(',\\quad ')),
+        mkStep('消元 / 矩阵求解变量组', 'Elimination / Matrix Solve', out.tex)
+      ];
+      return { kind: 'steps_out', tex: out.tex, raw: out.raw, steps, bound: bSet };
+    }
+
+    if (eqTarget.includes('=')) {
+      const parts = eqTarget.split('=');
+      if (parts.length === 2) {
+        const lhs = parts[0].trim(), rhs = parts[1].trim();
+        let v = eqVar;
+        if (!v) {
+          const stripped = eqTarget.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, m => BUILTIN_NAMES.has(m) ? '' : m);
+          const vm = stripped.match(/\b([a-zA-Z])\b/);
+          v = vm ? vm[1] : 'x';
+        }
+        const bSet = new Set([v]);
+        const lhsCAS = substituteCASVars(normalizeCASExpr(lhs), bSet);
+        const rhsCAS = substituteCASVars(normalizeCASExpr(rhs), bSet);
+        const fCAS = `(${lhsCAS}) - (${rhsCAS})`;
+        const steps = [
+          mkStep('移项化为标准形 F(x) = 0', 'Move Terms to Standard Form F(x) = 0', `${safeCAS2TeX(lhsCAS, bSet)} = ${safeCAS2TeX(rhsCAS, bSet)} \\implies ${safeCAS2TeX(`simplify(${fCAS})`, bSet)} = 0`)
+        ];
+
+        let polyHandled = false;
+        try {
+          const expF = nerdamer(`expand(${fCAS})`).toString();
+          const c0 = nerdamer(expF).sub(v, '0').toString();
+          const d1 = nerdamer(`diff(${expF}, ${v}, 1)`).sub(v, '0').toString();
+          const d2 = nerdamer(`diff(${expF}, ${v}, 2)`).sub(v, '0').toString();
+          const d3 = nerdamer(`diff(${expF}, ${v}, 3)`).toString();
+          if (nerdamer(`simplify(${d3})`).toString() === '0') {
+            const aN = Number(evalRadMath(d2)) / 2;
+            const bN = Number(evalRadMath(d1));
+            const cN = Number(evalRadMath(c0));
+            if (isFinite(aN) && isFinite(bN) && isFinite(cN)) {
+              if (Math.abs(aN) > 1e-12) {
+                polyHandled = true;
+                const aC = nerdamer(`simplify((${d2})/2)`).toString();
+                const disc = bN * bN - 4 * aN * cN;
+                const discC = nerdamer(`simplify((${d1})^2 - 4*(${aC})*(${c0}))`).toString();
+                steps.push(mkStep(
+                  '提取二次方程系数与判别式 Δ = b² − 4ac',
+                  'Identify Quadratic Coefficients & Discriminant Δ = b² − 4ac',
+                  `a = ${safeCAS2TeX(aC)},\\; b = ${safeCAS2TeX(d1)},\\; c = ${safeCAS2TeX(c0)},\\quad \\Delta = ${safeCAS2TeX(discC)}`
+                ));
+                steps.push(mkStep(
+                  disc > 0 ? 'Δ > 0，有两个不相等实根；代入求根公式' : (Math.abs(disc) < 1e-12 ? 'Δ = 0，有两个相等实根；代入求根公式' : 'Δ < 0，有一对共轭复根；代入求根公式'),
+                  disc > 0 ? 'Δ > 0: Two Real Roots via Quadratic Formula' : (Math.abs(disc) < 1e-12 ? 'Δ = 0: Repeated Root' : 'Δ < 0: Complex Conjugate Roots'),
+                  `${v} = \\frac{-(${safeCAS2TeX(d1)}) \\pm \\sqrt{${safeCAS2TeX(discC)}}}{2(${safeCAS2TeX(aC)})}`
+                ));
+              } else if (Math.abs(bN) > 1e-12) {
+                polyHandled = true;
+                steps.push(mkStep(
+                  '移项并除以一次项系数',
+                  'Isolate Variable & Divide by Coefficient',
+                  `${safeCAS2TeX(d1)} ${v} = -(${safeCAS2TeX(c0)}) \\implies ${v} = ${safeCAS2TeX(`simplify(-(${c0})/(${d1}))`)}`
+                ));
+              }
+            }
+          }
+        } catch (e) {}
+
+        if (!polyHandled) {
+          try {
+            const fac = nerdamer(`factor(${fCAS})`).toString();
+            if (fac !== fCAS) {
+              steps.push(mkStep('因式分解方程左端', 'Factor LHS', `${safeCAS2TeX(fac, bSet)} = 0`));
+            }
+          } catch (e) {}
+        }
+
+        const out = computeSolve([eqTarget, v]);
+        steps.push(mkStep('得到最终解集', 'Final Solution Set', out.tex));
+        return { kind: 'steps_out', tex: out.tex, raw: out.raw, steps, numeric: out.numeric, bound: bSet };
+      }
+    }
+
+    const res = evalSingleExpr(-1, inner, false, true);
+    const steps = [
+      mkStep('输入原始表达式', 'Input Expression', safeCAS2TeX(normalizeCASExpr(inner))),
+      mkStep('计算与化简结果', 'Evaluated Result', res.tex || escapeHtml(res.raw || ''))
+    ];
+    return {
+      kind: 'steps_out',
+      tex: res.tex || '',
+      raw: res.raw || '',
+      steps,
+      numeric: res.numeric,
+      bound: res.bound
+    };
+  }
+
+  const PHYS_CONSTS = {
+    c: { val: 299792458, unit: 'm/s', texSym: 'c', nameZh: '真空光速', nameEn: 'Speed of light in vacuum' },
+    g: { val: 9.80665, unit: 'm/s^2', texSym: 'g_0', nameZh: '标准重力加速度', nameEn: 'Standard gravity' },
+    G: { val: 6.67430e-11, unit: 'm^3/(kg\\cdot s^2)', texSym: 'G', nameZh: '万有引力常数', nameEn: 'Newtonian constant of gravitation' },
+    h: { val: 6.62607015e-34, unit: 'J\\cdot s', texSym: 'h', nameZh: '普朗克常数', nameEn: 'Planck constant' },
+    hbar: { val: 1.054571817e-34, unit: 'J\\cdot s', texSym: '\\hbar', nameZh: '约化普朗克常数', nameEn: 'Reduced Planck constant' },
+    kB: { val: 1.380649e-23, unit: 'J/K', texSym: 'k_B', nameZh: '玻尔兹曼常数', nameEn: 'Boltzmann constant' },
+    NA: { val: 6.02214076e23, unit: 'mol^{-1}', texSym: 'N_A', nameZh: '阿伏伽德罗常数', nameEn: 'Avogadro constant' },
+    R: { val: 8.314462618, unit: 'J/(mol\\cdot K)', texSym: 'R', nameZh: '摩尔气体常数', nameEn: 'Molar gas constant' },
+    qe: { val: 1.602176634e-19, unit: 'C', texSym: 'e', nameZh: '元电荷', nameEn: 'Elementary charge' },
+    me: { val: 9.1093837015e-31, unit: 'kg', texSym: 'm_e', nameZh: '电子静质量', nameEn: 'Electron mass' },
+    mp: { val: 1.67262192369e-27, unit: 'kg', texSym: 'm_p', nameZh: '质子静质量', nameEn: 'Proton mass' },
+    eps0: { val: 8.8541878128e-12, unit: 'F/m', texSym: '\\varepsilon_0', nameZh: '真空介电常数', nameEn: 'Vacuum electric permittivity' },
+    mu0: { val: 1.25663706212e-6, unit: 'N/A^2', texSym: '\\mu_0', nameZh: '真空磁导率', nameEn: 'Vacuum magnetic permeability' },
+    ke: { val: 8.9875517923e9, unit: 'N\\cdot m^2/C^2', texSym: 'k_e', nameZh: '库仑常数', nameEn: 'Coulomb constant' },
+    sigma: { val: 5.670374419e-8, unit: 'W/(m^2\\cdot K^4)', texSym: '\\sigma', nameZh: '斯特藩-玻尔兹曼常数', nameEn: 'Stefan-Boltzmann constant' },
+    F: { val: 96485.33212, unit: 'C/mol', texSym: 'F', nameZh: '法拉第常数', nameEn: 'Faraday constant' },
+    atm: { val: 101325, unit: 'Pa', texSym: '\\mathrm{atm}', nameZh: '标准大气压', nameEn: 'Standard atmosphere' },
+    eV: { val: 1.602176634e-19, unit: 'J', texSym: '\\mathrm{eV}', nameZh: '电子伏特', nameEn: 'Electron volt' }
+  };
+
+  function parseParamDict(args) {
+    const joined = args.map(a => String(a).trim().replace(/^(['"])(.*)\1$/, '$2')).join(',');
+    const parts = splitArgs(joined);
+    const out = {};
+    parts.forEach(p => {
+      const idx = p.indexOf('=');
+      if (idx > 0) {
+        const key = p.slice(0, idx).trim();
+        const val = Number(evaluateMath(p.slice(idx + 1).trim()));
+        if (!isFinite(val)) throw new Error(`参数 ${key} 的值无效`);
+        out[key] = val;
+        out[key.toLowerCase()] = val;
+      }
+    });
+    return out;
+  }
+
+  function computePhysConst(args) {
+    if (!args.length || /^(['"])?all\1?$/i.test(args[0].trim())) {
+      const headers = ['Symbol', 'Code', 'Value', 'Unit', 'Name'];
+      const rows = Object.entries(PHYS_CONSTS).map(([k, v]) => [k, `_${k}`, formatNum(v.val, 10), v.unit.replace(/\\cdot\s*/g, '·').replace(/\\mathrm\{([^}]+)\}/g, '$1'), `${v.nameZh} / ${v.nameEn}`]);
+      const csv = [headers.join(','), ...rows.map(r => r.map(x => `"${x}"`).join(','))].join('\n');
+      return { kind: 'table_out', headers, rows, csv, raw: 'CODATA Physical Constants (18)' };
+    }
+    const q = args[0].trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^_/, '');
+    const key = Object.keys(PHYS_CONSTS).find(k => k.toLowerCase() === q.toLowerCase())
+      || Object.keys(PHYS_CONSTS).find(k => PHYS_CONSTS[k].nameZh.includes(q) || PHYS_CONSTS[k].nameEn.toLowerCase().includes(q.toLowerCase()));
+    if (!key) throw new Error(`未找到物理常数 "${q}"，可用 physConst("all") 查看列表`);
+    const info = PHYS_CONSTS[key];
+    const tex = `${info.texSym} = ${formatTeXNum(info.val, 10)}\\;\\mathrm{${info.unit}}`;
+    const kpis = [
+      { labelZh: '符号', labelEn: 'Symbol', val: `_${key}` },
+      { labelZh: '数值', labelEn: 'Value', val: formatNum(info.val, 10) },
+      { labelZh: '单位', labelEn: 'Unit', val: info.unit.replace(/\\cdot\s*/g, '·').replace(/\\mathrm\{([^}]+)\}/g, '$1') }
+    ];
+    const steps = [mkStep(info.nameZh, info.nameEn, tex, `直接在公式中使用 _${key} 即可代入计算`, `Use _${key} directly in any expression`)];
+    return { kind: 'steps_out', tex, raw: `${info.nameEn} (${info.nameZh}): ${info.val} [${key} -> _${key}]`, kpis, steps, numeric: info.val };
+  }
+
+  function computeUnitConvert(args) {
+    if (args.length < 3) throw new Error('用法: unitConvert(val, "from", "to")');
+    const val = Number(evaluateMath(args[0]));
+    const fromU = args[1].trim().replace(/^(['"])(.*)\1$/, '$2');
+    const toU = args[2].trim().replace(/^(['"])(.*)\1$/, '$2');
+    if (!isFinite(val)) throw new Error('待换算数值无效');
+
+    const tempMap = { k: 'K', kelvin: 'K', c: 'C', degc: 'C', '°c': 'C', celsius: 'C', f: 'F', degf: 'F', '°f': 'F', fahrenheit: 'F' };
+    const tFrom = tempMap[fromU.toLowerCase()], tTo = tempMap[toU.toLowerCase()];
+    if (tFrom || tTo) {
+      if (!tFrom || !tTo) throw new Error(`温度单位不兼容: ${fromU} vs ${toU}`);
+      const kVal = tFrom === 'K' ? val : (tFrom === 'C' ? val + 273.15 : (val - 32) * 5 / 9 + 273.15);
+      const out = tTo === 'K' ? kVal : (tTo === 'C' ? kVal - 273.15 : (kVal - 273.15) * 9 / 5 + 32);
+      const tex = `${formatTeXNum(val, 8)}\\;\\mathrm{${tFrom}} = ${formatTeXNum(out, 8)}\\;\\mathrm{${tTo}}`;
+      const steps = [
+        mkStep('先统一换算为绝对温标 K', 'Convert to Kelvin (K)', `T_K = ${formatTeXNum(kVal, 8)}\\;\\mathrm{K}`),
+        mkStep(`转换为目标温标 ${tTo}`, `Convert to ${tTo}`, tex)
+      ];
+      return { kind: 'steps_out', tex, raw: `${formatNum(val, 10)} ${tFrom} = ${formatNum(out, 10)} ${tTo}`, steps, numeric: out };
+    }
+
+    const cats = {
+      length: { m: 1, km: 1e3, cm: 1e-2, mm: 1e-3, um: 1e-6, nm: 1e-9, pm: 1e-12, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344, au: 1.495978707e11, ly: 9.46073047258e15 },
+      mass: { kg: 1, g: 1e-3, mg: 1e-6, ug: 1e-9, t: 1e3, tonne: 1e3, lb: 0.45359237, oz: 0.028349523125, amu: 1.6605390666e-27, u: 1.6605390666e-27 },
+      time: { s: 1, ms: 1e-3, us: 1e-6, ns: 1e-9, min: 60, h: 3600, hr: 3600, d: 86400, day: 86400, yr: 31557600 },
+      velocity: { 'm/s': 1, 'km/h': 1 / 3.6, kph: 1 / 3.6, 'km/s': 1000, mph: 0.44704, knot: 0.5144444444, mach: 340.29, c: 299792458 },
+      force: { N: 1, kN: 1e3, mN: 1e-3, dyn: 1e-5, lbf: 4.448221615 },
+      energy: { J: 1, kJ: 1e3, MJ: 1e6, mJ: 1e-3, cal: 4.184, kcal: 4184, eV: 1.602176634e-19, keV: 1.602176634e-16, MeV: 1.602176634e-13, GeV: 1.602176634e-10, kWh: 3.6e6, erg: 1e-7, BTU: 1055.05585 },
+      power: { W: 1, kW: 1e3, MW: 1e6, mW: 1e-3, hp: 745.699872 },
+      pressure: { Pa: 1, kPa: 1e3, MPa: 1e6, hPa: 100, bar: 1e5, mbar: 100, atm: 101325, torr: 101325 / 760, mmHg: 101325 / 760, psi: 6894.75729 },
+      angle: { rad: 1, deg: Math.PI / 180, rev: 2 * Math.PI },
+      freq: { Hz: 1, kHz: 1e3, MHz: 1e6, GHz: 1e9 },
+      charge: { C: 1, mC: 1e-3, uC: 1e-6, nC: 1e-9, Ah: 3600 },
+      volume: { m3: 1, 'm^3': 1, L: 1e-3, l: 1e-3, mL: 1e-6, ml: 1e-6, cm3: 1e-6, 'cm^3': 1e-6, cc: 1e-6, gal: 0.003785411784 }
+    };
+    let foundCat = null, fFrom = null, fTo = null;
+    for (const [catName, table] of Object.entries(cats)) {
+      const k1 = Object.keys(table).find(k => k.toLowerCase() === fromU.toLowerCase());
+      const k2 = Object.keys(table).find(k => k.toLowerCase() === toU.toLowerCase());
+      if (k1 && k2) { foundCat = catName; fFrom = table[k1]; fTo = table[k2]; break; }
+    }
+    if (!foundCat) throw new Error(`不支持或不兼容的单位换算: ${fromU} -> ${toU}`);
+    const siVal = val * fFrom;
+    const out = siVal / fTo;
+    const tex = `${formatTeXNum(val, 8)}\\;\\mathrm{${fromU}} = ${formatTeXNum(out, 10)}\\;\\mathrm{${toU}}`;
+    const steps = [
+      mkStep(`识别量纲 [${foundCat}] 并乘以换算因子`, `Convert ${fromU} to SI base unit`, `x_{\\mathrm{SI}} = ${formatTeXNum(val, 8)} \\times ${formatTeXNum(fFrom, 8)} = ${formatTeXNum(siVal, 10)}`),
+      mkStep(`除以目标单位因子 (${toU})`, `Divide by target factor (${toU})`, tex)
+    ];
+    return { kind: 'steps_out', tex, raw: `${formatNum(val, 10)} ${fromU} = ${formatNum(out, 10)} ${toU}`, steps, numeric: out };
+  }
+
+  function computeKinematics(args) {
+    if (!args.length) throw new Error('用法: kinematics("v0=0, a=9.8, t=3")  至少给出 v0, v, a, t, s 中的任意 3 个');
+    const d = parseParamDict(args);
+    let v0 = d.v0 ?? d.u;
+    let v = d.v;
+    let a = d.a;
+    let t = d.t;
+    let s = d.s ?? d.x;
+    const knownCount = [v0, v, a, t, s].filter(z => z !== undefined).length;
+    if (knownCount < 3) throw new Error('请至少提供 3 个已知运动学参数 (v0, v, a, t, s)');
+    const steps = [mkStep('已知匀变速直线运动参数', 'Given SUVAT Parameters', [
+      v0 !== undefined ? `v_0 = ${formatTeXNum(v0, 6)}` : null,
+      v !== undefined ? `v = ${formatTeXNum(v, 6)}` : null,
+      a !== undefined ? `a = ${formatTeXNum(a, 6)}` : null,
+      t !== undefined ? `t = ${formatTeXNum(t, 6)}` : null,
+      s !== undefined ? `s = ${formatTeXNum(s, 6)}` : null
+    ].filter(Boolean).join(',\\quad '))];
+
+    if (t === undefined) {
+      if (v0 !== undefined && v !== undefined && a !== undefined && Math.abs(a) > 1e-15) {
+        t = (v - v0) / a;
+        steps.push(mkStep('由 v = v₀ + at 解出时间 t', 'Solve t from v = v₀ + at', `t = \\frac{v - v_0}{a} = ${formatTeXNum(t, 8)}\\;\\mathrm{s}`));
+      } else if (s !== undefined && v0 !== undefined && v !== undefined && Math.abs(v0 + v) > 1e-15) {
+        t = (2 * s) / (v0 + v);
+        steps.push(mkStep('由 s = ½(v₀ + v)t 解出时间 t', 'Solve t from s = ½(v₀ + v)t', `t = \\frac{2s}{v_0 + v} = ${formatTeXNum(t, 8)}\\;\\mathrm{s}`));
+      } else if (s !== undefined && v0 !== undefined && a !== undefined) {
+        if (Math.abs(a) < 1e-15) t = s / v0;
+        else {
+          const disc = v0 * v0 + 2 * a * s;
+          if (disc < 0) throw new Error('判别式 v₀² + 2as < 0，无实数时间解');
+          const r1 = (-v0 + Math.sqrt(disc)) / a, r2 = (-v0 - Math.sqrt(disc)) / a;
+          t = (r1 >= -1e-12 && r2 >= -1e-12) ? Math.min(r1, r2) : Math.max(r1, r2);
+        }
+        steps.push(mkStep('由 s = v₀t + ½at² 解二次方程求 t', 'Solve t from s = v₀t + ½at²', `t = ${formatTeXNum(t, 8)}\\;\\mathrm{s}`));
+      } else if (s !== undefined && v !== undefined && a !== undefined) {
+        const v0sq = v * v - 2 * a * s;
+        if (v0sq < 0) throw new Error('v² − 2as < 0，无实数初速度解');
+        v0 = Math.sqrt(v0sq);
+        t = Math.abs(a) > 1e-15 ? (v - v0) / a : s / v;
+      }
+    }
+    if (a === undefined) {
+      if (v !== undefined && v0 !== undefined && Math.abs(t) > 1e-15) {
+        a = (v - v0) / t;
+        steps.push(mkStep('求加速度 a = (v − v₀) / t', 'Find Acceleration a', `a = ${formatTeXNum(a, 8)}\\;\\mathrm{m/s^2}`));
+      } else if (s !== undefined && v0 !== undefined && Math.abs(t) > 1e-15) {
+        a = 2 * (s - v0 * t) / (t * t);
+        steps.push(mkStep('由 s = v₀t + ½at² 求加速度 a', 'Solve a from s = v₀t + ½at²', `a = ${formatTeXNum(a, 8)}\\;\\mathrm{m/s^2}`));
+      } else if (s !== undefined && v !== undefined && Math.abs(t) > 1e-15) {
+        a = 2 * (v * t - s) / (t * t);
+      }
+    }
+    if (v0 === undefined && v !== undefined && a !== undefined && t !== undefined) v0 = v - a * t;
+    if (v === undefined && v0 !== undefined && a !== undefined && t !== undefined) {
+      v = v0 + a * t;
+      steps.push(mkStep('求末速度 v = v₀ + at', 'Final Velocity v = v₀ + at', `v = ${formatTeXNum(v0, 6)} + (${formatTeXNum(a, 6)})(${formatTeXNum(t, 6)}) = ${formatTeXNum(v, 8)}\\;\\mathrm{m/s}`));
+    }
+    if (s === undefined && v0 !== undefined && a !== undefined && t !== undefined) {
+      s = v0 * t + 0.5 * a * t * t;
+      steps.push(mkStep('求位移 s = v₀t + ½at²', 'Displacement s = v₀t + ½at²', `s = ${formatTeXNum(s, 8)}\\;\\mathrm{m}`));
+    }
+
+    const kpis = [
+      { labelZh: '初速度 v₀', labelEn: 'Initial v₀', val: `${formatNum(v0, 6)} m/s` },
+      { labelZh: '末速度 v', labelEn: 'Final v', val: `${formatNum(v, 6)} m/s` },
+      { labelZh: '加速度 a', labelEn: 'Accel a', val: `${formatNum(a, 6)} m/s²` },
+      { labelZh: '时间 t', labelEn: 'Time t', val: `${formatNum(t, 6)} s` },
+      { labelZh: '位移 s', labelEn: 'Disp s', val: `${formatNum(s, 6)} m` }
+    ];
+    const tex = `v_0=${formatTeXNum(v0, 5)},\\;v=${formatTeXNum(v, 5)}\\;\\mathrm{m/s},\\;a=${formatTeXNum(a, 5)}\\;\\mathrm{m/s^2},\\;t=${formatTeXNum(t, 5)}\\;\\mathrm{s},\\;s=${formatTeXNum(s, 6)}\\;\\mathrm{m}`;
+    const raw = `SUVAT: v0=${formatNum(v0, 6)} m/s, v=${formatNum(v, 6)} m/s, a=${formatNum(a, 6)} m/s², t=${formatNum(t, 6)} s, s=${formatNum(s, 6)} m`;
+    if (isFinite(t) && t > 0) {
+      const ts = [], xs = [], vs = [];
+      for (let i = 0; i <= 100; i++) {
+        const ti = (t * i) / 100;
+        ts.push(ti); xs.push(v0 * ti + 0.5 * a * ti * ti); vs.push(v0 + a * ti);
+      }
+      return {
+        kind: 'steps_plot', tex, raw, kpis, steps, numeric: s,
+        traces: [
+          { type: 'scatter', mode: 'lines', x: ts, y: xs, name: 'x(t) [m]', line: { color: '#2f81f7', width: 2.5 } },
+          { type: 'scatter', mode: 'lines', x: ts, y: vs, name: 'v(t) [m/s]', line: { color: '#3fb950', width: 2, dash: 'dash' } }
+        ],
+        xLabel: 't (s)', yLabel: 'x(t) / v(t)'
+      };
+    }
+    return { kind: 'steps_out', tex, raw, kpis, steps, numeric: s };
+  }
+
+  function computeProjectile(args) {
+    if (args.length < 2) throw new Error('用法: projectile(v0, angleDeg [, y0, g])');
+    const v0 = Number(evaluateMath(args[0]));
+    const ang = Number(evaluateMath(args[1]));
+    const y0 = args[2] !== undefined && args[2] !== '' ? Number(evaluateMath(args[2])) : 0;
+    const g = args[3] !== undefined && args[3] !== '' ? Number(evaluateMath(args[3])) : 9.80665;
+    if (v0 <= 0 || y0 < 0 || g <= 0) throw new Error('要求 v0 > 0, y0 ≥ 0, g > 0');
+    const rad = ang * Math.PI / 180;
+    const vx = v0 * Math.cos(rad), vy = v0 * Math.sin(rad);
+    const tPeak = vy > 0 ? vy / g : 0;
+    const hMax = y0 + (vy > 0 ? (vy * vy) / (2 * g) : 0);
+    const T = (vy + Math.sqrt(vy * vy + 2 * g * y0)) / g;
+    const R = vx * T;
+    const vImpact = Math.sqrt(vx * vx + (vy - g * T) ** 2);
+
+    const steps = [
+      mkStep('分解初速度分量', 'Decompose Initial Velocity', `v_{0x} = v_0\\cos(${formatTeXNum(ang, 4)}^\\circ) = ${formatTeXNum(vx, 6)}\\;\\mathrm{m/s},\\quad v_{0y} = v_0\\sin(${formatTeXNum(ang, 4)}^\\circ) = ${formatTeXNum(vy, 6)}\\;\\mathrm{m/s}`),
+      mkStep('求上升最高点时间与最大高度', 'Time to Apex & Max Height', `t_{\\text{peak}} = ${formatTeXNum(tPeak, 6)}\\;\\mathrm{s},\\quad H_{\\max} = y_0 + \\frac{v_{0y}^2}{2g} = ${formatTeXNum(hMax, 6)}\\;\\mathrm{m}`),
+      mkStep('解落地时刻 y(T) = 0 并计算射程 R', 'Total Flight Time & Horizontal Range', `T = ${formatTeXNum(T, 6)}\\;\\mathrm{s},\\quad R = v_{0x} T = ${formatTeXNum(R, 6)}\\;\\mathrm{m}`)
+    ];
+    const kpis = [
+      { labelZh: '射程 Range', labelEn: 'Range R', val: `${formatNum(R, 6)} m` },
+      { labelZh: '最大高度 Hmax', labelEn: 'Max Height', val: `${formatNum(hMax, 6)} m` },
+      { labelZh: '飞行时间 T', labelEn: 'Flight Time', val: `${formatNum(T, 6)} s` },
+      { labelZh: '落地速率', labelEn: 'Impact Speed', val: `${formatNum(vImpact, 6)} m/s` }
+    ];
+    const px = [], py = [];
+    for (let i = 0; i <= 120; i++) {
+      const ti = (T * i) / 120;
+      px.push(vx * ti);
+      py.push(Math.max(0, y0 + vy * ti - 0.5 * g * ti * ti));
+    }
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: px, y: py, name: 'Trajectory y(x)', line: { color: '#2f81f7', width: 2.6 } },
+      { type: 'scatter', mode: 'markers', x: [vx * tPeak], y: [hMax], name: `Apex (${formatNum(vx * tPeak, 4)}, ${formatNum(hMax, 4)})`, marker: { size: 9, color: '#f85149' } }
+    ];
+    const tex = `R = ${formatTeXNum(R, 6)}\\;\\mathrm{m},\\quad H_{\\max} = ${formatTeXNum(hMax, 6)}\\;\\mathrm{m},\\quad T = ${formatTeXNum(T, 6)}\\;\\mathrm{s}`;
+    const raw = `Projectile: R=${formatNum(R, 7)} m, Hmax=${formatNum(hMax, 7)} m, T=${formatNum(T, 7)} s, v_impact=${formatNum(vImpact, 6)} m/s`;
+    return { kind: 'steps_plot', tex, raw, kpis, steps, traces, xLabel: 'x (m)', yLabel: 'y (m)', numeric: R };
+  }
+
+  function computeOhms(args) {
+    if (!args.length) throw new Error('用法: ohms("V=12, R=4") 或 ohms("parallel", [10, 20, 30])');
+    if (args.length >= 2 && /series|parallel/i.test(args[0])) {
+      const isPar = /parallel/i.test(args[0]);
+      const rs = toNums(evaluateMath(args[1]));
+      if (rs.some(r => r <= 0)) throw new Error('电阻值必须大于 0');
+      const req = isPar ? 1 / rs.reduce((a, r) => a + 1 / r, 0) : rs.reduce((a, r) => a + r, 0);
+      const tex = `R_{\\mathrm{eq}} = ${formatTeXNum(req, 8)}\\;\\Omega`;
+      const steps = [
+        mkStep(isPar ? '应用并联电阻倒数和公式' : '应用串联电阻求和公式', isPar ? 'Parallel Resistors Formula' : 'Series Resistors Formula', isPar ? `\\frac{1}{R_{\\mathrm{eq}}} = ${rs.map(r => `\\frac{1}{${r}}`).join(' + ')} \\implies ${tex}` : `R_{\\mathrm{eq}} = ${rs.join(' + ')} = ${formatTeXNum(req, 8)}\\;\\Omega`)
+      ];
+      return { kind: 'steps_out', tex, raw: `Req = ${formatNum(req, 10)} Ω`, steps, numeric: req };
+    }
+    const d = parseParamDict(args);
+    let V = d.v, I = d.i, R = d.r, P = d.p;
+    if ([V, I, R, P].filter(z => z !== undefined).length < 2) throw new Error('请至少提供 V, I, R, P 中的 2 个参数');
+    const steps = [];
+    if (V !== undefined && R !== undefined) { I = V / R; P = V * I; steps.push(mkStep('由欧姆定律求电流 I = V / R 与功率 P = VI', "Ohm's Law & Power", `I = \\frac{${formatTeXNum(V, 6)}}{${formatTeXNum(R, 6)}} = ${formatTeXNum(I, 6)}\\;\\mathrm{A},\\quad P = VI = ${formatTeXNum(P, 6)}\\;\\mathrm{W}`)); }
+    else if (V !== undefined && I !== undefined) { R = V / I; P = V * I; steps.push(mkStep('求电阻 R = V / I 与功率 P = VI', 'Resistance & Power', `R = ${formatTeXNum(R, 6)}\\;\\Omega,\\quad P = ${formatTeXNum(P, 6)}\\;\\mathrm{W}`)); }
+    else if (I !== undefined && R !== undefined) { V = I * R; P = I * I * R; steps.push(mkStep('求电压 V = IR 与功率 P = I²R', 'Voltage & Power', `V = ${formatTeXNum(V, 6)}\\;\\mathrm{V},\\quad P = ${formatTeXNum(P, 6)}\\;\\mathrm{W}`)); }
+    else if (P !== undefined && V !== undefined) { I = P / V; R = V * V / P; steps.push(mkStep('由功率 P 求 I 与 R', 'Solve I and R from Power P', `I = ${formatTeXNum(I, 6)}\\;\\mathrm{A},\\quad R = ${formatTeXNum(R, 6)}\\;\\Omega`)); }
+    else if (P !== undefined && R !== undefined) { I = Math.sqrt(P / R); V = I * R; steps.push(mkStep('由 P = I²R 求 I 与 V', 'Solve I and V from P = I²R', `I = ${formatTeXNum(I, 6)}\\;\\mathrm{A},\\quad V = ${formatTeXNum(V, 6)}\\;\\mathrm{V}`)); }
+    else if (P !== undefined && I !== undefined) { V = P / I; R = P / (I * I); steps.push(mkStep('由 P = VI 求 V 与 R', 'Solve V and R from P = VI', `V = ${formatTeXNum(V, 6)}\\;\\mathrm{V},\\quad R = ${formatTeXNum(R, 6)}\\;\\Omega`)); }
+    const kpis = [
+      { labelZh: '电压 V', labelEn: 'Voltage V', val: `${formatNum(V, 6)} V` },
+      { labelZh: '电流 I', labelEn: 'Current I', val: `${formatNum(I, 6)} A` },
+      { labelZh: '电阻 R', labelEn: 'Resist R', val: `${formatNum(R, 6)} Ω` },
+      { labelZh: '功率 P', labelEn: 'Power P', val: `${formatNum(P, 6)} W` }
+    ];
+    return { kind: 'steps_out', tex: `V=${formatTeXNum(V, 6)}\\;\\mathrm{V},\\;I=${formatTeXNum(I, 6)}\\;\\mathrm{A},\\;R=${formatTeXNum(R, 6)}\\;\\Omega,\\;P=${formatTeXNum(P, 6)}\\;\\mathrm{W}`, raw: `V=${formatNum(V, 7)} V, I=${formatNum(I, 7)} A, R=${formatNum(R, 7)} Ω, P=${formatNum(P, 7)} W`, kpis, steps, numeric: P };
+  }
+
+  function computeRLC(args) {
+    if (args.length < 3) throw new Error('用法: rlc(R, L, C [, f])');
+    const R = Number(evaluateMath(args[0])), L = Number(evaluateMath(args[1])), C = Number(evaluateMath(args[2]));
+    const f = args[3] !== undefined && args[3] !== '' ? Number(evaluateMath(args[3])) : null;
+    if (R <= 0 || L <= 0 || C <= 0) throw new Error('RLC 参数必须大于 0');
+    const w0 = 1 / Math.sqrt(L * C), f0 = w0 / (2 * Math.PI);
+    const Q = (1 / R) * Math.sqrt(L / C), bw = f0 / Q;
+    const steps = [
+      mkStep('计算串联谐振频率 f₀ 与角频率 ω₀', 'Resonant Frequency f₀ & ω₀', `f_0 = \\frac{1}{2\\pi\\sqrt{LC}} = ${formatTeXNum(f0, 6)}\\;\\mathrm{Hz},\\quad \\omega_0 = ${formatTeXNum(w0, 6)}\\;\\mathrm{rad/s}`),
+      mkStep('计算品质因数 Q 与半功率带宽 Δf', 'Quality Factor Q & Bandwidth', `Q = \\frac{1}{R}\\sqrt{\\frac{L}{C}} = ${formatTeXNum(Q, 6)},\\quad \\Delta f = \\frac{f_0}{Q} = ${formatTeXNum(bw, 6)}\\;\\mathrm{Hz}`)
+    ];
+    let Z = R, phi = 0;
+    if (f && f > 0) {
+      const w = 2 * Math.PI * f, xl = w * L, xc = 1 / (w * C);
+      Z = Math.hypot(R, xl - xc);
+      phi = Math.atan2(xl - xc, R) * 180 / Math.PI;
+      steps.push(mkStep(`在频率 f = ${formatNum(f, 6)} Hz 下计算电抗与总阻抗`, `Reactance & Impedance at f = ${formatNum(f, 6)} Hz`, `X_L = ${formatTeXNum(xl, 5)}\\;\\Omega,\\; X_C = ${formatTeXNum(xc, 5)}\\;\\Omega,\\; |Z| = ${formatTeXNum(Z, 6)}\\;\\Omega,\\; \\varphi = ${formatTeXNum(phi, 4)}^\\circ`));
+    }
+    const fArr = [], zArr = [];
+    for (let i = 0; i <= 140; i++) {
+      const fi = f0 * (0.2 + (2.0 * i) / 140);
+      const w = 2 * Math.PI * fi;
+      fArr.push(fi);
+      zArr.push(Math.hypot(R, w * L - 1 / (w * C)));
+    }
+    const kpis = [
+      { labelZh: '谐振频率 f₀', labelEn: 'Resonant f₀', val: `${formatNum(f0, 6)} Hz` },
+      { labelZh: '品质因数 Q', labelEn: 'Q Factor', val: formatNum(Q, 6) },
+      { labelZh: '带宽 Δf', labelEn: 'Bandwidth Δf', val: `${formatNum(bw, 6)} Hz` },
+      { labelZh: f ? '|Z(f)|' : 'R (Ω)', labelEn: f ? '|Z(f)|' : 'R (Ω)', val: `${formatNum(Z, 6)} Ω` }
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: `f_0 = ${formatTeXNum(f0, 6)}\\;\\mathrm{Hz},\\quad Q = ${formatTeXNum(Q, 5)},\\quad |Z| = ${formatTeXNum(Z, 6)}\\;\\Omega`,
+      raw: `RLC: f0=${formatNum(f0, 7)} Hz, Q=${formatNum(Q, 6)}, BW=${formatNum(bw, 6)} Hz${f ? `, |Z|=${formatNum(Z, 6)} Ω (φ=${formatNum(phi, 4)}°)` : ''}`,
+      kpis, steps, numeric: f ? Z : f0,
+      traces: [{ type: 'scatter', mode: 'lines', x: fArr, y: zArr, name: '|Z(f)|', line: { color: '#a371f7', width: 2.5 } }],
+      xLabel: 'f (Hz)', yLabel: '|Z| (Ω)'
+    };
+  }
+
+  function computeIdealGas(args) {
+    if (!args.length) throw new Error('用法: idealGas("n=1, T=300, V=0.025")');
+    const R = PHYS_CONSTS.R.val;
+    const d = parseParamDict(args);
+    let P = d.p, V = d.v, n = d.n, T = d.t;
+    if ([P, V, n, T].filter(z => z !== undefined).length < 3) throw new Error('请提供 P(Pa), V(m³), n(mol), T(K) 中的 3 个');
+    const steps = [];
+    if (P === undefined) { P = n * R * T / V; steps.push(mkStep('应用理想气体状态方程 PV = nRT 求压强 P', 'Solve Pressure P = nRT / V', `P = \\frac{${formatTeXNum(n, 5)} \\times 8.3145 \\times ${formatTeXNum(T, 5)}}{${formatTeXNum(V, 6)}} = ${formatTeXNum(P, 8)}\\;\\mathrm{Pa}`)); }
+    else if (V === undefined) { V = n * R * T / P; steps.push(mkStep('求体积 V = nRT / P', 'Solve Volume V = nRT / P', `V = ${formatTeXNum(V, 8)}\\;\\mathrm{m^3}`)); }
+    else if (n === undefined) { n = P * V / (R * T); steps.push(mkStep('求物质的量 n = PV / (RT)', 'Solve Moles n = PV / (RT)', `n = ${formatTeXNum(n, 8)}\\;\\mathrm{mol}`)); }
+    else if (T === undefined) { T = P * V / (n * R); steps.push(mkStep('求热力学温度 T = PV / (nR)', 'Solve Temp T = PV / (nR)', `T = ${formatTeXNum(T, 8)}\\;\\mathrm{K}`)); }
+    const kpis = [
+      { labelZh: '压强 P', labelEn: 'Pressure P', val: `${formatNum(P, 6)} Pa` },
+      { labelZh: '体积 V', labelEn: 'Volume V', val: `${formatNum(V, 6)} m³` },
+      { labelZh: '物质的量 n', labelEn: 'Moles n', val: `${formatNum(n, 6)} mol` },
+      { labelZh: '温度 T', labelEn: 'Temp T', val: `${formatNum(T, 6)} K` }
+    ];
+    return { kind: 'steps_out', tex: `P=${formatTeXNum(P, 6)}\\;\\mathrm{Pa},\\;V=${formatTeXNum(V, 6)}\\;\\mathrm{m^3},\\;n=${formatTeXNum(n, 5)}\\;\\mathrm{mol},\\;T=${formatTeXNum(T, 6)}\\;\\mathrm{K}`, raw: `PV=nRT: P=${formatNum(P, 7)} Pa, V=${formatNum(V, 7)} m³, n=${formatNum(n, 6)} mol, T=${formatNum(T, 6)} K`, kpis, steps, numeric: P };
+  }
+
+  function computeLens(args) {
+    if (!args.length) throw new Error('用法: lens("f=0.15, do=0.25")');
+    const d = parseParamDict(args);
+    let f = d.f, dO = d.do ?? d.u, dI = d.di ?? d.v;
+    if ([f, dO, dI].filter(z => z !== undefined).length < 2) throw new Error('请提供焦距 f、物距 do、像距 di 中的任意 2 个');
+    const steps = [];
+    if (dI === undefined) { dI = 1 / (1 / f - 1 / dO); steps.push(mkStep('由薄透镜成像公式 1/f = 1/do + 1/di 求像距 di', 'Thin Lens Equation: Solve di', `d_i = \\left(\\frac{1}{${formatTeXNum(f, 5)}} - \\frac{1}{${formatTeXNum(dO, 5)}}\\right)^{-1} = ${formatTeXNum(dI, 7)}\\;\\mathrm{m}`)); }
+    else if (dO === undefined) { dO = 1 / (1 / f - 1 / dI); steps.push(mkStep('求物距 do', 'Solve Object Distance do', `d_o = ${formatTeXNum(dO, 7)}\\;\\mathrm{m}`)); }
+    else if (f === undefined) { f = 1 / (1 / dO + 1 / dI); steps.push(mkStep('求焦距 f', 'Solve Focal Length f', `f = ${formatTeXNum(f, 7)}\\;\\mathrm{m}`)); }
+    const M = -dI / dO;
+    const power = 1 / f;
+    steps.push(mkStep('计算放大率 M 与光焦度', 'Magnification M & Optical Power', `M = -\\frac{d_i}{d_o} = ${formatTeXNum(M, 5)}\\;(${dI > 0 ? '\\text{Real / 实像}' : '\\text{Virtual / 虚像}'},\\;${M < 0 ? '\\text{Inverted / 倒立}' : '\\text{Upright / 正立}'})`));
+    const kpis = [
+      { labelZh: '焦距 f', labelEn: 'Focal f', val: `${formatNum(f, 6)} m` },
+      { labelZh: '物距 do', labelEn: 'Object do', val: `${formatNum(dO, 6)} m` },
+      { labelZh: '像距 di', labelEn: 'Image di', val: `${formatNum(dI, 6)} m` },
+      { labelZh: '放大率 M', labelEn: 'Mag M', val: formatNum(M, 5) },
+      { labelZh: '光焦度', labelEn: 'Power', val: `${formatNum(power, 5)} D` }
+    ];
+    return { kind: 'steps_out', tex: `d_i = ${formatTeXNum(dI, 6)}\\;\\mathrm{m},\\quad M = ${formatTeXNum(M, 5)},\\quad P = ${formatTeXNum(power, 5)}\\;\\mathrm{D}`, raw: `Lens: f=${formatNum(f, 6)} m, do=${formatNum(dO, 6)} m, di=${formatNum(dI, 6)} m, M=${formatNum(M, 5)}`, kpis, steps, numeric: dI };
+  }
+
+  function computeRelativity(args) {
+    if (args.length < 1) throw new Error('用法: relativity(v [, m0])  (|v|<1 视作 v/c，否则单位为 m/s)');
+    const c = PHYS_CONSTS.c.val;
+    const rawV = Number(evaluateMath(args[0]));
+    const m0 = args[1] !== undefined && args[1] !== '' ? Number(evaluateMath(args[1])) : null;
+    const beta = Math.abs(rawV) < 1 ? Math.abs(rawV) : Math.abs(rawV) / c;
+    if (beta >= 1) throw new Error('速度必须严格小于真空光速 c');
+    const gamma = 1 / Math.sqrt(1 - beta * beta);
+    const steps = [
+      mkStep('计算相对速度比 β = v/c 与洛伦兹因子 γ', 'Lorentz Factor γ = 1 / √(1 − β²)', `\\beta = ${formatTeXNum(beta, 8)},\\quad \\gamma = \\frac{1}{\\sqrt{1 - \\beta^2}} = ${formatTeXNum(gamma, 10)}`),
+      mkStep('时间膨胀与长度收缩效应', 'Time Dilation & Length Contraction', `\\frac{\\Delta t}{\\Delta t_0} = \\gamma = ${formatTeXNum(gamma, 8)},\\quad \\frac{L}{L_0} = \\frac{1}{\\gamma} = ${formatTeXNum(1 / gamma, 8)}`)
+    ];
+    const kpis = [
+      { labelZh: 'β = v/c', labelEn: 'β = v/c', val: formatNum(beta, 8) },
+      { labelZh: '洛伦兹因子 γ', labelEn: 'Gamma γ', val: formatNum(gamma, 10) },
+      { labelZh: '尺缩比例 1/γ', labelEn: 'L/L₀', val: formatNum(1 / gamma, 8) }
+    ];
+    if (m0 && m0 > 0) {
+      const E0 = m0 * c * c, E = gamma * E0, K = (gamma - 1) * E0, p = gamma * m0 * beta * c;
+      steps.push(mkStep('计算相对论能量与动量', 'Relativistic Energy & Momentum', `E_0 = ${formatTeXNum(E0, 6)}\\;\\mathrm{J},\\; E = ${formatTeXNum(E, 6)}\\;\\mathrm{J},\\; K = ${formatTeXNum(K, 6)}\\;\\mathrm{J},\\; p = ${formatTeXNum(p, 6)}\\;\\mathrm{kg\\cdot m/s}`));
+      kpis.push({ labelZh: '动能 K', labelEn: 'Kinetic K', val: `${formatNum(K, 6)} J` });
+    }
+    return { kind: 'steps_out', tex: `\\gamma = ${formatTeXNum(gamma, 10)}\\quad (\\beta = ${formatTeXNum(beta, 6)})`, raw: `beta=${formatNum(beta, 8)}, gamma=${formatNum(gamma, 10)}, L/L0=${formatNum(1 / gamma, 8)}`, kpis, steps, numeric: gamma };
+  }
+
+  function computePhoton(args) {
+    if (!args.length) throw new Error('用法: photon("lambda=500e-9") 或 photon("EeV=2.5")');
+    const h = PHYS_CONSTS.h.val, c = PHYS_CONSTS.c.val, qe = PHYS_CONSTS.qe.val;
+    let lam, f, E;
+    if (args.length === 1 && !args[0].includes('=')) {
+      lam = Number(evaluateMath(args[0]));
+      f = c / lam; E = h * f;
+    } else {
+      const d = parseParamDict(args);
+      if (d.lambda !== undefined || d.l !== undefined) { lam = d.lambda ?? d.l; f = c / lam; E = h * f; }
+      else if (d.f !== undefined) { f = d.f; lam = c / f; E = h * f; }
+      else if (d.eev !== undefined) { E = d.eev * qe; f = E / h; lam = c / f; }
+      else if (d.e !== undefined) { E = d.e; f = E / h; lam = c / f; }
+      else throw new Error('请指定 lambda、f、E 或 EeV');
+    }
+    const EeV = E / qe, p = h / lam;
+    const band = lam < 1e-11 ? 'Gamma / X-ray' : lam < 3.8e-7 ? 'UV' : lam <= 7.5e-7 ? 'Visible' : lam < 1e-3 ? 'Infrared' : 'Microwave / Radio';
+    const steps = [
+      mkStep('应用普朗克-爱因斯坦关系 E = hf = hc/λ', 'Planck-Einstein Relation E = hf = hc/λ', `\\lambda = ${formatTeXNum(lam, 6)}\\;\\mathrm{m},\\quad f = ${formatTeXNum(f, 6)}\\;\\mathrm{Hz}`),
+      mkStep('换算能量 (J 与 eV) 及光子动量 p = h/λ', 'Photon Energy (J / eV) & Momentum', `E = ${formatTeXNum(E, 6)}\\;\\mathrm{J} = ${formatTeXNum(EeV, 6)}\\;\\mathrm{eV},\\quad p = ${formatTeXNum(p, 6)}\\;\\mathrm{kg\\cdot m/s}`)
+    ];
+    const kpis = [
+      { labelZh: '波长 λ', labelEn: 'Wavelength λ', val: `${formatNum(lam * 1e9, 6)} nm` },
+      { labelZh: '频率 f', labelEn: 'Freq f', val: `${formatNum(f, 6)} Hz` },
+      { labelZh: '能量 E (eV)', labelEn: 'Energy (eV)', val: `${formatNum(EeV, 6)} eV` },
+      { labelZh: '波段', labelEn: 'Band', val: band }
+    ];
+    return { kind: 'steps_out', tex: `E = ${formatTeXNum(E, 6)}\\;\\mathrm{J} = ${formatTeXNum(EeV, 6)}\\;\\mathrm{eV},\\quad \\lambda = ${formatTeXNum(lam, 6)}\\;\\mathrm{m}`, raw: `Photon [${band}]: lambda=${formatNum(lam, 7)} m, f=${formatNum(f, 7)} Hz, E=${formatNum(EeV, 6)} eV`, kpis, steps, numeric: EeV };
+  }
+
+  function computeSHM(args, isPendulum = false) {
+    if (isPendulum) {
+      if (args.length < 1) throw new Error('用法: pendulum(L [, g])');
+      const L = Number(evaluateMath(args[0]));
+      const g = args[1] !== undefined && args[1] !== '' ? Number(evaluateMath(args[1])) : 9.80665;
+      if (L <= 0 || g <= 0) throw new Error('摆长 L 与 g 必须大于 0');
+      const w = Math.sqrt(g / L), T = 2 * Math.PI / w, f = 1 / T;
+      const steps = [mkStep('计算单摆小角度角频率 ω = √(g/L) 与周期 T = 2π√(L/g)', 'Simple Pendulum T = 2π√(L/g)', `\\omega = ${formatTeXNum(w, 6)}\\;\\mathrm{rad/s},\\quad T = ${formatTeXNum(T, 6)}\\;\\mathrm{s},\\quad f = ${formatTeXNum(f, 6)}\\;\\mathrm{Hz}`)];
+      const ts = [], xs = [];
+      for (let i = 0; i <= 120; i++) { const t = (2 * T * i) / 120; ts.push(t); xs.push(Math.cos(w * t)); }
+      return {
+        kind: 'steps_plot',
+        tex: `T = ${formatTeXNum(T, 6)}\\;\\mathrm{s},\\quad f = ${formatTeXNum(f, 6)}\\;\\mathrm{Hz},\\quad \\omega = ${formatTeXNum(w, 6)}\\;\\mathrm{rad/s}`,
+        raw: `Pendulum: T=${formatNum(T, 8)} s, f=${formatNum(f, 8)} Hz, w=${formatNum(w, 7)} rad/s`,
+        steps, traces: [{ type: 'scatter', mode: 'lines', x: ts, y: xs, name: 'θ(t)/θ₀', line: { color: '#3fb950', width: 2.5 } }],
+        xLabel: 't (s)', yLabel: 'θ/θ₀', numeric: T
+      };
+    }
+    if (args.length < 2) throw new Error('用法: shm(m, k [, A])');
+    const m = Number(evaluateMath(args[0])), k = Number(evaluateMath(args[1]));
+    const A = args[2] !== undefined && args[2] !== '' ? Number(evaluateMath(args[2])) : 1;
+    if (m <= 0 || k <= 0) throw new Error('质量 m 与劲度系数 k 必须大于 0');
+    const w = Math.sqrt(k / m), T = 2 * Math.PI / w, f = 1 / T, E = 0.5 * k * A * A, vmax = w * A, amax = w * w * A;
+    const steps = [
+      mkStep('求角频率 ω = √(k/m)、周期 T 与频率 f', 'Angular Frequency ω, Period T & Freq f', `\\omega = ${formatTeXNum(w, 6)}\\;\\mathrm{rad/s},\\quad T = ${formatTeXNum(T, 6)}\\;\\mathrm{s},\\quad f = ${formatTeXNum(f, 6)}\\;\\mathrm{Hz}`),
+      mkStep('求机械能 E = ½kA²、最大速度与最大加速度', 'Total Energy, Max Velocity & Accel', `E = ${formatTeXNum(E, 6)}\\;\\mathrm{J},\\quad v_{\\max} = ${formatTeXNum(vmax, 6)}\\;\\mathrm{m/s},\\quad a_{\\max} = ${formatTeXNum(amax, 6)}\\;\\mathrm{m/s^2}`)
+    ];
+    const ts = [], xs = [];
+    for (let i = 0; i <= 120; i++) { const t = (2 * T * i) / 120; ts.push(t); xs.push(A * Math.cos(w * t)); }
+    const kpis = [
+      { labelZh: '周期 T', labelEn: 'Period T', val: `${formatNum(T, 6)} s` },
+      { labelZh: '频率 f', labelEn: 'Freq f', val: `${formatNum(f, 6)} Hz` },
+      { labelZh: '最大速度 vmax', labelEn: 'Max v', val: `${formatNum(vmax, 6)} m/s` },
+      { labelZh: '总机械能 E', labelEn: 'Energy E', val: `${formatNum(E, 6)} J` }
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: `T = ${formatTeXNum(T, 6)}\\;\\mathrm{s},\\; \\omega = ${formatTeXNum(w, 6)}\\;\\mathrm{rad/s},\\; E = ${formatTeXNum(E, 6)}\\;\\mathrm{J}`,
+      raw: `SHM: T=${formatNum(T, 7)} s, w=${formatNum(w, 7)} rad/s, E=${formatNum(E, 6)} J`,
+      kpis, steps, traces: [{ type: 'scatter', mode: 'lines', x: ts, y: xs, name: 'x(t) = A cos(ωt)', line: { color: '#2f81f7', width: 2.5 } }],
+      xLabel: 't (s)', yLabel: 'x (m)', numeric: T
+    };
+  }
+
+  const ELEMENTS_DATA = [
+    [1,'H','氢','Hydrogen',1.008,1,1,'Nonmetal'],[2,'He','氦','Helium',4.0026,18,1,'Noble Gas'],
+    [3,'Li','锂','Lithium',6.94,1,2,'Alkali Metal'],[4,'Be','铍','Beryllium',9.0122,2,2,'Alkaline Earth'],
+    [5,'B','硼','Boron',10.81,13,2,'Metalloid'],[6,'C','碳','Carbon',12.011,14,2,'Nonmetal'],
+    [7,'N','氮','Nitrogen',14.007,15,2,'Nonmetal'],[8,'O','氧','Oxygen',15.999,16,2,'Nonmetal'],
+    [9,'F','氟','Fluorine',18.998,17,2,'Halogen'],[10,'Ne','氖','Neon',20.180,18,2,'Noble Gas'],
+    [11,'Na','钠','Sodium',22.990,1,3,'Alkali Metal'],[12,'Mg','镁','Magnesium',24.305,2,3,'Alkaline Earth'],
+    [13,'Al','铝','Aluminum',26.982,13,3,'Post-Transition'],[14,'Si','硅','Silicon',28.085,14,3,'Metalloid'],
+    [15,'P','磷','Phosphorus',30.974,15,3,'Nonmetal'],[16,'S','硫','Sulfur',32.06,16,3,'Nonmetal'],
+    [17,'Cl','氯','Chlorine',35.45,17,3,'Halogen'],[18,'Ar','氩','Argon',39.948,18,3,'Noble Gas'],
+    [19,'K','钾','Potassium',39.098,1,4,'Alkali Metal'],[20,'Ca','钙','Calcium',40.078,2,4,'Alkaline Earth'],
+    [21,'Sc','钪','Scandium',44.956,3,4,'Transition Metal'],[22,'Ti','钛','Titanium',47.867,4,4,'Transition Metal'],
+    [23,'V','钒','Vanadium',50.942,5,4,'Transition Metal'],[24,'Cr','铬','Chromium',51.996,6,4,'Transition Metal'],
+    [25,'Mn','锰','Manganese',54.938,7,4,'Transition Metal'],[26,'Fe','铁','Iron',55.845,8,4,'Transition Metal'],
+    [27,'Co','钴','Cobalt',58.933,9,4,'Transition Metal'],[28,'Ni','镍','Nickel',58.693,10,4,'Transition Metal'],
+    [29,'Cu','铜','Copper',63.546,11,4,'Transition Metal'],[30,'Zn','锌','Zinc',65.38,12,4,'Transition Metal'],
+    [31,'Ga','镓','Gallium',69.723,13,4,'Post-Transition'],[32,'Ge','锗','Germanium',72.630,14,4,'Metalloid'],
+    [33,'As','砷','Arsenic',74.922,15,4,'Metalloid'],[34,'Se','硒','Selenium',78.971,16,4,'Nonmetal'],
+    [35,'Br','溴','Bromine',79.904,17,4,'Halogen'],[36,'Kr','氪','Krypton',83.798,18,4,'Noble Gas'],
+    [37,'Rb','铷','Rubidium',85.468,1,5,'Alkali Metal'],[38,'Sr','锶','Strontium',87.62,2,5,'Alkaline Earth'],
+    [39,'Y','钇','Yttrium',88.906,3,5,'Transition Metal'],[40,'Zr','锆','Zirconium',91.224,4,5,'Transition Metal'],
+    [41,'Nb','铌','Niobium',92.906,5,5,'Transition Metal'],[42,'Mo','钼','Molybdenum',95.95,6,5,'Transition Metal'],
+    [43,'Tc','锝','Technetium',98,7,5,'Transition Metal'],[44,'Ru','钌','Ruthenium',101.07,8,5,'Transition Metal'],
+    [45,'Rh','铑','Rhodium',102.91,9,5,'Transition Metal'],[46,'Pd','钯','Palladium',106.42,10,5,'Transition Metal'],
+    [47,'Ag','银','Silver',107.87,11,5,'Transition Metal'],[48,'Cd','镉','Cadmium',112.41,12,5,'Transition Metal'],
+    [49,'In','铟','Indium',114.82,13,5,'Post-Transition'],[50,'Sn','锡','Tin',118.71,14,5,'Post-Transition'],
+    [51,'Sb','锑','Antimony',121.76,15,5,'Metalloid'],[52,'Te','碲','Tellurium',127.60,16,5,'Metalloid'],
+    [53,'I','碘','Iodine',126.90,17,5,'Halogen'],[54,'Xe','氙','Xenon',131.29,18,5,'Noble Gas'],
+    [55,'Cs','铯','Cesium',132.91,1,6,'Alkali Metal'],[56,'Ba','钡','Barium',137.33,2,6,'Alkaline Earth'],
+    [57,'La','镧','Lanthanum',138.91,3,6,'Lanthanide'],[58,'Ce','铈','Cerium',140.12,3,6,'Lanthanide'],
+    [59,'Pr','镨','Praseodymium',140.91,3,6,'Lanthanide'],[60,'Nd','钕','Neodymium',144.24,3,6,'Lanthanide'],
+    [61,'Pm','钷','Promethium',145,3,6,'Lanthanide'],[62,'Sm','钐','Samarium',150.36,3,6,'Lanthanide'],
+    [63,'Eu','铕','Europium',151.96,3,6,'Lanthanide'],[64,'Gd','钆','Gadolinium',157.25,3,6,'Lanthanide'],
+    [65,'Tb','铽','Terbium',158.93,3,6,'Lanthanide'],[66,'Dy','镝','Dysprosium',162.50,3,6,'Lanthanide'],
+    [67,'Ho','钬','Holmium',164.93,3,6,'Lanthanide'],[68,'Er','铒','Erbium',167.26,3,6,'Lanthanide'],
+    [69,'Tm','铥','Thulium',168.93,3,6,'Lanthanide'],[70,'Yb','镱','Ytterbium',173.05,3,6,'Lanthanide'],
+    [71,'Lu','镥','Lutetium',174.97,3,6,'Lanthanide'],[72,'Hf','铪','Hafnium',178.49,4,6,'Transition Metal'],
+    [73,'Ta','钽','Tantalum',180.95,5,6,'Transition Metal'],[74,'W','钨','Tungsten',183.84,6,6,'Transition Metal'],
+    [75,'Re','铼','Rhenium',186.21,7,6,'Transition Metal'],[76,'Os','锇','Osmium',190.23,8,6,'Transition Metal'],
+    [77,'Ir','铱','Iridium',192.22,9,6,'Transition Metal'],[78,'Pt','铂','Platinum',195.08,10,6,'Transition Metal'],
+    [79,'Au','金','Gold',196.97,11,6,'Transition Metal'],[80,'Hg','汞','Mercury',200.59,12,6,'Transition Metal'],
+    [81,'Tl','铊','Thallium',204.38,13,6,'Post-Transition'],[82,'Pb','铅','Lead',207.2,14,6,'Post-Transition'],
+    [83,'Bi','铋','Bismuth',208.98,15,6,'Post-Transition'],[84,'Po','钋','Polonium',209,16,6,'Post-Transition'],
+    [85,'At','砹','Astatine',210,17,6,'Metalloid'],[86,'Rn','氡','Radon',222,18,6,'Noble Gas'],
+    [87,'Fr','钫','Francium',223,1,7,'Alkali Metal'],[88,'Ra','镭','Radium',226,2,7,'Alkaline Earth'],
+    [89,'Ac','锕','Actinium',227,3,7,'Actinide'],[90,'Th','钍','Thorium',232.04,3,7,'Actinide'],
+    [91,'Pa','镤','Protactinium',231.04,3,7,'Actinide'],[92,'U','铀','Uranium',238.03,3,7,'Actinide'],
+    [93,'Np','镎','Neptunium',237,3,7,'Actinide'],[94,'Pu','钚','Plutonium',244,3,7,'Actinide'],
+    [95,'Am','镅','Americium',243,3,7,'Actinide'],[96,'Cm','锔','Curium',247,3,7,'Actinide'],
+    [97,'Bk','锫','Berkelium',247,3,7,'Actinide'],[98,'Cf','锎','Californium',251,3,7,'Actinide'],
+    [99,'Es','锿','Einsteinium',252,3,7,'Actinide'],[100,'Fm','镄','Fermium',257,3,7,'Actinide'],
+    [101,'Md','钔','Mendelevium',258,3,7,'Actinide'],[102,'No','锘','Nobelium',259,3,7,'Actinide'],
+    [103,'Lr','铹','Lawrencium',266,3,7,'Actinide'],[104,'Rf','𬬻','Rutherfordium',267,4,7,'Transition Metal'],
+    [105,'Db','𬭊','Dubnium',268,5,7,'Transition Metal'],[106,'Sg','𬭳','Seaborgium',269,6,7,'Transition Metal'],
+    [107,'Bh','𬭛','Bohrium',270,7,7,'Transition Metal'],[108,'Hs','𬭶','Hassium',277,8,7,'Transition Metal'],
+    [109,'Mt','鿏','Meitnerium',278,9,7,'Transition Metal'],[110,'Ds','𫟼','Darmstadtium',281,10,7,'Transition Metal'],
+    [111,'Rg','𬬭','Roentgenium',282,11,7,'Transition Metal'],[112,'Cn','鿔','Copernicium',285,12,7,'Transition Metal'],
+    [113,'Nh','鿭','Nihonium',286,13,7,'Post-Transition'],[114,'Fl','𫓧','Flerovium',289,14,7,'Post-Transition'],
+    [115,'Mc','镆','Moscovium',290,15,7,'Post-Transition'],[116,'Lv','𫟷','Livermorium',293,16,7,'Post-Transition'],
+    [117,'Ts','鿬','Tennessine',294,17,7,'Halogen'],[118,'Og','鿫','Oganesson',294,18,7,'Noble Gas']
+  ];
+  const ELEM_BY_Z = {};
+  const ELEM_BY_SYM = {};
+  const ELEM_BY_LOWER = {};
+  ELEMENTS_DATA.forEach(row => {
+    const obj = { Z: row[0], sym: row[1], zh: row[2], en: row[3], mass: row[4], group: row[5], period: row[6], cat: row[7] };
+    ELEM_BY_Z[obj.Z] = obj;
+    ELEM_BY_SYM[obj.sym] = obj;
+    ELEM_BY_LOWER[obj.sym.toLowerCase()] = obj;
+    ELEM_BY_LOWER[obj.en.toLowerCase()] = obj;
+    ELEM_BY_LOWER[obj.zh] = obj;
+  });
+
+  function parseChemFormula(rawFormula) {
+    const fClean = String(rawFormula || '').trim().replace(/\s+/g, '');
+    if (!fClean) throw new Error('化学式不能为空');
+    const segments = fClean.split(/[·•*.]/);
+    const total = {};
+
+    const parseBlock = str => {
+      let idx = 0;
+      const parseGroup = () => {
+        const counts = {};
+        while (idx < str.length) {
+          const ch = str[idx];
+          if (ch === ')' || ch === ']') { idx++; break; }
+          if (ch === '(' || ch === '[') {
+            idx++;
+            const inner = parseGroup();
+            let numStr = '';
+            while (idx < str.length && /\d/.test(str[idx])) { numStr += str[idx]; idx++; }
+            const mult = numStr ? parseInt(numStr, 10) : 1;
+            for (const [el, c] of Object.entries(inner)) counts[el] = (counts[el] || 0) + c * mult;
+          } else if (/[A-Z]/.test(ch)) {
+            let sym = ch; idx++;
+            if (idx < str.length && /[a-z]/.test(str[idx])) { sym += str[idx]; idx++; }
+            if (!ELEM_BY_SYM[sym]) throw new Error(`未知化学元素符号: ${sym}`);
+            let numStr = '';
+            while (idx < str.length && /\d/.test(str[idx])) { numStr += str[idx]; idx++; }
+            const mult = numStr ? parseInt(numStr, 10) : 1;
+            counts[sym] = (counts[sym] || 0) + mult;
+          } else {
+            throw new Error(`无法解析化学式 "${rawFormula}" 中的字符 "${ch}"`);
+          }
+        }
+        return counts;
+      };
+      const res = parseGroup();
+      if (idx < str.length) throw new Error(`化学式括号不匹配: "${rawFormula}"`);
+      return res;
+    };
+
+    for (const seg of segments) {
+      if (!seg) continue;
+      const m = seg.match(/^(\d+)(.+)$/);
+      const coeff = m ? parseInt(m[1], 10) : 1;
+      const body = m ? m[2] : seg;
+      const part = parseBlock(body);
+      for (const [el, c] of Object.entries(part)) total[el] = (total[el] || 0) + c * coeff;
+    }
+    if (Object.keys(total).length === 0) throw new Error(`无效化学式: "${rawFormula}"`);
+    return total;
+  }
+
+  function formatChemTeX(formula) {
+    return String(formula).trim()
+      .split(/[·•*.]/)
+      .map(seg => {
+        const m = seg.match(/^(\d+)(.+)$/);
+        const pre = m ? m[1] : '';
+        const body = (m ? m[2] : seg)
+          .replace(/([A-Z][a-z]?)(\d+)/g, '\\mathrm{$1}_{$2}')
+          .replace(/([A-Z][a-z]?)(?![a-z_{])/g, '\\mathrm{$1}')
+          .replace(/(\)|\])(\d+)/g, '$1_{$2}');
+        return pre + body;
+      })
+      .join('\\cdot ');
+  }
+
+  function computeElement(args) {
+    if (!args.length) throw new Error('用法: element("Fe") 或 element(26)');
+    const q = args[0].trim().replace(/^(['"])(.*)\1$/, '$2');
+    const numQ = Number(q);
+    const el = (Number.isInteger(numQ) && ELEM_BY_Z[numQ]) || ELEM_BY_LOWER[q.toLowerCase()];
+    if (!el) throw new Error(`未找到元素 "${q}"`);
+    const tex = `_{${el.Z}}^{${Math.round(el.mass)}}\\mathrm{${el.sym}}\\quad (${el.en}\\,/\\,${el.zh},\\; M = ${el.mass}\\;\\mathrm{g/mol})`;
+    const kpis = [
+      { labelZh: '原子序数 Z', labelEn: 'Atomic #', val: String(el.Z) },
+      { labelZh: '相对原子质量', labelEn: 'Atomic Mass', val: `${el.mass} g/mol` },
+      { labelZh: '周期 / 族', labelEn: 'Period / Grp', val: `${el.period} / ${el.group}` },
+      { labelZh: '类别', labelEn: 'Category', val: el.cat }
+    ];
+    const steps = [mkStep(`${el.zh} (${el.en}) 元素档案`, `${el.en} (${el.sym}) Element Profile`, tex)];
+    return { kind: 'steps_out', tex, raw: `#${el.Z} ${el.sym} (${el.zh} / ${el.en}): Mass=${el.mass} g/mol, Period ${el.period}, Group ${el.group}, ${el.cat}`, kpis, steps, numeric: el.mass };
+  }
+
+  function computeMolarMass(args) {
+    if (!args.length) throw new Error('用法: molarMass("CuSO4*5H2O")');
+    const formula = args[0].trim().replace(/^(['"])(.*)\1$/, '$2');
+    const counts = parseChemFormula(formula);
+    let totalMass = 0;
+    const parts = [];
+    Object.entries(counts).forEach(([sym, n]) => {
+      const m = ELEM_BY_SYM[sym].mass;
+      totalMass += n * m;
+      parts.push({ sym, n, atomicMass: m, sub: n * m });
+    });
+    const sumTeX = parts.map(p => `${p.n > 1 ? `${p.n}\\times ` : ''}${p.atomicMass}`).join(' + ');
+    const tex = `M\\left(${formatChemTeX(formula)}\\right) = ${formatTeXNum(totalMass, 7)}\\;\\mathrm{g/mol}`;
+    const steps = [
+      mkStep('解析各元素原子数目', 'Parse Atom Counts', Object.entries(counts).map(([s, n]) => `\\mathrm{${s}}: ${n}`).join(',\\quad ')),
+      mkStep('按相对原子质量加和', 'Sum Atomic Masses', `M = ${sumTeX} = ${formatTeXNum(totalMass, 7)}\\;\\mathrm{g/mol}`)
+    ];
+    const headers = ['Element', 'Count', 'Atomic Mass', 'Subtotal (g/mol)', 'Mass %'];
+    const rows = parts.map(p => [p.sym, String(p.n), formatNum(p.atomicMass, 6), formatNum(p.sub, 6), `${formatNum((p.sub / totalMass) * 100, 5)}%`]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    return { kind: 'steps_out', tex, raw: `M(${formula}) = ${formatNum(totalMass, 7)} g/mol`, steps, headers, rows, csv, numeric: totalMass };
+  }
+
+  function balanceChemEquation(eqRaw) {
+    const clean = String(eqRaw || '').trim().replace(/^(['"])(.*)\1$/, '$2');
+    const sides = clean.split(/-->|->|=>|⇌|=/);
+    if (sides.length !== 2) throw new Error('化学方程式须包含 "->" 或 "=" 分隔反应物与生成物');
+    const parseSide = s => s.split('+').map(x => x.trim()).filter(Boolean).map(x => x.replace(/^\d+\s*/, ''));
+    const lhs = parseSide(sides[0]), rhs = parseSide(sides[1]);
+    if (!lhs.length || !rhs.length) throw new Error('反应物或生成物不能为空');
+
+    const species = [...lhs, ...rhs];
+    const speciesCounts = species.map(sp => parseChemFormula(sp));
+    const elList = [...new Set(speciesCounts.flatMap(c => Object.keys(c)))];
+    const nCols = species.length;
+    const nRows = elList.length;
+
+    const absB = v => v < 0n ? -v : v;
+    const gcdB = (a, b) => { a = absB(a); b = absB(b); while (b !== 0n) { const t = a % b; a = b; b = t; } return a === 0n ? 1n : a; };
+    const normR = (n, d) => {
+      if (n === 0n) return [0n, 1n];
+      if (d < 0n) { n = -n; d = -d; }
+      const g = gcdB(n, d);
+      return [n / g, d / g];
+    };
+    const subR = (a, b) => normR(a[0] * b[1] - b[0] * a[1], a[1] * b[1]);
+    const mulR = (a, b) => normR(a[0] * b[0], a[1] * b[1]);
+    const divR = (a, b) => normR(a[0] * b[1], a[1] * b[0]);
+
+    const M = elList.map(el => speciesCounts.map((cnt, ci) => normR(BigInt((cnt[el] || 0) * (ci < lhs.length ? 1 : -1)), 1n)));
+    const pivots = [];
+    let rIdx = 0;
+    for (let c = 0; c < nCols && rIdx < nRows; c++) {
+      let piv = -1;
+      for (let r = rIdx; r < nRows; r++) { if (M[r][c][0] !== 0n) { piv = r; break; } }
+      if (piv === -1) continue;
+      [M[rIdx], M[piv]] = [M[piv], M[rIdx]];
+      const pVal = M[rIdx][c];
+      for (let j = c; j < nCols; j++) M[rIdx][j] = divR(M[rIdx][j], pVal);
+      for (let r = 0; r < nRows; r++) {
+        if (r === rIdx || M[r][c][0] === 0n) continue;
+        const factor = M[r][c];
+        for (let j = c; j < nCols; j++) M[r][j] = subR(M[r][j], mulR(factor, M[rIdx][j]));
+      }
+      pivots.push([rIdx, c]);
+      rIdx++;
+    }
+
+    const pivotCols = new Set(pivots.map(p => p[1]));
+    const freeCols = [];
+    for (let c = 0; c < nCols; c++) if (!pivotCols.has(c)) freeCols.push(c);
+    if (freeCols.length === 0) throw new Error('该方程式仅存在零解，无法配平（请检查两侧元素种类）');
+    if (freeCols.length > 1) throw new Error('方程式存在多组线性无关自由变量（含多个独立反应），无法唯一配平');
+
+    const freeC = freeCols[0];
+    const vecR = new Array(nCols).fill([0n, 1n]);
+    vecR[freeC] = [1n, 1n];
+    pivots.forEach(([pr, pc]) => { vecR[pc] = normR(-M[pr][freeC][0], M[pr][freeC][1]); });
+
+    let lcmDen = 1n;
+    vecR.forEach(([, d]) => { lcmDen = (lcmDen / gcdB(lcmDen, d)) * d; });
+    let ints = vecR.map(([n, d]) => (n * lcmDen) / d);
+    if (ints.some(v => v < 0n)) ints = ints.map(v => -v);
+    if (ints.some(v => v <= 0n)) throw new Error('无法配平为全正整化学计量数（请核对反应物/生成物方向）');
+    let allG = ints.reduce((a, b) => gcdB(a, b));
+    ints = ints.map(v => Number(v / allG));
+
+    const lCounts = {}, rCounts = {};
+    speciesCounts.forEach((cnt, i) => {
+      const target = i < lhs.length ? lCounts : rCounts;
+      for (const [el, q] of Object.entries(cnt)) target[el] = (target[el] || 0) + q * ints[i];
+    });
+    for (const el of elList) {
+      if (lCounts[el] !== rCounts[el]) throw new Error(`元素 ${el} 守恒校验失败`);
+    }
+
+    const coeffsL = ints.slice(0, lhs.length), coeffsR = ints.slice(lhs.length);
+    const fmtSideText = (sp, cf) => sp.map((s, i) => (cf[i] > 1 ? `${cf[i]}${s}` : s)).join(' + ');
+    const fmtSideTeX = (sp, cf) => sp.map((s, i) => `${cf[i] > 1 ? `${cf[i]}\\,` : ''}${formatChemTeX(s)}`).join(' + ');
+    return {
+      lhs, rhs, coeffsL, coeffsR, elList, counts: lCounts, species, ints,
+      raw: `${fmtSideText(lhs, coeffsL)} -> ${fmtSideText(rhs, coeffsR)}`,
+      tex: `${fmtSideTeX(lhs, coeffsL)} \\longrightarrow ${fmtSideTeX(rhs, coeffsR)}`
+    };
+  }
+
+  function computeBalance(args) {
+    if (!args.length) throw new Error('用法: balance("KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2")');
+    const b = balanceChemEquation(args.join(','));
+    const steps = [
+      mkStep('统计反应前后元素种类', 'Identify Elements', b.elList.map(e => `\\mathrm{${e}}`).join(',\\; ')),
+      mkStep('对元素守恒矩阵做精确有理数 RREF 消元', 'Solve Element Conservation Matrix (RREF)', `\\text{Coeffs: } (${b.ints.join(', ')})`),
+      mkStep('验证原子数目守恒并输出配平方程式', 'Verify Atom Balance', b.elList.map(e => `\\mathrm{${e}}: ${b.counts[e]}=${b.counts[e]}`).join(',\\; '))
+    ];
+    return { kind: 'steps_out', tex: b.tex, raw: b.raw, steps };
+  }
+
+  function computeStoich(args) {
+    if (args.length < 3) throw new Error('用法: stoich("Fe2O3 + CO -> Fe + CO2", "Fe2O3", 160)');
+    const b = balanceChemEquation(args[0]);
+    const givenSp = args[1].trim().replace(/^(['"])(.*)\1$/, '$2');
+    const givenMass = Number(evaluateMath(args[2]));
+    if (!isFinite(givenMass) || givenMass <= 0) throw new Error('给定物质质量必须为正数 (g)');
+    const gIdx = b.species.findIndex(s => s.toLowerCase() === givenSp.toLowerCase());
+    if (gIdx === -1) throw new Error(`方程式中未找到物种 "${givenSp}"`);
+
+    const calcMass = sp => Object.entries(parseChemFormula(sp)).reduce((acc, [el, c]) => acc + c * ELEM_BY_SYM[el].mass, 0);
+    const massesM = b.species.map(calcMass);
+    const nGiven = givenMass / massesM[gIdx];
+    const moles = b.ints.map(c => nGiven * (c / b.ints[gIdx]));
+    const massesOut = moles.map((n, i) => n * massesM[i]);
+
+    const headers = ['Side', 'Species', 'Coeff', 'M (g/mol)', 'Moles (mol)', 'Mass (g)'];
+    const rows = b.species.map((sp, i) => [
+      i < b.lhs.length ? 'Reactant' : 'Product', sp, String(b.ints[i]),
+      formatNum(massesM[i], 6), formatNum(moles[i], 6), formatNum(massesOut[i], 6)
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const steps = [
+      mkStep('配平化学反应方程式', 'Balance Chemical Equation', b.tex),
+      mkStep(`计算已知物种 ${givenSp} 的物质的量 n = m / M`, `Convert ${givenSp} Mass to Moles`, `n(${formatChemTeX(givenSp)}) = \\frac{${formatTeXNum(givenMass, 6)}}{${formatTeXNum(massesM[gIdx], 6)}} = ${formatTeXNum(nGiven, 6)}\\;\\mathrm{mol}`),
+      mkStep('按计量比推算其余各物质摩尔数与质量', 'Apply Stoichiometric Ratios', `\\Delta n / \\nu = ${formatTeXNum(nGiven / b.ints[gIdx], 6)}\\;\\mathrm{mol}`)
+    ];
+    return { kind: 'steps_out', tex: b.tex, raw: `Stoichiometry (${b.raw}) | n(${givenSp})=${formatNum(nGiven, 6)} mol`, steps, headers, rows, csv, numeric: nGiven };
+  }
+
+  function computePH(args) {
+    if (args.length < 1) throw new Error('用法: pH(conc [, Ka_or_Kb, "base"])');
+    const c = Number(evaluateMath(args[0]));
+    if (!isFinite(c) || c < 0) throw new Error('浓度 c 必须为非负实数');
+    const isBase = args.some(a => /base|oh|碱/i.test(a));
+    const numArgs = args.slice(1).filter(a => !/base|oh|碱|acid|酸/i.test(a));
+    const K = numArgs.length && numArgs[0].trim() !== '' ? Number(evaluateMath(numArgs[0])) : null;
+    const Kw = 1e-14;
+    const steps = [];
+    let H, OH, alphaStr = '100%';
+
+    if (K === null) {
+      const ion = 0.5 * (c + Math.sqrt(c * c + 4 * Kw));
+      if (isBase) { OH = ion; H = Kw / OH; } else { H = ion; OH = Kw / H; }
+      steps.push(mkStep(isBase ? '强碱完全电离（含水自偶电离修正）' : '强酸完全电离（含水自偶电离修正）', isBase ? 'Strong Base Dissociation' : 'Strong Acid Dissociation', isBase ? `[\\mathrm{OH}^-] = ${formatTeXNum(OH, 6)}\\;\\mathrm{M}` : `[\\mathrm{H}^+] = ${formatTeXNum(H, 6)}\\;\\mathrm{M}`));
+    } else {
+      if (K <= 0) throw new Error('电离常数 K 必须大于 0');
+      let x = 0.5 * (-K + Math.sqrt(K * K + 4 * K * c));
+      if (x < 1e-6) x = Math.max(x, 1e-7);
+      const alpha = c > 0 ? (x / c) * 100 : 0;
+      alphaStr = `${formatNum(alpha, 5)}%`;
+      if (isBase) { OH = x; H = Kw / OH; } else { H = x; OH = Kw / H; }
+      steps.push(mkStep('解弱电解质二次电离平衡 x² + K·x − K·c = 0', 'Solve Weak Electrolyte ICE Quadratic', `x = \\frac{-K + \\sqrt{K^2 + 4Kc}}{2} = ${formatTeXNum(x, 6)}\\;\\mathrm{M},\\quad \\alpha = ${formatTeXNum(alpha, 4)}\\%`));
+    }
+    const pHVal = -Math.log10(H);
+    const pOHVal = 14 - pHVal;
+    steps.push(mkStep('计算 pH 与 pOH', 'Compute pH & pOH', `\\mathrm{pH} = -\\log_{10}(${formatTeXNum(H, 5)}) = ${formatTeXNum(pHVal, 5)},\\quad \\mathrm{pOH} = ${formatTeXNum(pOHVal, 5)}`));
+    const kpis = [
+      { labelZh: 'pH', labelEn: 'pH', val: formatNum(pHVal, 5) },
+      { labelZh: 'pOH', labelEn: 'pOH', val: formatNum(pOHVal, 5) },
+      { labelZh: '[H⁺] (M)', labelEn: '[H⁺] (M)', val: formatNum(H, 5) },
+      { labelZh: '电离度 α', labelEn: 'Ionization α', val: alphaStr }
+    ];
+    return { kind: 'steps_out', tex: `\\mathrm{pH} = ${formatTeXNum(pHVal, 5)},\\quad \\mathrm{pOH} = ${formatTeXNum(pOHVal, 5)},\\quad [\\mathrm{H}^+] = ${formatTeXNum(H, 5)}\\;\\mathrm{M}`, raw: `pH=${formatNum(pHVal, 6)}, pOH=${formatNum(pOHVal, 6)}, [H+]=${formatNum(H, 5)} M, alpha=${alphaStr}`, kpis, steps, numeric: pHVal };
+  }
+
+  function computeBuffer(args) {
+    if (args.length < 3) throw new Error('用法: buffer(pKa, cAcid, cBase)');
+    const pKa = Number(evaluateMath(args[0])), cA = Number(evaluateMath(args[1])), cB = Number(evaluateMath(args[2]));
+    if (cA <= 0 || cB <= 0) throw new Error('共轭酸与共轭碱浓度必须大于 0');
+    const ratio = cB / cA, pH = pKa + Math.log10(ratio);
+    const steps = [mkStep('应用 Henderson-Hasselbalch 缓冲方程', 'Henderson-Hasselbalch Equation', `\\mathrm{pH} = \\mathrm{p}K_a + \\log_{10}\\frac{[\\mathrm{A}^-]}{[\\mathrm{HA}]} = ${formatTeXNum(pKa, 5)} + \\log_{10}(${formatTeXNum(ratio, 5)}) = ${formatTeXNum(pH, 5)}`)];
+    return { kind: 'steps_out', tex: `\\mathrm{pH} = ${formatTeXNum(pH, 6)}`, raw: `Buffer pH = ${formatNum(pH, 7)} (pKa=${pKa}, [Base]/[Acid]=${formatNum(ratio, 5)})`, steps, numeric: pH };
+  }
+
+  function computeDilution(args) {
+    if (!args.length) throw new Error('用法: dilution("M1=2, V1=0.05, M2=0.5")');
+    const d = parseParamDict(args);
+    let M1 = d.m1 ?? d.c1, V1 = d.v1, M2 = d.m2 ?? d.c2, V2 = d.v2;
+    if ([M1, V1, M2, V2].filter(z => z !== undefined).length < 3) throw new Error('请提供 M1, V1, M2, V2 中的 3 个参数');
+    const steps = [];
+    if (V2 === undefined) { V2 = M1 * V1 / M2; steps.push(mkStep('由稀释守恒 M₁V₁ = M₂V₂ 求终体积 V₂', 'Dilution Conservation: Solve V₂', `V_2 = \\frac{${formatTeXNum(M1, 5)}\\times ${formatTeXNum(V1, 5)}}{${formatTeXNum(M2, 5)}} = ${formatTeXNum(V2, 6)}`)); }
+    else if (M2 === undefined) { M2 = M1 * V1 / V2; steps.push(mkStep('求稀释后浓度 M₂', 'Solve Final Conc M₂', `M_2 = ${formatTeXNum(M2, 6)}`)); }
+    else if (V1 === undefined) { V1 = M2 * V2 / M1; steps.push(mkStep('求原液所需体积 V₁', 'Solve Initial Vol V₁', `V_1 = ${formatTeXNum(V1, 6)}`)); }
+    else if (M1 === undefined) { M1 = M2 * V2 / V1; steps.push(mkStep('求原液浓度 M₁', 'Solve Initial Conc M₁', `M_1 = ${formatTeXNum(M1, 6)}`)); }
+    return { kind: 'steps_out', tex: `M_1=${formatTeXNum(M1, 5)},\\;V_1=${formatTeXNum(V1, 5)},\\;M_2=${formatTeXNum(M2, 5)},\\;V_2=${formatTeXNum(V2, 5)}`, raw: `M1=${formatNum(M1, 7)}, V1=${formatNum(V1, 7)}, M2=${formatNum(M2, 7)}, V2=${formatNum(V2, 7)}`, steps, numeric: V2 };
+  }
+
+  function computeGibbs(args) {
+    if (args.length < 3) throw new Error('用法: gibbs(dH_kJ, dS_J, T_K)');
+    const dH = Number(evaluateMath(args[0])), dSJ = Number(evaluateMath(args[1])), T = Number(evaluateMath(args[2]));
+    if (T <= 0) throw new Error('绝对温度 T (K) 必须大于 0');
+    const RkJ = PHYS_CONSTS.R.val / 1000;
+    const dSkJ = dSJ / 1000;
+    const dG = dH - T * dSkJ;
+    const K = Math.exp(-dG / (RkJ * T));
+    const verdict = dG < -1e-9 ? 'Spontaneous / 自发进行' : (dG > 1e-9 ? 'Non-spontaneous / 非自发' : 'At Equilibrium / 平衡态');
+    const tStar = Math.abs(dSkJ) > 1e-12 ? dH / dSkJ : NaN;
+    const steps = [
+      mkStep('统一单位 ΔS (J/K → kJ/K) 并代入 ΔG = ΔH − TΔS', 'Compute ΔG = ΔH − TΔS', `\\Delta G = ${formatTeXNum(dH, 6)} - ${formatTeXNum(T, 6)} \\times ${formatTeXNum(dSkJ, 6)} = ${formatTeXNum(dG, 6)}\\;\\mathrm{kJ/mol}`),
+      mkStep('计算平衡常数 K = exp(−ΔG / RT)', 'Equilibrium Constant K', `K = \\mathrm{e}^{-\\Delta G / RT} = ${formatTeXNum(K, 6)}\\quad (${verdict})`)
+    ];
+    const kpis = [
+      { labelZh: 'ΔG (kJ/mol)', labelEn: 'ΔG (kJ/mol)', val: formatNum(dG, 6) },
+      { labelZh: '平衡常数 K', labelEn: 'Eq Const K', val: formatNum(K, 5) },
+      { labelZh: '转变温度 T*', labelEn: 'Crossover T*', val: isFinite(tStar) && tStar > 0 ? `${formatNum(tStar, 5)} K` : 'N/A' },
+      { labelZh: '自发性判据', labelEn: 'Spontaneity', val: verdict.split('/')[0].trim() }
+    ];
+    return { kind: 'steps_out', tex: `\\Delta G = ${formatTeXNum(dG, 6)}\\;\\mathrm{kJ/mol},\\quad K = ${formatTeXNum(K, 5)}`, raw: `dG=${formatNum(dG, 7)} kJ/mol, K=${formatNum(K, 6)} [${verdict}]`, kpis, steps, numeric: dG };
+  }
+
+  function computeNernst(args) {
+    if (args.length < 3) throw new Error('用法: nernst(E0, n, Q [, T])');
+    const E0 = Number(evaluateMath(args[0])), n = Number(evaluateMath(args[1])), Q = Number(evaluateMath(args[2]));
+    const T = args[3] !== undefined && args[3] !== '' ? Number(evaluateMath(args[3])) : 298.15;
+    if (n <= 0 || Q <= 0 || T <= 0) throw new Error('要求 n > 0, Q > 0, T > 0');
+    const R = PHYS_CONSTS.R.val, F = PHYS_CONSTS.F.val;
+    const E = E0 - ((R * T) / (n * F)) * Math.log(Q);
+    const dG = -n * F * E / 1000;
+    const steps = [
+      mkStep('应用能斯特方程 E = E° − (RT / nF) ln Q', 'Apply Nernst Equation', `E = ${formatTeXNum(E0, 5)} - \\frac{8.3145 \\times ${formatTeXNum(T, 5)}}{${n} \\times 96485}\\ln(${formatTeXNum(Q, 5)}) = ${formatTeXNum(E, 6)}\\;\\mathrm{V}`),
+      mkStep('计算电池反应吉布斯自由能 ΔG = −nFE', 'Cell Free Energy ΔG = −nFE', `\\Delta G = ${formatTeXNum(dG, 6)}\\;\\mathrm{kJ/mol}`)
+    ];
+    return { kind: 'steps_out', tex: `E = ${formatTeXNum(E, 6)}\\;\\mathrm{V},\\quad \\Delta G = ${formatTeXNum(dG, 6)}\\;\\mathrm{kJ/mol}`, raw: `E = ${formatNum(E, 7)} V, dG = ${formatNum(dG, 6)} kJ/mol`, steps, numeric: E };
+  }
+
+  function computeHalfLife(args) {
+    if (!args.length) throw new Error('用法: halfLife("N0=100, tHalf=5730, t=11460")');
+    const d = parseParamDict(args);
+    let N0 = d.n0, N = d.n, t = d.t, hl = d.thalf ?? d.hl ?? d.t_half, k = d.k;
+    const steps = [];
+    if (k === undefined && hl !== undefined) { k = Math.LN2 / hl; steps.push(mkStep('由半衰期求衰变常数 k = ln 2 / t₁/₂', 'Decay Constant k = ln(2)/t₁/₂', `k = ${formatTeXNum(k, 6)}`)); }
+    if (hl === undefined && k !== undefined) { hl = Math.LN2 / k; }
+    if (k === undefined && N0 !== undefined && N !== undefined && t > 0) {
+      k = Math.log(N0 / N) / t;
+      hl = Math.LN2 / k;
+      steps.push(mkStep('由 N(t) = N₀e⁻ᵏᵗ 反解衰变常数与半衰期', 'Solve k and t₁/₂', `k = ${formatTeXNum(k, 6)},\\quad t_{1/2} = ${formatTeXNum(hl, 6)}`));
+    }
+    if (N === undefined && N0 !== undefined && k !== undefined && t !== undefined) {
+      N = N0 * Math.exp(-k * t);
+      steps.push(mkStep('计算 t 时刻剩余量 N(t) = N₀e⁻ᵏᵗ', 'Compute Remaining Amount N(t)', `N(${formatTeXNum(t, 5)}) = ${formatTeXNum(N0, 5)} \\cdot \\mathrm{e}^{-${formatTeXNum(k * t, 5)}} = ${formatTeXNum(N, 6)}`));
+    } else if (t === undefined && N0 !== undefined && N !== undefined && k !== undefined) {
+      t = Math.log(N0 / N) / k;
+      steps.push(mkStep('求经过时间 t = ln(N₀/N) / k', 'Solve Elapsed Time t', `t = ${formatTeXNum(t, 6)}`));
+    } else if (N0 === undefined && N !== undefined && k !== undefined && t !== undefined) {
+      N0 = N * Math.exp(k * t);
+    }
+    const maxT = Math.max(t || 0, (hl || 1) * 4);
+    const ts = [], ns = [];
+    for (let i = 0; i <= 100; i++) {
+      const ti = (maxT * i) / 100;
+      ts.push(ti); ns.push((N0 || 1) * Math.exp(-k * ti));
+    }
+    const kpis = [
+      { labelZh: '初始量 N₀', labelEn: 'Initial N₀', val: formatNum(N0, 6) },
+      { labelZh: '剩余量 N(t)', labelEn: 'Remaining N', val: formatNum(N, 6) },
+      { labelZh: '半衰期 t₁/₂', labelEn: 'Half-life', val: formatNum(hl, 6) },
+      { labelZh: '衰变常数 k', labelEn: 'Decay k', val: formatNum(k, 6) }
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: `N = ${formatTeXNum(N, 6)},\\quad t_{1/2} = ${formatTeXNum(hl, 6)},\\quad k = ${formatTeXNum(k, 6)}`,
+      raw: `N0=${formatNum(N0, 6)}, N=${formatNum(N, 6)}, t=${formatNum(t, 6)}, t1/2=${formatNum(hl, 6)}, k=${formatNum(k, 6)}`,
+      kpis, steps, numeric: N ?? hl,
+      traces: [{ type: 'scatter', mode: 'lines', x: ts, y: ns, name: 'N(t) = N₀e⁻ᵏᵗ', line: { color: '#f85149', width: 2.5 } }],
+      xLabel: 't', yLabel: 'N(t)'
+    };
+  }
+
+  function econFindRoot(fn, a, b, tol = 1e-9) {
+    let fa = fn(a), fb = fn(b);
+    if (!isFinite(fa) || !isFinite(fb)) return null;
+    if (Math.abs(fa) < tol) return a;
+    if (Math.abs(fb) < tol) return b;
+    if (fa * fb > 0) return null;
+    let lo = a, hi = b, flo = fa;
+    for (let i = 0; i < 80; i++) {
+      const mid = 0.5 * (lo + hi);
+      const fm = fn(mid);
+      if (!isFinite(fm)) return mid;
+      if (Math.abs(fm) < tol || Math.abs(hi - lo) < tol) return mid;
+      if (flo * fm <= 0) { hi = mid; } else { lo = mid; flo = fm; }
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  function econScanRoot(fn, qMax = 5000) {
+    const pts = [0];
+    let x = 0.05;
+    while (x <= qMax) { pts.push(x); x *= 1.18; }
+    for (let i = 0; i < pts.length - 1; i++) {
+      const y1 = fn(pts[i]), y2 = fn(pts[i + 1]);
+      if (isFinite(y1) && isFinite(y2) && y1 * y2 <= 0) {
+        return econFindRoot(fn, pts[i], pts[i + 1]);
+      }
+    }
+    return null;
+  }
+
+  function detectEconVar(strs, preferred = 'Q') {
+    const joined = strs.join(' ');
+    for (const v of [preferred, preferred.toLowerCase(), 'Q', 'q', 'x', 'P', 'p']) {
+      if (new RegExp(`\\b${v}\\b`).test(joined)) return v;
+    }
+    return preferred;
+  }
+
+  function computeEquilibrium(args) {
+    if (args.length < 2) throw new Error('用法: equilibrium(demandP_Q, supplyP_Q [, tax])  例: equilibrium(100 - 2*Q, 10 + Q, 9)');
+    const qVar = detectEconVar([args[0], args[1]], 'Q');
+    const cD = math.compile(normalizeMathExpr(args[0]));
+    const cS = math.compile(normalizeMathExpr(args[1]));
+    const tax = args[2] !== undefined && args[2] !== '' ? Number(evaluateMath(args[2])) : 0;
+    const baseScope = getScope();
+    const fD = q => Number(cD.evaluate(Object.assign({}, baseScope, { [qVar]: q })));
+    const fS = q => Number(cS.evaluate(Object.assign({}, baseScope, { [qVar]: q })));
+
+    const Qstar = econScanRoot(q => fD(q) - fS(q));
+    if (Qstar === null || !isFinite(Qstar)) throw new Error('未能在第一象限找到供需均衡点');
+    const Pstar = fD(Qstar);
+    const cs = adaptiveGK(q => Math.max(0, fD(q) - Pstar), 0, Qstar, 1e-9);
+    const ps = adaptiveGK(q => Math.max(0, Pstar - fS(q)), 0, Qstar, 1e-9);
+    const ts = cs + ps;
+
+    const steps = [
+      mkStep('联立需求反函数与供给反函数 Pd(Q) = Ps(Q)', 'Equate Demand & Supply Prices', `P_d(${qVar}) = P_s(${qVar}) \\implies ${qVar}^* = ${formatTeXNum(Qstar, 6)},\\quad P^* = ${formatTeXNum(Pstar, 6)}`),
+      mkStep('积分求消费者剩余 CS 与生产者剩余 PS', 'Integrate Consumer & Producer Surplus', `\\mathrm{CS} = ${formatTeXNum(cs, 6)},\\quad \\mathrm{PS} = ${formatTeXNum(ps, 6)},\\quad \\mathrm{TS} = ${formatTeXNum(ts, 6)}`)
+    ];
+    const kpis = [
+      { labelZh: '均衡数量 Q*', labelEn: 'Eq Qty Q*', val: formatNum(Qstar, 6) },
+      { labelZh: '均衡价格 P*', labelEn: 'Eq Price P*', val: formatNum(Pstar, 6) },
+      { labelZh: '消费者剩余 CS', labelEn: 'Consumer Surp', val: formatNum(cs, 6) },
+      { labelZh: '生产者剩余 PS', labelEn: 'Producer Surp', val: formatNum(ps, 6) }
+    ];
+
+    const qPlotMax = Math.max(1e-6, Qstar * 1.65);
+    const qs = Array.from({ length: 81 }, (_, i) => (qPlotMax * i) / 80);
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: qs, y: qs.map(fD), name: 'Demand D', line: { color: '#2f81f7', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: qs, y: qs.map(fS), name: 'Supply S', line: { color: '#3fb950', width: 2.5 } },
+      { type: 'scatter', mode: 'markers', x: [Qstar], y: [Pstar], name: `Eq (${formatNum(Qstar, 4)}, ${formatNum(Pstar, 4)})`, marker: { size: 10, color: '#d29922' } }
+    ];
+
+    let tex = `${qVar}^* = ${formatTeXNum(Qstar, 6)},\\;P^* = ${formatTeXNum(Pstar, 6)},\\;\\mathrm{CS} = ${formatTeXNum(cs, 5)},\\;\\mathrm{PS} = ${formatTeXNum(ps, 5)}`;
+    let raw = `Equilibrium: Q*=${formatNum(Qstar, 7)}, P*=${formatNum(Pstar, 7)}, CS=${formatNum(cs, 6)}, PS=${formatNum(ps, 6)}`;
+
+    if (tax > 0) {
+      const Qt = econFindRoot(q => fD(q) - fS(q) - tax, 0, Qstar) ?? 0;
+      const Pb = fD(Qt), PsNet = fS(Qt), taxRev = tax * Qt;
+      const dwl = adaptiveGK(q => Math.max(0, fD(q) - fS(q)), Qt, Qstar, 1e-9);
+      steps.push(mkStep(`引入从量税 t = ${formatNum(tax, 5)} 后求税后均衡与无谓损失 DWL`, `Per-Unit Tax t = ${formatNum(tax, 5)}: Post-Tax Outcome & DWL`, `Q_t = ${formatTeXNum(Qt, 6)},\\; P_b = ${formatTeXNum(Pb, 6)},\\; P_s = ${formatTeXNum(PsNet, 6)},\\; \\mathrm{TaxRev} = ${formatTeXNum(taxRev, 6)},\\; \\mathrm{DWL} = ${formatTeXNum(dwl, 6)}`));
+      kpis.push({ labelZh: '税收收入', labelEn: 'Tax Rev', val: formatNum(taxRev, 6) });
+      kpis.push({ labelZh: '无谓损失 DWL', labelEn: 'DWL', val: formatNum(dwl, 6) });
+      traces.push({ type: 'scatter', mode: 'lines', x: qs, y: qs.map(q => fS(q) + tax), name: `Supply + Tax (${tax})`, line: { color: '#f85149', width: 2, dash: 'dash' } });
+      traces.push({ type: 'scatter', mode: 'none', x: [Qt, Qstar, Qt], y: [Pb, Pstar, PsNet], fill: 'toself', fillcolor: 'rgba(248, 81, 73, 0.25)', name: `DWL (${formatNum(dwl, 4)})` });
+      tex += `,\\;\\mathrm{DWL} = ${formatTeXNum(dwl, 5)}`;
+      raw += ` | Tax(${tax}): Qt=${formatNum(Qt, 6)}, TaxRev=${formatNum(taxRev, 6)}, DWL=${formatNum(dwl, 6)}`;
+    }
+    return { kind: 'steps_plot', tex, raw, kpis, steps, traces, xLabel: 'Quantity (Q)', yLabel: 'Price (P)', numeric: Pstar };
+  }
+
+  function computeElasticity(args) {
+    if (args.length === 4) {
+      const P1 = Number(evaluateMath(args[0])), Q1 = Number(evaluateMath(args[1]));
+      const P2 = Number(evaluateMath(args[2])), Q2 = Number(evaluateMath(args[3]));
+      const pAvg = 0.5 * (P1 + P2), qAvg = 0.5 * (Q1 + Q2);
+      if (pAvg === 0 || qAvg === 0 || P2 === P1) throw new Error('起止价格不能相等且均价/均量不能为 0');
+      const pctQ = (Q2 - Q1) / qAvg, pctP = (P2 - P1) / pAvg;
+      const e = pctQ / pctP;
+      const cls = Math.abs(e) > 1 + 1e-9 ? 'Elastic / 富有弹性' : (Math.abs(e) < 1 - 1e-9 ? 'Inelastic / 缺乏弹性' : 'Unit Elastic / 单位弹性');
+      const steps = [mkStep('应用中点法弧弹性公式', 'Midpoint Arc Elasticity Formula', `\\varepsilon = \\frac{(Q_2-Q_1)/\\bar{Q}}{(P_2-P_1)/\\bar{P}} = \\frac{${formatTeXNum(pctQ * 100, 4)}\\%}{${formatTeXNum(pctP * 100, 4)}\\%} = ${formatTeXNum(e, 6)}\\;(${cls})`)];
+      return { kind: 'steps_out', tex: `\\varepsilon_{\\text{arc}} = ${formatTeXNum(e, 6)}`, raw: `Arc Elasticity = ${formatNum(e, 8)} [${cls}]`, steps, numeric: e };
+    }
+    if (args.length >= 2) {
+      const pVar = detectEconVar([args[0]], 'P');
+      const P0 = Number(evaluateMath(args[1]));
+      const bSet = new Set([pVar]);
+      const qCAS = substituteCASVars(normalizeCASExpr(args[0]), bSet);
+      const dqCAS = nerdamer(`diff(${qCAS}, ${pVar})`).toString();
+      const scope = Object.assign(getScope(), { [pVar]: P0 });
+      const Q0 = Number(math.compile(normalizeMathExpr(args[0])).evaluate(scope));
+      const dQ = Number(evalRadMath(nerdamer(dqCAS).sub(pVar, `(${P0})`).toString()));
+      if (!isFinite(Q0) || Q0 === 0 || !isFinite(dQ)) throw new Error('在该价格处无法计算点弹性 (Q=0 或不可导)');
+      const eps = dQ * (P0 / Q0);
+      const cls = Math.abs(eps) > 1 + 1e-9 ? 'Elastic / 富有弹性' : (Math.abs(eps) < 1 - 1e-9 ? 'Inelastic / 缺乏弹性' : 'Unit Elastic / 单位弹性');
+      const steps = [
+        mkStep(`对需求函数 Q(${pVar}) 求导`, `Differentiate Demand Q(${pVar})`, `\\frac{\\mathrm{d}Q}{\\mathrm{d}${pVar}} = ${polishTeX(nerdamer(dqCAS).toTeX(), bSet)}`),
+        mkStep(`代入 P₀ = ${formatNum(P0, 5)} 求点弹性 ε = (dQ/dP)·(P/Q)`, `Evaluate Point Elasticity at P₀ = ${formatNum(P0, 5)}`, `\\varepsilon = (${formatTeXNum(dQ, 6)}) \\cdot \\frac{${formatTeXNum(P0, 5)}}{${formatTeXNum(Q0, 6)}} = ${formatTeXNum(eps, 6)}\\;(${cls})`)
+      ];
+      return { kind: 'steps_out', tex: `\\varepsilon = ${formatTeXNum(eps, 6)},\\quad Q(${formatTeXNum(P0, 4)}) = ${formatTeXNum(Q0, 6)}`, raw: `Point Elasticity = ${formatNum(eps, 8)} [${cls}] at P=${P0}, Q=${formatNum(Q0, 6)}`, steps, numeric: eps };
+    }
+    throw new Error('用法: elasticity(P1, Q1, P2, Q2) 或 elasticity(Q_of_P, P0)');
+  }
+
+  function computeProfitMax(args) {
+    if (args.length < 2) throw new Error('用法: profitMax(demandP_Q, totalCost_Q)');
+    const qVar = detectEconVar([args[0], args[1]], 'Q');
+    const cP = math.compile(normalizeMathExpr(args[0]));
+    const cTC = math.compile(normalizeMathExpr(args[1]));
+    const baseScope = getScope();
+    const fP = q => Number(cP.evaluate(Object.assign({}, baseScope, { [qVar]: q })));
+    const fTC = q => Number(cTC.evaluate(Object.assign({}, baseScope, { [qVar]: q })));
+    const fPi = q => q * fP(q) - fTC(q);
+
+    const bSet = new Set([qVar]);
+    const pCAS = substituteCASVars(normalizeCASExpr(args[0]), bSet);
+    const tcCAS = substituteCASVars(normalizeCASExpr(args[1]), bSet);
+    const mrCAS = nerdamer(`diff(${qVar}*(${pCAS}), ${qVar})`).toString();
+    const mcCAS = nerdamer(`diff(${tcCAS}, ${qVar})`).toString();
+
+    const Qstar = econScanRoot(q => {
+      const h = 1e-4 * Math.max(1, q);
+      const mr = ((q + h) * fP(q + h) - Math.max(0, q - h) * fP(Math.max(0, q - h))) / (q + h - Math.max(0, q - h));
+      const mc = (fTC(q + h) - fTC(Math.max(0, q - h))) / (q + h - Math.max(0, q - h));
+      return mr - mc;
+    });
+    if (Qstar === null || !isFinite(Qstar)) throw new Error('未能找到最优利润产量 Q* (请检查边际收益与边际成本函数)');
+    const Pstar = fP(Qstar), TRstar = Qstar * Pstar, TCstar = fTC(Qstar), piStar = TRstar - TCstar;
+    const h = 1e-4 * Math.max(1, Qstar);
+    const MCstar = (fTC(Qstar + h) - fTC(Qstar - h)) / (2 * h);
+    const lerner = Pstar > 0 ? (Pstar - MCstar) / Pstar : NaN;
+
+    const steps = [
+      mkStep('写出总收益 TR = P·Q 并求边际收益 MR = dTR/dQ', 'Derive Marginal Revenue MR', `\\mathrm{MR} = ${polishTeX(nerdamer(mrCAS).toTeX(), bSet)}`),
+      mkStep('对总成本 TC 求导得边际成本 MC = dTC/dQ', 'Derive Marginal Cost MC', `\\mathrm{MC} = ${polishTeX(nerdamer(mcCAS).toTeX(), bSet)}`),
+      mkStep('令 MR = MC 解最优产量 Q* 与定价 P*', 'Solve First-Order Condition MR = MC', `${qVar}^* = ${formatTeXNum(Qstar, 6)},\\quad P^* = ${formatTeXNum(Pstar, 6)},\\quad \\pi^* = ${formatTeXNum(piStar, 6)}`)
+    ];
+    const kpis = [
+      { labelZh: '最优产量 Q*', labelEn: 'Optimal Q*', val: formatNum(Qstar, 6) },
+      { labelZh: '最优定价 P*', labelEn: 'Price P*', val: formatNum(Pstar, 6) },
+      { labelZh: '最大利润 π*', labelEn: 'Max Profit π*', val: formatNum(piStar, 6) },
+      { labelZh: '勒纳指数 L', labelEn: 'Lerner Index', val: isFinite(lerner) ? formatNum(lerner, 4) : 'N/A' }
+    ];
+
+    const qMin = Math.max(0.05, Qstar * 0.08), qMax = Qstar * 1.9;
+    const qs = Array.from({ length: 80 }, (_, i) => qMin + ((qMax - qMin) * i) / 79);
+    const dStep = Math.max(1e-4, Qstar * 1e-4);
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: qs, y: qs.map(fP), name: 'Demand P(Q)', line: { color: '#2f81f7', width: 2.4 } },
+      { type: 'scatter', mode: 'lines', x: qs, y: qs.map(q => ((q + dStep) * fP(q + dStep) - (q - dStep) * fP(q - dStep)) / (2 * dStep)), name: 'MR(Q)', line: { color: '#a371f7', width: 2, dash: 'dot' } },
+      { type: 'scatter', mode: 'lines', x: qs, y: qs.map(q => (fTC(q + dStep) - fTC(q - dStep)) / (2 * dStep)), name: 'MC(Q)', line: { color: '#f85149', width: 2.2 } },
+      { type: 'scatter', mode: 'lines', x: qs, y: qs.map(q => fTC(q) / q), name: 'ATC(Q)', line: { color: '#3fb950', width: 2, dash: 'dash' } },
+      { type: 'scatter', mode: 'markers', x: [Qstar], y: [Pstar], name: `(Q*, P*)`, marker: { size: 9, color: '#d29922' } }
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: `${qVar}^* = ${formatTeXNum(Qstar, 6)},\\;P^* = ${formatTeXNum(Pstar, 6)},\\;\\pi^* = ${formatTeXNum(piStar, 6)}`,
+      raw: `Profit Max: Q*=${formatNum(Qstar, 7)}, P*=${formatNum(Pstar, 7)}, TR=${formatNum(TRstar, 6)}, TC=${formatNum(TCstar, 6)}, Profit=${formatNum(piStar, 7)}`,
+      kpis, steps, traces, xLabel: 'Quantity (Q)', yLabel: 'Price / Cost', numeric: piStar
+    };
+  }
+
+  function computeCobbDouglas(args) {
+    if (args.length === 5) {
+      const [A, al, be, K, L] = args.map(a => Number(evaluateMath(a)));
+      if (A <= 0 || al <= 0 || be <= 0 || K <= 0 || L <= 0) throw new Error('所有生产参数须大于 0');
+      const Y = A * Math.pow(K, al) * Math.pow(L, be);
+      const MPK = (al * Y) / K, MPL = (be * Y) / L, MRTS = MPL / MPK;
+      const sumExp = al + be;
+      const rts = Math.abs(sumExp - 1) < 1e-9 ? 'CRS / 规模报酬不变' : (sumExp > 1 ? 'IRS / 规模报酬递增' : 'DRS / 规模报酬递减');
+      const steps = [
+        mkStep('计算总产出 Y = A·K^α·L^β', 'Output Y = A·K^α·L^β', `Y = ${formatTeXNum(A, 4)} \\cdot ${formatTeXNum(K, 4)}^{${al}} \\cdot ${formatTeXNum(L, 4)}^{${be}} = ${formatTeXNum(Y, 7)}`),
+        mkStep('计算边际产出与边际技术替代率 MRTS', 'Marginal Products & MRTS', `\\mathrm{MP}_K = ${formatTeXNum(MPK, 6)},\\; \\mathrm{MP}_L = ${formatTeXNum(MPL, 6)},\\; \\mathrm{MRTS}_{L,K} = \\frac{\\mathrm{MP}_L}{\\mathrm{MP}_K} = ${formatTeXNum(MRTS, 6)}`)
+      ];
+      return { kind: 'steps_out', tex: `Y=${formatTeXNum(Y, 7)},\\;\\mathrm{MP}_K=${formatTeXNum(MPK, 5)},\\;\\mathrm{MP}_L=${formatTeXNum(MPL, 5)}`, raw: `Y=${formatNum(Y, 8)}, MPK=${formatNum(MPK, 6)}, MPL=${formatNum(MPL, 6)}, MRTS=${formatNum(MRTS, 6)} (${rts})`, steps, numeric: Y };
+    }
+    if (args.length === 6) {
+      const [A, al, be, px, py, I] = args.map(a => Number(evaluateMath(a)));
+      if ([A, al, be, px, py, I].some(v => !isFinite(v) || v <= 0)) throw new Error('所有效用优化参数须大于 0');
+      const xS = (al / (al + be)) * (I / px);
+      const yS = (be / (al + be)) * (I / py);
+      const Ustar = A * Math.pow(xS, al) * Math.pow(yS, be);
+      const lam = (al * Ustar) / (px * xS);
+      const steps = [
+        mkStep('构造拉格朗日函数并解 MRS = Px / Py', 'Lagrange Utility Maximization', `x^* = \\frac{\\alpha}{\\alpha+\\beta}\\frac{I}{p_x} = ${formatTeXNum(xS, 6)},\\quad y^* = \\frac{\\beta}{\\alpha+\\beta}\\frac{I}{p_y} = ${formatTeXNum(yS, 6)}`),
+        mkStep('代入计算最大效用 U* 与货币边际效用 λ', 'Compute Optimal Utility U* & λ', `U^* = ${formatTeXNum(Ustar, 6)},\\quad \\lambda = ${formatTeXNum(lam, 6)}`)
+      ];
+      const xMax = I / px;
+      const indX = [], indY = [];
+      for (let i = 1; i <= 80; i++) {
+        const xv = xMax * (0.12 + 1.2 * i / 80);
+        const yv = Math.pow(Ustar / (A * Math.pow(xv, al)), 1 / be);
+        if (yv < (I / py) * 2.2) { indX.push(xv); indY.push(yv); }
+      }
+      const traces = [
+        { type: 'scatter', mode: 'lines', x: [0, xMax], y: [I / py, 0], name: 'Budget Line', line: { color: '#3fb950', width: 2.4 } },
+        { type: 'scatter', mode: 'lines', x: indX, y: indY, name: `U* = ${formatNum(Ustar, 4)}`, line: { color: '#2f81f7', width: 2.4 } },
+        { type: 'scatter', mode: 'markers', x: [xS], y: [yS], name: `(x*, y*)`, marker: { size: 9, color: '#f85149' } }
+      ];
+      return { kind: 'steps_plot', tex: `x^*=${formatTeXNum(xS, 6)},\\;y^*=${formatTeXNum(yS, 6)},\\;U^*=${formatTeXNum(Ustar, 6)}`, raw: `Cobb-Douglas Opt: x*=${formatNum(xS, 7)}, y*=${formatNum(yS, 7)}, U*=${formatNum(Ustar, 7)}, lambda=${formatNum(lam, 6)}`, steps, traces, xLabel: 'x', yLabel: 'y', numeric: Ustar };
+    }
+    throw new Error('用法: cobbDouglas(A, alpha, beta, K, L) 或 6 参数效用最优化 (A, alpha, beta, px, py, I)');
+  }
+
+  function computeISLM(args) {
+    if (args.length < 9) throw new Error('用法: islm(C0, c, I0, b, G, T, M_P, k, h)');
+    const [C0, c, I0, b, G, T, MP, k, h] = args.map(a => Number(evaluateMath(a)));
+    if (c <= 0 || c >= 1 || b <= 0 || k <= 0 || h <= 0) throw new Error('要求 0 < c < 1 且 b, k, h > 0');
+    const A = C0 + I0 + G - c * T;
+    const denom = h * (1 - c) + b * k;
+    const Ystar = (h * A + b * MP) / denom;
+    const rstar = (k * Ystar - MP) / h;
+    const Cstar = C0 + c * (Ystar - T), Istar = I0 - b * rstar;
+    const multG = h / denom;
+    const steps = [
+      mkStep('推导产品市场 IS 曲线方程', 'Derive Product Market IS Curve', `Y = \\frac{1}{1-${c}}(${formatTeXNum(A, 5)} - ${b}r) \\implies r_{IS}(Y) = \\frac{${formatTeXNum(A, 5)} - ${formatTeXNum(1 - c, 4)}Y}{${b}}`),
+      mkStep('推导货币市场 LM 曲线方程并联立求均衡 (Y*, r*)', 'Derive LM Curve & Solve Equilibrium (Y*, r*)', `Y^* = ${formatTeXNum(Ystar, 6)},\\quad r^* = ${formatTeXNum(rstar, 5)},\\quad \\frac{\\mathrm{d}Y^*}{\\mathrm{d}G} = ${formatTeXNum(multG, 5)}`)
+    ];
+    const kpis = [
+      { labelZh: '均衡产出 Y*', labelEn: 'Output Y*', val: formatNum(Ystar, 7) },
+      { labelZh: '均衡利率 r*', labelEn: 'Interest r*', val: formatNum(rstar, 5) },
+      { labelZh: '财政乘数 dY/dG', labelEn: 'Fiscal Mult', val: formatNum(multG, 5) },
+      { labelZh: '均衡投资 I*', labelEn: 'Invest I*', val: formatNum(Istar, 6) }
+    ];
+    const yLo = Ystar * 0.4, yHi = Ystar * 1.6;
+    const ys = [yLo, yHi];
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: ys, y: ys.map(y => (A - (1 - c) * y) / b), name: 'IS', line: { color: '#2f81f7', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: ys, y: ys.map(y => (k * y - MP) / h), name: 'LM', line: { color: '#3fb950', width: 2.5 } },
+      { type: 'scatter', mode: 'markers', x: [Ystar], y: [rstar], name: `(Y*, r*)`, marker: { size: 10, color: '#f85149' } }
+    ];
+    return { kind: 'steps_plot', tex: `Y^* = ${formatTeXNum(Ystar, 7)},\\quad r^* = ${formatTeXNum(rstar, 5)},\\quad C^* = ${formatTeXNum(Cstar, 6)}`, raw: `IS-LM: Y*=${formatNum(Ystar, 8)}, r*=${formatNum(rstar, 6)}, C*=${formatNum(Cstar, 6)}, I*=${formatNum(Istar, 6)}`, kpis, steps, traces, xLabel: 'Income / Output Y', yLabel: 'Interest Rate r', numeric: Ystar };
+  }
+
+  function computeCompound(args) {
+    if (args.length < 3) throw new Error('用法: compound(P, r, t [, n|"continuous"])');
+    const P = Number(evaluateMath(args[0])), r = Number(evaluateMath(args[1])), t = Number(evaluateMath(args[2]));
+    const nArg = args[3] ? args[3].trim().replace(/^(['"])(.*)\1$/, '$2') : '1';
+    const isCont = /cont|inf|∞/i.test(nArg);
+    const n = isCont ? Infinity : Number(evaluateMath(nArg));
+    if (P <= 0 || t < 0 || (!isCont && n <= 0)) throw new Error('本金 P 须 > 0 且时间 t ≥ 0');
+    const A = isCont ? P * Math.exp(r * t) : P * Math.pow(1 + r / n, n * t);
+    const interest = A - P;
+    const ear = (isCont ? Math.exp(r) - 1 : Math.pow(1 + r / n, n) - 1) * 100;
+    const steps = [
+      mkStep(isCont ? '应用连续复利公式 A = Pe^{rt}' : `应用按期复利公式 A = P(1 + r/${n})^{${n}t}`, isCont ? 'Continuous Compounding A = Pe^{rt}' : `Discrete Compounding (n = ${n}/yr)`, isCont ? `A = ${formatTeXNum(P, 6)}\\mathrm{e}^{${formatTeXNum(r * t, 5)}} = ${formatTeXNum(A, 7)}` : `A = ${formatTeXNum(P, 6)}\\left(1 + \\frac{${r}}{${n}}\\right)^{${n * t}} = ${formatTeXNum(A, 7)}`),
+      mkStep('计算总利息与等效年利率 EAR', 'Total Interest & Effective Annual Rate', `I = ${formatTeXNum(interest, 7)},\\quad \\mathrm{EAR} = ${formatTeXNum(ear, 5)}\\%`)
+    ];
+    const ts = Array.from({ length: 81 }, (_, i) => (t * i) / 80);
+    const as = ts.map(ti => isCont ? P * Math.exp(r * ti) : P * Math.pow(1 + r / n, n * ti));
+    return {
+      kind: 'steps_plot',
+      tex: `A = ${formatTeXNum(A, 8)},\\quad I = ${formatTeXNum(interest, 7)},\\quad \\mathrm{EAR} = ${formatTeXNum(ear, 4)}\\%`,
+      raw: `A = ${formatNum(A, 10)}, Interest = ${formatNum(interest, 10)}, EAR = ${formatNum(ear, 6)}%`,
+      steps, traces: [{ type: 'scatter', mode: 'lines', x: ts, y: as, name: 'Balance A(t)', line: { color: '#3fb950', width: 2.5 } }],
+      xLabel: 'Years t', yLabel: 'Amount', numeric: A
+    };
+  }
+
+  function computeNPV(args) {
+    if (args.length < 2) throw new Error('用法: npv(rate, [cf0, cf1, ...])');
+    const r = Number(evaluateMath(args[0]));
+    const cfs = toNums(evaluateMath(args[1]));
+    if (!isFinite(r) || r <= -1 || cfs.length < 1) throw new Error('贴现率 r > -1 且现金流非空');
+    let npv = 0, cum = 0;
+    const headers = ['Period t', 'Cash Flow', 'PV Factor', 'PV', 'Cum PV'];
+    const rows = cfs.map((cf, t) => {
+      const df = Math.pow(1 + r, -t);
+      const pv = cf * df;
+      npv += pv; cum += pv;
+      return [String(t), formatNum(cf, 8), formatNum(df, 6), formatNum(pv, 8), formatNum(cum, 8)];
+    });
+    const csv = [headers.join(','), ...rows.map(rw => rw.join(','))].join('\n');
+    const verdict = npv >= 0 ? 'Accept (NPV ≥ 0) / 可行' : 'Reject (NPV < 0) / 不可行';
+    const steps = [mkStep(`以贴现率 r = ${formatNum(r * 100, 4)}% 将各期现金流折现求净现值`, `Discount Cash Flows at r = ${formatNum(r * 100, 4)}%`, `\\mathrm{NPV} = \\sum_{t=0}^{${cfs.length - 1}} \\frac{\\mathrm{CF}_t}{(1+${r})^t} = ${formatTeXNum(npv, 8)}\\;(${verdict})`)];
+    return { kind: 'steps_out', tex: `\\mathrm{NPV} = ${formatTeXNum(npv, 8)}`, raw: `NPV = ${formatNum(npv, 10)} [${verdict}]`, steps, headers, rows, csv, numeric: npv };
+  }
+
+  function computeIRR(args) {
+    if (args.length < 1) throw new Error('用法: irr([cf0, cf1, ...])');
+    const cfs = toNums(evaluateMath(args[0]));
+    const hasPos = cfs.some(v => v > 0), hasNeg = cfs.some(v => v < 0);
+    if (!hasPos || !hasNeg) throw new Error('现金流序列必须同时包含正负现金流才存在 IRR');
+    const fNPV = r => cfs.reduce((acc, cf, t) => acc + cf / Math.pow(1 + r, t), 0);
+    let root = null;
+    const grid = [];
+    for (let x = -0.95; x <= 5.0; x += 0.02) grid.push(x);
+    for (let i = 0; i < grid.length - 1; i++) {
+      const y1 = fNPV(grid[i]), y2 = fNPV(grid[i + 1]);
+      if (isFinite(y1) && isFinite(y2) && y1 * y2 <= 0) {
+        root = econFindRoot(fNPV, grid[i], grid[i + 1], 1e-10);
+        break;
+      }
+    }
+    if (root === null || !isFinite(root)) throw new Error('未能在 (-95%, 500%] 区间找到有效 IRR');
+    const rs = [], npvs = [];
+    const rMax = Math.max(0.4, root * 1.8);
+    for (let i = 0; i <= 80; i++) { const ri = -0.15 + ((rMax + 0.15) * i) / 80; rs.push(ri * 100); npvs.push(fNPV(ri)); }
+    const steps = [mkStep('令 NPV(r) = ∑ CFₜ / (1 + r)ᵗ = 0 数值求解内部收益率', 'Solve NPV(r) = 0 for Internal Rate of Return', `\\mathrm{IRR} = ${formatTeXNum(root * 100, 6)}\\%\\quad (${formatTeXNum(root, 6)})`)];
+    return {
+      kind: 'steps_plot', tex: `\\mathrm{IRR} = ${formatTeXNum(root * 100, 6)}\\%`, raw: `IRR = ${formatNum(root * 100, 7)}% (${formatNum(root, 8)})`,
+      steps, traces: [
+        { type: 'scatter', mode: 'lines', x: rs, y: npvs, name: 'NPV(r)', line: { color: '#2f81f7', width: 2.4 } },
+        { type: 'scatter', mode: 'markers', x: [root * 100], y: [0], name: `IRR=${formatNum(root * 100, 4)}%`, marker: { size: 9, color: '#f85149' } }
+      ],
+      xLabel: 'Discount Rate r (%)', yLabel: 'NPV', numeric: root
+    };
+  }
+
+  function computeLoan(args) {
+    if (args.length < 3) throw new Error('用法: loan(principal, annualRate, years [, periodsPerYear])');
+    const P = Number(evaluateMath(args[0])), annR = Number(evaluateMath(args[1])), yrs = Number(evaluateMath(args[2]));
+    const nPerYr = args[3] !== undefined && args[3] !== '' ? Math.round(Number(evaluateMath(args[3]))) : 12;
+    if (P <= 0 || yrs <= 0 || nPerYr < 1) throw new Error('本金、期限、每年期数必须为正数');
+    const N = Math.round(yrs * nPerYr), iRate = annR / nPerYr;
+    const pmt = Math.abs(iRate) < 1e-12 ? P / N : (P * iRate) / (1 - Math.pow(1 + iRate, -N));
+    const totalPay = pmt * N, totalInt = totalPay - P;
+
+    const headers = ['Period', 'Payment', 'Principal', 'Interest', 'Balance'];
+    const rows = [];
+    let bal = P;
+    for (let k = 1; k <= N; k++) {
+      const intPart = bal * iRate;
+      const prinPart = pmt - intPart;
+      bal = Math.max(0, bal - prinPart);
+      if (k <= 12 || k === N) {
+        rows.push([String(k), formatNum(pmt, 8), formatNum(prinPart, 8), formatNum(intPart, 8), formatNum(bal, 8)]);
+      }
+    }
+    const csv = [headers.join(','), ...rows.map(rw => rw.join(','))].join('\n');
+    const steps = [mkStep(`按每期利率 i = ${formatNum(iRate * 100, 5)}%、总期数 N = ${N} 计算等额本息每期还款`, 'Amortization Periodic Payment Formula', `\\mathrm{PMT} = \\frac{P \\cdot i}{1 - (1+i)^{-N}} = ${formatTeXNum(pmt, 7)}`)];
+    const kpis = [
+      { labelZh: '每期还款 PMT', labelEn: 'Payment PMT', val: formatNum(pmt, 7) },
+      { labelZh: '还款总额', labelEn: 'Total Paid', val: formatNum(totalPay, 8) },
+      { labelZh: '总利息支出', labelEn: 'Total Interest', val: formatNum(totalInt, 8) },
+      { labelZh: '总期数 N', labelEn: 'Periods N', val: String(N) }
+    ];
+    return { kind: 'steps_out', tex: `\\mathrm{PMT} = ${formatTeXNum(pmt, 7)},\\quad \\text{Total Interest} = ${formatTeXNum(totalInt, 7)}`, raw: `Loan: PMT=${formatNum(pmt, 8)}, TotalPaid=${formatNum(totalPay, 8)}, TotalInterest=${formatNum(totalInt, 8)} (${N} periods)`, kpis, steps, headers, rows, csv, numeric: pmt };
+  }
+
+  function computeBlackScholes(args) {
+    if (args.length < 5) throw new Error('用法: blackScholes(S, K, T, r, sigma)');
+    const [S, K, T, r, sig] = args.map(a => Number(evaluateMath(a)));
+    if (S <= 0 || K <= 0 || T <= 0 || sig <= 0) throw new Error('S, K, T, sigma 必须全部大于 0');
+    const sqrtT = Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (r + 0.5 * sig * sig) * T) / (sig * sqrtT);
+    const d2 = d1 - sig * sqrtT;
+    const nd1 = jStat.normal.cdf(d1, 0, 1), nd2 = jStat.normal.cdf(d2, 0, 1);
+    const pdfD1 = jStat.normal.pdf(d1, 0, 1);
+    const discK = K * Math.exp(-r * T);
+    const callP = S * nd1 - discK * nd2;
+    const putP = discK * (1 - nd2) - S * (1 - nd1);
+    const deltaC = nd1, deltaP = nd1 - 1;
+    const gamma = pdfD1 / (S * sig * sqrtT);
+    const vega = (S * pdfD1 * sqrtT) / 100;
+    const thetaC = (- (S * pdfD1 * sig) / (2 * sqrtT) - r * discK * nd2) / 365;
+    const rhoC = (K * T * Math.exp(-r * T) * nd2) / 100;
+
+    const steps = [
+      mkStep('计算 Black-Scholes 标准正态分位参数 d₁ 与 d₂', 'Compute BS Parameters d₁ & d₂', `d_1 = ${formatTeXNum(d1, 6)},\\quad d_2 = d_1 - \\sigma\\sqrt{T} = ${formatTeXNum(d2, 6)}`),
+      mkStep('代入无套利欧式看涨 C 与看跌 P 定价公式', 'Evaluate European Call & Put Prices', `C = ${formatTeXNum(callP, 6)},\\quad P = ${formatTeXNum(putP, 6)}`),
+      mkStep('计算希腊字母风险敏感度 (Greeks)', 'Option Greeks Summary', `\\Delta_C=${formatTeXNum(deltaC, 4)},\\;\\Delta_P=${formatTeXNum(deltaP, 4)},\\;\\Gamma=${formatTeXNum(gamma, 5)},\\;\\mathcal{V}_{1\\%}=${formatTeXNum(vega, 4)},\\;\\Theta_{\\text{day}}=${formatTeXNum(thetaC, 4)}`)
+    ];
+    const kpis = [
+      { labelZh: '看涨期权 Call', labelEn: 'Call C', val: formatNum(callP, 6) },
+      { labelZh: '看跌期权 Put', labelEn: 'Put P', val: formatNum(putP, 6) },
+      { labelZh: 'Delta (C/P)', labelEn: 'Delta (C/P)', val: `${formatNum(deltaC, 3)} / ${formatNum(deltaP, 3)}` },
+      { labelZh: 'Gamma Γ', labelEn: 'Gamma Γ', val: formatNum(gamma, 5) },
+      { labelZh: 'Vega (1%)', labelEn: 'Vega (1%)', val: formatNum(vega, 4) },
+      { labelZh: 'Rho (1%)', labelEn: 'Rho (1%)', val: formatNum(rhoC, 4) }
+    ];
+    const sLo = K * 0.5, sHi = K * 1.5;
+    const ss = Array.from({ length: 81 }, (_, i) => sLo + ((sHi - sLo) * i) / 80);
+    const callCurve = ss.map(sVal => {
+      const ld1 = (Math.log(sVal / K) + (r + 0.5 * sig * sig) * T) / (sig * sqrtT);
+      return sVal * jStat.normal.cdf(ld1, 0, 1) - discK * jStat.normal.cdf(ld1 - sig * sqrtT, 0, 1);
+    });
+    const putCurve = ss.map(sVal => {
+      const ld1 = (Math.log(sVal / K) + (r + 0.5 * sig * sig) * T) / (sig * sqrtT);
+      return discK * jStat.normal.cdf(-(ld1 - sig * sqrtT), 0, 1) - sVal * jStat.normal.cdf(-ld1, 0, 1);
+    });
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: ss, y: callCurve, name: 'Call Value', line: { color: '#3fb950', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: ss, y: putCurve, name: 'Put Value', line: { color: '#f85149', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: ss, y: ss.map(sVal => Math.max(0, sVal - K)), name: 'Call Payoff', line: { color: '#8b949e', width: 1.5, dash: 'dash' } }
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: `C = ${formatTeXNum(callP, 6)},\\quad P = ${formatTeXNum(putP, 6)}\\quad (d_1=${formatTeXNum(d1, 4)},\\;d_2=${formatTeXNum(d2, 4)})`,
+      raw: `Black-Scholes: Call=${formatNum(callP, 7)}, Put=${formatNum(putP, 7)}, d1=${formatNum(d1, 5)}, d2=${formatNum(d2, 5)}, Gamma=${formatNum(gamma, 5)}`,
+      kpis, steps, traces, xLabel: 'Spot Price S', yLabel: 'Option Value', numeric: callP
+    };
+  }
+
+  function computeGini(args) {
+    if (args.length < 1) throw new Error('用法: gini([10, 20, 30, 40, 100])');
+    const arr = toNums(evaluateMath(args[0])).filter(v => isFinite(v));
+    if (arr.length < 2 || arr.some(v => v < 0)) throw new Error('收入分布需至少 2 个非负样本');
+    const sorted = arr.slice().sort((a, b) => a - b);
+    const n = sorted.length, sumY = sorted.reduce((a, b) => a + b, 0);
+    if (sumY <= 0) throw new Error('总收入必须大于 0');
+    let num = 0;
+    const lx = [0], ly = [0];
+    let cum = 0;
+    sorted.forEach((v, idx) => {
+      num += (2 * (idx + 1) - n - 1) * v;
+      cum += v;
+      lx.push((idx + 1) / n);
+      ly.push(cum / sumY);
+    });
+    const gini = num / (n * sumY);
+    const steps = [mkStep('按升序排序并计算洛伦兹曲线累计份额与基尼系数', 'Sort Incomes & Compute Gini Coefficient', `G = \\frac{\\sum_{i=1}^{n}(2i - n - 1)x_{(i)}}{n\\sum x_i} = ${formatTeXNum(gini, 6)}`)];
+    const traces = [
+      { type: 'scatter', mode: 'lines+markers', x: lx, y: ly, name: 'Lorenz Curve', line: { color: '#2f81f7', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: [0, 1], y: [0, 1], name: 'Equality Line', line: { color: '#8b949e', width: 2, dash: 'dash' } }
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: `\\mathrm{Gini} = ${formatTeXNum(gini, 6)}\\quad (n = ${n})`,
+      raw: `Gini Coefficient = ${formatNum(gini, 8)} (n=${n})`,
+      steps, traces, xLabel: 'Cumulative Population Share', yLabel: 'Cumulative Income Share', numeric: gini
+    };
+  }
+
   function solve3x3(A, b) {
     const M = A.map((row, i) => [...row, b[i]]);
     for (let col = 0; col < 3; col++) {
@@ -5724,6 +7574,72 @@
       return { kind: 'plot3d', trace, xName, yName };
     }
 
+    const stepsMatch = expr.match(/^(?:steps|step)\((.*)\)$/i);
+    if (stepsMatch) {
+      const out = computeSteps(stepsMatch[1]);
+      recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
+      return out;
+    }
+
+    const physMatch = expr.match(/^(physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum)\((.*)\)$/i);
+    if (physMatch) {
+      const cmd = physMatch[1].toLowerCase();
+      const args = splitArgs(physMatch[2]);
+      let out;
+      if (cmd === 'physconst') out = computePhysConst(args);
+      else if (cmd === 'unitconvert' || cmd === 'convert') out = computeUnitConvert(args);
+      else if (cmd === 'kinematics') out = computeKinematics(args);
+      else if (cmd === 'projectile') out = computeProjectile(args);
+      else if (cmd === 'ohms' || cmd === 'circuit') out = computeOhms(args);
+      else if (cmd === 'rlc') out = computeRLC(args);
+      else if (cmd === 'idealgas') out = computeIdealGas(args);
+      else if (cmd === 'lens') out = computeLens(args);
+      else if (cmd === 'relativity') out = computeRelativity(args);
+      else if (cmd === 'photon') out = computePhoton(args);
+      else out = computeSHM(args, cmd === 'pendulum');
+      recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
+      return out;
+    }
+
+    const chemMatch = expr.match(/^(element|molarMass|balance|stoich|pH|buffer|dilution|gibbs|nernst|halfLife)\((.*)\)$/i);
+    if (chemMatch) {
+      const cmd = chemMatch[1].toLowerCase();
+      const args = splitArgs(chemMatch[2]);
+      let out;
+      if (cmd === 'element') out = computeElement(args);
+      else if (cmd === 'molarmass') out = computeMolarMass(args);
+      else if (cmd === 'balance') out = computeBalance(args);
+      else if (cmd === 'stoich') out = computeStoich(args);
+      else if (cmd === 'ph') out = computePH(args);
+      else if (cmd === 'buffer') out = computeBuffer(args);
+      else if (cmd === 'dilution') out = computeDilution(args);
+      else if (cmd === 'gibbs') out = computeGibbs(args);
+      else if (cmd === 'nernst') out = computeNernst(args);
+      else out = computeHalfLife(args);
+      recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
+      return out;
+    }
+
+    const econMatch = expr.match(/^(equilibrium|elasticity|profitMax|cobbDouglas|islm|compound|npv|irr|loan|blackScholes|gini)\((.*)\)$/i);
+    if (econMatch) {
+      const cmd = econMatch[1].toLowerCase();
+      const args = splitArgs(econMatch[2]);
+      let out;
+      if (cmd === 'equilibrium') out = computeEquilibrium(args);
+      else if (cmd === 'elasticity') out = computeElasticity(args);
+      else if (cmd === 'profitmax') out = computeProfitMax(args);
+      else if (cmd === 'cobbdouglas') out = computeCobbDouglas(args);
+      else if (cmd === 'islm') out = computeISLM(args);
+      else if (cmd === 'compound') out = computeCompound(args);
+      else if (cmd === 'npv') out = computeNPV(args);
+      else if (cmd === 'irr') out = computeIRR(args);
+      else if (cmd === 'loan') out = computeLoan(args);
+      else if (cmd === 'blackscholes') out = computeBlackScholes(args);
+      else out = computeGini(args);
+      recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
+      return out;
+    }
+
     const assignMatch = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=(?!=)\s*(.+)$/);
     const result = parser.evaluate(normalizeMathExpr(expr));
     if (result === undefined) return { kind: 'assigned' };
@@ -5785,6 +7701,26 @@
     return `<div class="ms-table-wrap"><div class="ms-table-bar"><span>${escapeHtml(infoText)}</span><button onclick="copyTableCSV(${id}, this)">${escapeHtml(t('copyCsv'))}</button></div><table class="ms-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
   }
 
+  function renderKpiHtml(kpis) {
+    if (!Array.isArray(kpis) || !kpis.length) return '';
+    return `<div class="kpi-grid">${kpis.map(k => {
+      const lbl = langMode === 'zh' ? k.labelZh : k.labelEn;
+      return `<div class="kpi-item"><div class="kpi-label">${escapeHtml(lbl)}</div><div class="kpi-val">${escapeHtml(k.val)}</div></div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderStepsHtml(steps, boundVars = new Set()) {
+    if (!Array.isArray(steps) || !steps.length) return '';
+    const cards = steps.map((st, idx) => {
+      const title = langMode === 'zh' ? st.titleZh : st.titleEn;
+      const note = langMode === 'zh' ? st.noteZh : st.noteEn;
+      const mathHtml = st.tex ? `<div class="step-math">${renderTeX(st.tex, boundVars)}</div>` : '';
+      const noteHtml = note ? `<div class="step-note">${escapeHtml(note)}</div>` : '';
+      return `<div class="step-card"><div class="step-num">${idx + 1}</div><div class="step-body"><div class="step-title">${escapeHtml(title)}</div>${mathHtml}${noteHtml}</div></div>`;
+    }).join('');
+    return `<div class="steps-box">${cards}</div>`;
+  }
+
   function renderCellOutputObject(id, cellEl, outEl, res, isReactiveUpdate, baseLayout, tc, wrapperId, plotId) {
     const parsedBadge = res.parsedFrom ? `<div class="out-parsed">${escapeHtml(t('parsedPrefix'))}: <code>${escapeHtml(res.parsedFrom)}</code></div>` : '';
 
@@ -5807,7 +7743,7 @@
         outEl.innerHTML = parsedBadge + logHtml || `<div class="out-raw" style="color:var(--muted)">${escapeHtml(t('varSaved'))}</div>`;
         return false;
       }
-      if (['ode_plot', 'fourier_plot', 'stat_plot', 'regression', 'scatter', 'plot2d', 'implicit', 'implicit3d', 'vector2d', 'vector3d', 'parametric', 'polar', 'plot3d', 'table_out'].includes(last.kind)) {
+      if (['ode_plot', 'fourier_plot', 'stat_plot', 'regression', 'scatter', 'plot2d', 'implicit', 'implicit3d', 'vector2d', 'vector3d', 'parametric', 'polar', 'plot3d', 'table_out', 'steps_out', 'steps_plot'].includes(last.kind)) {
         renderCellOutputObject(id, cellEl, outEl, last, isReactiveUpdate, baseLayout, tc, wrapperId, plotId);
         if (logHtml) outEl.insertAdjacentHTML('afterbegin', parsedBadge + logHtml);
         return false;
@@ -5816,6 +7752,30 @@
       const texHtml = last.tex ? `<div class="out-tex">${renderTeX(last.tex, last.bound)}</div>` : '';
       const rawHtml = last.raw ? `<div class="out-raw">${escapeHtml(last.raw)}</div>` : '';
       outEl.innerHTML = parsedBadge + logHtml + texHtml + rawHtml;
+      return false;
+    }
+
+    if (res.kind === 'steps_out' || res.kind === 'steps_plot') {
+      cellEl.dataset.tex = res.tex || res.raw || '';
+      if (res.csv) cellEl.dataset.csv = res.csv;
+      const texHtml = res.tex ? `<div class="out-tex">${renderTeX(res.tex, res.bound)}</div>` : '';
+      const rawHtml = res.raw ? `<div class="out-raw">${escapeHtml(res.raw)}</div>` : '';
+      const kpiHtml = renderKpiHtml(res.kpis);
+      const stepsHtml = renderStepsHtml(res.steps, res.bound);
+      const tblHtml = (res.headers && res.rows) ? renderTableHtml(id, res.headers, res.rows, res.raw) : '';
+      if (res.kind === 'steps_plot') {
+        if (!isReactiveUpdate || !plotRegistry[id] || plotRegistry[id].type !== 'steps_plot') {
+          outEl.innerHTML = parsedBadge + texHtml + rawHtml + kpiHtml + stepsHtml + tblHtml;
+        }
+        const layout = Object.assign({}, baseLayout, {
+          xaxis: Object.assign({}, baseLayout.xaxis, { title: res.xLabel || '' }),
+          yaxis: Object.assign({}, baseLayout.yaxis, { title: res.yLabel || '' }),
+          legend: { orientation: 'h', y: 1.1 }
+        });
+        renderPlotInto(id, wrapperId, plotId, res.traces, layout, 'steps_plot');
+      } else {
+        outEl.innerHTML = parsedBadge + texHtml + rawHtml + kpiHtml + stepsHtml + tblHtml;
+      }
       return false;
     }
 
@@ -6026,7 +7986,8 @@
         } else {
           const lbl = item.label || item.pre.replace(/\($/, '');
           sym.textContent = lbl;
-          if (lbl.length >= 9) sym.classList.add('sym-long');
+          if (lbl.length >= 11) sym.classList.add('sym-xlong');
+          else if (lbl.length >= 9) sym.classList.add('sym-long');
         }
         const desc = document.createElement('div');
         desc.className = 'btn-desc';
