@@ -1114,9 +1114,10 @@
       { id: 'fourier', tex: '\\mathcal{F}\\{f\\}', descZh: '傅立叶变换', descEn: 'Fourier', pre: 'fourier(', suf: ')', hintZh: 'fourier(f, t, w)  例: fourier(e^(-t^2), t, w)', hintEn: 'fourier(f, t, w)  e.g. fourier(e^(-t^2), t, w)' },
       { id: 'ifourier', tex: '\\mathcal{F}^{-1}\\{F\\}', descZh: '逆傅立叶', descEn: 'Inv Fourier', pre: 'ifourier(', suf: ')', hintZh: 'ifourier(F, w, t)  例: ifourier(1/(4 + w^2), w, t)', hintEn: 'ifourier(F, w, t)  e.g. ifourier(1/(4 + w^2), w, t)' },
       { id: 'fft', tex: '\\mathrm{FFT}(X)', descZh: '离散 FFT', descEn: 'FFT', pre: 'fft(', suf: ')', hintZh: 'fft([x0, x1, ...])  例: fft([1, 0, -1, 0])', hintEn: 'fft([x0, x1, ...])  e.g. fft([1, 0, -1, 0])' },
-      { id: 'slopeField', label: 'slopeField', descZh: '微分斜率场', descEn: 'Slope Field', pre: 'slopeField(', suf: ')', hintZh: "slopeField(x - y, x, -3, 3, y, -3, 3, [0, 1])  斜率场与特解", hintEn: 'slopeField(x - y, x, -3, 3, y, -3, 3, [0, 1])' },
+      { id: 'slopeField', label: 'slopeField', descZh: '微分斜率场', descEn: 'Slope Field', pre: 'slopeField(', suf: ')', hintZh: "slopeField(dy/dx = x - y, [0, 1]) 或 (f, x, x1, x2, y, y1, y2, [[0,1],[0,-1]])", hintEn: 'slopeField(dy/dx = x - y, [0, 1]) or (f, x, x1, x2, y, y1, y2, [[0,1],[0,-1]])' },
+      { id: 'odeVectorField', label: 'odeVecFld', descZh: 'ODE 矢量场', descEn: 'ODE Vec Field', pre: 'odeVectorField(', suf: ')', hintZh: "odeVectorField(dy/dx = x - y, [0, 1]) | 二阶相平面 (y''+sin(y)=0, [1,0]) | 系统 ([y,-x], [1,0])", hintEn: "odeVectorField(dy/dx = x - y, [0, 1]) | phase (y''+sin(y)=0, [1,0]) | system ([y,-x], [1,0])" },
       { id: 'odeSystem', label: 'odeSystem', descZh: '耦合 ODE 相图', descEn: 'ODE System', pre: 'odeSystem(', suf: ')', hintZh: 'odeSystem("y", "-x", t, [1, 0], [0, 10])  RK4 二维微分方程组与相平面', hintEn: 'odeSystem(dx, dy, t, [x0, y0] [, [t0, t1]])  Coupled ODE phase portrait' },
-      { id: 'eulerMethod', label: 'eulerMethod', descZh: '欧拉数值法', descEn: 'Euler Method', pre: 'eulerMethod(', suf: ')', hintZh: 'eulerMethod(x + y, 0, 1, 0.2, 5)', hintEn: 'eulerMethod(x + y, 0, 1, 0.2, 5)' },
+      { id: 'eulerMethod', label: 'eulerMethod', descZh: '欧拉数值法', descEn: 'Euler Method', pre: 'eulerMethod(', suf: ')', hintZh: 'eulerMethod(dy/dx = x + y, 0, 1, 0.2, 5) 或 target: eulerMethod(dy/dx = x + y, [0, 1], 1, 5)', hintEn: 'eulerMethod(dy/dx = x + y, 0, 1, 0.2, 5) or (eq, [x0, y0], xEnd, n)' },
       { id: 'arcLength', label: 'arcLength', descZh: '曲线弧长', descEn: 'Arc Length', pre: 'arcLength(', suf: ')', hintZh: 'arcLength(x^(3/2), x, 0, 4)', hintEn: 'arcLength(x^(3/2), x, 0, 4)' },
       { id: 'doubleInt', tex: '\\iint_D f\\,\\mathrm{d}A', descZh: '二重积分', descEn: 'Double Int', pre: 'doubleInt(', suf: ')', hintZh: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  支持变限如 y: [0, 1-x] 与 3D 曲面', hintEn: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  Supports variable bounds & 3D surface' },
       { id: 'tripleInt', tex: '\\iiint_V f\\,\\mathrm{d}V', descZh: '三重积分', descEn: 'Triple Int', pre: 'tripleInt(', suf: ')', hintZh: 'tripleInt(x*y*z, x, 0, 1, y, 0, 2, z, 0, 3)  支持变限四面体如 1-x, 1-x-y', hintEn: 'tripleInt(f, x, x1, x2, y, y1, y2, z, z1, z2)  Supports variable bounds' },
@@ -1430,7 +1431,7 @@
     'det', 'inv', 'eigs', 'transpose', 'trace', 'norm', 'dot', 'cross', 'unitV', 'vecAngle', 'vecProj', 'vecAnalyze', 'luDecomp', 'qrDecomp', 'svd', 'svdDecomp',
     'Re', 'Im', 'Arg', 'arg', 'Mod', 'Res', 'residue', 'conj', 're', 'im',
     'diff', 'integrate', 'defint', 'limit', 'sum', 'prod', 'product', 'taylor', 'ode', 'odeSystem', 'laplace', 'invLaplace', 'fourier', 'ifourier', 'fft', 'ifft',
-    'slopeField', 'eulerMethod', 'arcLength', 'doubleInt', 'tripleInt', 'lineInt', 'surfaceInt', 'jacobian', 'fourierSeries', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'divCurl', 'rref', 'markov',
+    'slopeField', 'odeVectorField', 'dirField', 'directionField', 'phaseField', 'eulerMethod', 'arcLength', 'doubleInt', 'tripleInt', 'lineInt', 'surfaceInt', 'jacobian', 'fourierSeries', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'divCurl', 'rref', 'markov',
     'dijkstra', 'mst', 'routeInspect', 'chinesePostman', 'criticalPath', 'cpa', 'simplex', 'maxFlow', 'binPack', 'sortAlgo', 'assignProb', 'hungarian', 'tsp', 'recurrence', 'truthTable',
     'solve', 'csolve', 'argand', 'polarForm', 'complex', 'ineq', 'inequality', 'nsolve', 'completeSquare', 'conic', 'linProg', 'propFrac', 'crt', 'factor', 'expand', 'simplify', 'partfrac',
     'plot', 'plot3d', 'parametric', 'implicit', 'implicit3d', 'vectorField', 'polar', 'scatter', 'slider',
@@ -2352,10 +2353,89 @@
       return wrap(`sum(${f}, ${k}, ${a}, ${b})`);
     }
 
+    if (/欧拉(?:数值)?法|euler(?:'s)?\s*method/i.test(core) && !/^eulerMethod\(/i.test(core)) {
+      let body = core.replace(/^(?:用?欧拉(?:数值)?法(?:求解?|计算)?|(?:using|use)\s+euler(?:'s)?\s*method|euler(?:'s)?\s*method)\s*(?:for|of|to\s+solve|求解?|计算)?\s*[:：]?\s*/i, '').trim();
+      body = body.replace(/\s*(?:用?欧拉(?:数值)?法(?:求解?|计算)?|with\s+euler(?:'s)?\s*method)\s*$/i, '').trim();
+      const icM = body.match(/([a-zA-Z])\s*\(\s*([^)]+)\s*\)\s*=\s*([^,，;\s]+)/);
+      const hM = body.match(/(?:\bh\s*=|步长\s*[=：:]?\s*|step\s*(?:size)?\s*[=：:]?\s*)([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)/i);
+      const nM = body.match(/(?:\bn\s*=|steps?\s*[=：:]?\s*)(\d+)|(\d+)\s*(?:步|steps?)\b/i);
+      const xEndM = body.match(/(?:\bto\b|至|到)\s*(?:[a-zA-Z]\s*=\s*)?([+-]?\d*\.?\d+(?:e[+-]?\d+)?|[+-]?\d+\/\d+)/i);
+      const tailMeta = body.match(/\s*(?:,|with|given|满足|且|在|初值(?:\s*条件)?)\s+/i);
+      const cutIndices = [icM, hM, nM, xEndM, tailMeta].filter(Boolean).map(mt => mt.index);
+      const cutAt = cutIndices.length ? Math.min(...cutIndices) : body.length;
+      const eqClean = prepMath(body.slice(0, cutAt).replace(/(?:[,，;.\s]|初值(?:条件)?|initial\s+condition)+$/i, '').trim());
+      if (eqClean) {
+        const x0 = icM ? prepMath(icM[2].trim()) : '0';
+        const y0 = icM ? prepMath(icM[3].trim()) : '1';
+        const hVal = hM ? prepMath(hM[1]) : null;
+        const nVal = nM ? (nM[1] || nM[2]) : null;
+        if (!hVal && xEndM) {
+          return wrap(`eulerMethod(${eqClean}, [${x0}, ${y0}], ${prepMath(xEndM[1])}, ${nVal || '5'})`);
+        }
+        const nFinal = nVal || (xEndM && hVal ? String(Math.max(1, Math.round(Math.abs((Number(evaluateMath(prepMath(xEndM[1]))) - Number(evaluateMath(x0))) / Number(evaluateMath(hVal)))))) : '5');
+        return wrap(`eulerMethod(${eqClean}, ${x0}, ${y0}, ${hVal || '0.2'}, ${nFinal})`);
+      }
+    }
+
+    if (/(?:微分方程组?|ode|相平面|phase(?:\s+plane)?)\s*(?:矢量场|向量场|vector\s*field)|方向场|direction\s*field|phase\s*field/i.test(core) && !/^(?:odeVectorField|dirField|directionField|phaseField|vectorField)\(/i.test(core)) {
+      let body = core
+        .replace(/^(?:请|帮我)?(?:画|绘(?:制|出)|生成|求|plot|draw|sketch)\s*(?:一个)?\s*/i, '')
+        .replace(/^(?:the\s+)?(?:(?:微分方程组?|ode|相平面|phase(?:\s+plane)?)\s*)?(?:矢量场|向量场|方向场|vector\s*field|direction\s*field|phase\s*field)\s*(?:of|for)?\s*[:：]?\s*/i, '')
+        .trim();
+      const icList = [];
+      const yicM = body.match(/(?:y|P)\s*\(\s*([^)]+)\s*\)\s*=\s*([^,，;\s]+)(?:\s*[,，]\s*(?:y|P)'\s*\([^)]+\)\s*=\s*([^,，;\s]+))?/i);
+      const ptM = body.match(/(?:过点|经过|through|at|ic|初值(?:\s*条件)?)\s*\(?\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)?/i);
+      const brM = body.match(/(?:,|with|满足)\s*(\[[^[\]]+\])\s*$/i);
+      const cutIndices = [];
+      const tailW = body.match(/\s*(?:,|with|given|满足|且|过点|经过|through|初值)\s*(?:(?:y|P)'*\s*\(|初值|\(?\s*[+-]?\d|\[)/i);
+      if (tailW) cutIndices.push(tailW.index);
+      if (yicM) cutIndices.push(yicM.index);
+      if (ptM) cutIndices.push(ptM.index);
+      if (brM) cutIndices.push(brM.index);
+      const cutAt = cutIndices.length ? Math.min(...cutIndices) : body.length;
+      if (yicM) {
+        if (yicM[3]) icList.push(`[${prepMath(yicM[2].trim())}, ${prepMath(yicM[3].trim())}]`);
+        else icList.push(`[${prepMath(yicM[1].trim())}, ${prepMath(yicM[2].trim())}]`);
+      } else if (ptM) {
+        icList.push(`[${ptM[1]}, ${ptM[2]}]`);
+      } else if (brM) {
+        icList.push(brM[1]);
+      }
+      const eqBody = body.slice(0, cutAt).replace(/\s*(?:的)?(?:微分方程组?|相平面)?(?:矢量场|向量场|方向场|相图|图)\s*$/i, '').replace(/[,，;.\s]+$/, '').trim();
+      if (eqBody) {
+        const icArg = icList.length ? `, ${icList[0]}` : '';
+        if (eqBody.startsWith('[')) return wrap(`odeVectorField(${eqBody}${icArg})`);
+        return wrap(`odeVectorField(${prepMath(eqBody)}${icArg})`);
+      }
+    }
+
+    if (/斜率场|slope\s*field/i.test(core) && !/^slopeField\(/i.test(core)) {
+      let body = core
+        .replace(/^(?:请|帮我)?(?:画|绘(?:制|出)|生成|求|plot|draw|sketch)\s*(?:一个)?\s*/i, '')
+        .replace(/^(?:the\s+)?(?:slope\s*field(?:\s+(?:of|for))?|斜率场(?:\s*(?:of|for))?)\s*[:：]?\s*/i, '')
+        .trim();
+      let icArg = '';
+      const yicM = body.match(/([a-zA-Z])\s*\(\s*([^)]+)\s*\)\s*=\s*([^,，;\s]+)/);
+      const ptM = body.match(/(?:过点|经过|through|ic|初值(?:\s*条件)?)\s*\(?\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)?/i);
+      const brM = body.match(/(?:,|with|满足)\s*(\[.*?\])\s*$/i);
+      const cutIndices = [];
+      const tailW = body.match(/\s*(?:,|with|given|满足|且|过点|经过|through|初值)\s*(?:[a-zA-Z]\s*\(|初值|\(?\s*[+-]?\d|\[)/i);
+      if (tailW) cutIndices.push(tailW.index);
+      if (yicM) cutIndices.push(yicM.index);
+      if (ptM) cutIndices.push(ptM.index);
+      if (brM) cutIndices.push(brM.index);
+      const cutAt = cutIndices.length ? Math.min(...cutIndices) : body.length;
+      if (yicM) icArg = `[${prepMath(yicM[2].trim())}, ${prepMath(yicM[3].trim())}]`;
+      else if (ptM) icArg = `[${ptM[1]}, ${ptM[2]}]`;
+      else if (brM) icArg = brM[1];
+      const eqClean = prepMath(body.slice(0, cutAt).replace(/\s*(?:的)?斜率场(?:图)?\s*$/i, '').replace(/[,，;.\s]+$/, '').trim());
+      if (eqClean) return wrap(icArg ? `slopeField(${eqClean}, ${icArg})` : `slopeField(${eqClean})`);
+    }
+
     m = core.match(/^(?:(?:解|求解)?微分方程|solve\s+(?:the\s+)?ode|ode)\s*[:：]?\s*(.+)$/i);
     if (m || /y'+|dy\s*\/\s*dx/i.test(core)) {
       let body = m ? m[1] : core;
-      if (!/^(?:steps|ode|plot|diff)\(/i.test(core) && /=/.test(body)) {
+      if (!/^(?:steps|ode|plot|diff|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod)\(/i.test(core) && /=/.test(body)) {
         const icParts = [];
         let eqMain = body;
         const icM = body.match(/^(.*?)\s*(?:,|with|given|满足|且)\s*(y\([^)]+\)\s*=.*)$/i);
@@ -4765,12 +4845,31 @@
 
   function computeODE(args) {
     if (args.length < 1) throw new Error("用法: ode(eq, y, x [, [x0, y0, ...], [x1, x2]])");
-    const eqRaw = args[0].trim();
-    const yVar = (args[1] || 'y').trim();
-    const xVar = (args[2] || 'x').trim();
+    const eqRaw = args[0].trim().replace(/−/g, '-').replace(/′/g, "'");
+    let yVar = 'y', xVar = 'x', icArg = args[3], rangeArg = args[4];
+    const lm0 = eqRaw.match(/\bd(?:\^\d+\s*)?([a-zA-Z])\s*\/\s*d\s*([a-zA-Z])(?:\^\d+)?\b/);
+    if (args[1] && args[1].trim().startsWith('[')) {
+      if (lm0 && lm0[1] !== lm0[2]) { yVar = lm0[1]; xVar = lm0[2]; }
+      else {
+        const pm0 = eqRaw.match(/\b([a-zA-Z])\s*'+/);
+        if (pm0) yVar = pm0[1];
+        if (!/\bx\b/.test(eqRaw) && /\bt\b/.test(eqRaw)) xVar = 't';
+      }
+      icArg = args[1]; rangeArg = args[2];
+    } else {
+      if (args[1]) yVar = args[1].trim();
+      else if (lm0 && lm0[1] !== lm0[2]) yVar = lm0[1];
+      if (args[2]) xVar = args[2].trim();
+      else if (!args[1]) {
+        if (lm0 && lm0[1] !== lm0[2]) xVar = lm0[2];
+        else if (!/\bx\b/.test(eqRaw) && /\bt\b/.test(eqRaw)) xVar = 't';
+      }
+    }
     const bound = new Set([xVar, yVar]);
 
     let eqSubst = eqRaw
+      .replace(new RegExp(`\\bd\\s*\\^\\s*(\\d+)\\s*${yVar}\\s*\\/\\s*d\\s*${xVar}\\s*\\^\\s*\\1\\b`, 'g'), (_, n) => `d${n}y`)
+      .replace(new RegExp(`\\bd\\s*${yVar}\\s*\\/\\s*d\\s*${xVar}\\b`, 'g'), 'd1y')
       .replace(new RegExp(`\\b${yVar}\\s*\\^\\s*\\(\\s*(\\d+)\\s*\\)`, 'g'), (_, n) => `d${n}y`)
       .replace(new RegExp(`\\b${yVar}''''`, 'g'), 'd4y')
       .replace(new RegExp(`\\b${yVar}'''`, 'g'), 'd3y')
@@ -4781,8 +4880,8 @@
     const fEq = parts.length === 2 ? `(${parts[0]}) - (${parts[1]})` : eqPrep;
 
     let ic = null, xRange = null;
-    if (args[3]) ic = toNums(evaluateMath(args[3]));
-    if (args[4]) xRange = toNums(evaluateMath(args[4]));
+    if (icArg) ic = toNums(evaluateMath(icArg));
+    if (rangeArg) xRange = toNums(evaluateMath(rangeArg));
 
     let maxOrder = 0;
     const ordRe = /\bd(\d+)y\b/g;
@@ -5202,22 +5301,26 @@
       } catch (e) {}
     }
 
-    let plotTrace = null;
+    let plotTrace = null, traces = null, layoutExtra = null;
+    const compiledRhsPlot = math.compile(normalizeMathExpr(rhs));
+    const baseScopePlot = getScope();
+    const fRhsPlot = (xv, yv) => {
+      baseScopePlot[xVar] = xv; baseScopePlot[yVar] = yv;
+      return Number(compiledRhsPlot.evaluate(baseScopePlot));
+    };
+
     if (ic && ic.length >= 2) {
       const x0 = ic[0], y0 = ic[1];
       const xMin = xRange ? xRange[0] : x0, xMax = xRange ? xRange[1] : x0 + 5;
-      const compiledRhs = math.compile(normalizeMathExpr(rhs));
-      const baseScope = getScope();
-      const fRhs = (xv, yv) => compiledRhs.evaluate(Object.assign({}, baseScope, { [xVar]: xv, [yVar]: yv }));
       const integrateDir = (startX, startY, endX, steps = 250) => {
         const h = (endX - startX) / steps;
         const pts = [[startX, startY]];
         let x = startX, y = startY;
         for (let i = 0; i < steps; i++) {
-          const k1 = fRhs(x, y);
-          const k2 = fRhs(x + 0.5 * h, y + 0.5 * h * k1);
-          const k3 = fRhs(x + 0.5 * h, y + 0.5 * h * k2);
-          const k4 = fRhs(x + h, y + h * k3);
+          const k1 = fRhsPlot(x, y);
+          const k2 = fRhsPlot(x + 0.5 * h, y + 0.5 * h * k1);
+          const k3 = fRhsPlot(x + 0.5 * h, y + 0.5 * h * k2);
+          const k4 = fRhsPlot(x + h, y + h * k3);
           const ny = y + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
           x += h;
           y = ny;
@@ -5238,15 +5341,50 @@
         pts = pts.concat(right);
       }
       plotTrace = { x: pts.map(p => p[0]), y: pts.map(p => p[1]), type: 'scatter', mode: 'lines', name: `${yVar}(${xVar}) [RK4]`, line: { width: 2.5, color: '#2f81f7' } };
+      const finiteYs = pts.map(p => p[1]).filter(v => isFinite(v) && Math.abs(v) < 1e4);
+      const yLo = finiteYs.length ? Math.min(...finiteYs) : y0 - 2;
+      const yHi = finiteYs.length ? Math.max(...finiteYs) : y0 + 2;
+      const padY = Math.max(0.8, 0.25 * (yHi - yLo || 2));
+      const fieldYMin = yLo - padY, fieldYMax = yHi + padY;
+      const sfTraces = buildSlopeFieldTraces(fRhsPlot, xVar, xMin, xMax, yVar, fieldYMin, fieldYMax, {
+        gridX: 15, gridY: 13, segFrac: 0.58, color: 'rgba(121, 192, 255, 0.58)', withHover: true, name: 'Slope Field'
+      });
+      const icMarker = { type: 'scatter', mode: 'markers', x: [x0], y: [y0], name: `${yVar}(${formatNum(x0, 3)})=${formatNum(y0, 3)}`, marker: { color: '#f85149', size: 8 }, meta: { nonCurve: true } };
+      traces = [...sfTraces, plotTrace, icMarker];
+      layoutExtra = { xaxis: { range: [xMin, xMax] }, yaxis: { range: [fieldYMin, fieldYMax] } };
       if (!symTex) {
         const last = pts[pts.length - 1];
         symTex = `\\text{RK4 数值解}\\;(${yVar}(${formatTeXNum(x0, 4)})=${formatTeXNum(y0, 4)}):\\quad ${yVar}(${formatTeXNum(last[0], 4)}) \\approx ${formatTeXNum(last[1], 8)}`;
         symRaw = `RK4 IVP 数值积分 [${xMin}, ${xMax}], 终点 ${yVar}(${formatNum(last[0], 6)}) = ${formatNum(last[1], 10)}`;
       }
+    } else if (symTex) {
+      const xMin = xRange ? xRange[0] : -4, xMax = xRange ? xRange[1] : 4, yMin = -4, yMax = 4;
+      const sfTraces = buildSlopeFieldTraces(fRhsPlot, xVar, xMin, xMax, yVar, yMin, yMax, {
+        gridX: 17, gridY: 15, segFrac: 0.62, color: '#79c0ff', withHover: true, name: 'Slope Field'
+      });
+      const eqLines = findAutonomousEquilibria(rhs, xVar, yVar, yMin, yMax, fRhsPlot, 0.5 * (xMin + xMax)).map(eq => ({
+        type: 'scatter', mode: 'lines', x: [xMin, xMax], y: [eq.y, eq.y],
+        name: `${yVar}=${formatNum(eq.y, 4)} (${eq.stability})`,
+        line: { color: eq.stability === 'stable' ? '#3fb950' : (eq.stability === 'unstable' ? '#f85149' : '#d29922'), width: 1.6, dash: 'dash' },
+        meta: { nonCurve: true }
+      }));
+      const xMid = 0.5 * (xMin + xMax), famCols = ['#2f81f7', '#3fb950', '#d29922'];
+      const familyTraces = [-2, 0, 2].map((ySeed, idx) => {
+        try {
+          const sol = rk4Integrate1D(fRhsPlot, xMid, ySeed, xMin, xMax, 40, 140);
+          if (sol.xs.length >= 5) {
+            return { type: 'scatter', mode: 'lines', x: sol.xs, y: sol.ys, name: `${yVar}(${formatNum(xMid, 2)})=${ySeed}`, line: { color: famCols[idx], width: 2.1 } };
+          }
+        } catch (e) {}
+        return null;
+      }).filter(Boolean);
+      plotTrace = familyTraces[1] || familyTraces[0] || sfTraces[0];
+      traces = [...sfTraces, ...eqLines, ...familyTraces];
+      layoutExtra = { xaxis: { range: [xMin, xMax] }, yaxis: { range: [yMin, yMax] } };
     }
 
     if (!symTex) throw new Error('未能解析求解该方程，请补充初值条件如 [0, 1] 启用 RK4 数值求解与绘图');
-    return { tex: symTex, raw: symRaw, plotTrace, xLabel: xVar, yLabel: yVar };
+    return { tex: symTex, raw: symRaw, plotTrace, traces, layoutExtra, xLabel: xVar, yLabel: yVar };
   }
 
   function simplifyRadicalInt(n) {
@@ -7408,7 +7546,7 @@
       try { return polishTeX(nerdamer(casStr).toTeX(), bSet); } catch (e) { return String(casStr); }
     };
 
-    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|blackbody|bindingE|dampedSHM|compton|beamBend|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|vanDerWaals|empirical|clausius|polyprotic|electrolysis|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|solow|gini|portfolio|cournot|varRisk)\(/i;
+    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|blackbody|bindingE|dampedSHM|compton|beamBend|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|vanDerWaals|empirical|clausius|polyprotic|electrolysis|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|solow|gini|portfolio|cournot|varRisk)\(/i;
     if (directSubjectRe.test(inner)) {
       return evalSingleExpr(-1, inner, false, true);
     }
@@ -7637,8 +7775,8 @@
       }
       const out = computeODE(args);
       steps.push(mkStep('得到微分方程解', 'Final ODE Solution', out.tex));
-      if (out.plotTrace) {
-        return { kind: 'steps_plot', tex: out.tex, raw: out.raw, steps, traces: [out.plotTrace], xLabel: out.xLabel, yLabel: out.yLabel };
+      if (out.plotTrace || (out.traces && out.traces.length)) {
+        return { kind: 'steps_plot', tex: out.tex, raw: out.raw, steps, traces: out.traces || [out.plotTrace], xLabel: out.xLabel, yLabel: out.yLabel, layoutExtra: out.layoutExtra || undefined };
       }
       return { kind: 'steps_out', tex: out.tex, raw: out.raw, steps };
     }
@@ -9093,96 +9231,666 @@
     };
   }
 
-  function computeSlopeField(args) {
-    if (args.length < 1) throw new Error('用法: slopeField(dydx [, x, x1, x2, y, y1, y2, [x0, y0]])');
-    const rhsExpr = args[0];
-    let xName = 'x', xMin = -4, xMax = 4, yName = 'y', yMin = -4, yMax = 4, ic = null;
-    if (args.length === 2 && args[1].trim().startsWith('[')) {
-      ic = toNums(evaluateMath(args[1]));
-    } else if (args.length >= 7) {
-      xName = (args[1] || 'x').trim();
-      xMin = Number(evaluateMath(args[2])); xMax = Number(evaluateMath(args[3]));
-      yName = (args[4] || 'y').trim();
-      yMin = Number(evaluateMath(args[5])); yMax = Number(evaluateMath(args[6]));
-      if (args[7] && args[7].trim().startsWith('[')) ic = toNums(evaluateMath(args[7]));
+  function parseFirstOrderODEInput(rawInput, forcedY = null, forcedX = null) {
+    let s = String(rawInput || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    s = s.replace(/−/g, '-').replace(/′/g, "'");
+    if (!s) throw new Error('请输入微分方程或右端表达式 f(x, y)');
+    let yName = forcedY || 'y';
+    let xName = forcedX || 'x';
+    let isFullEq = false;
+
+    const leibM = s.match(/\bd\s*([a-zA-Z])\s*\/\s*d\s*([a-zA-Z])\b/);
+    if (leibM && leibM[1] !== leibM[2]) {
+      if (!forcedY) yName = leibM[1];
+      if (!forcedX) xName = leibM[2];
+      s = s.replace(/\bd\s*([a-zA-Z])\s*\/\s*d\s*([a-zA-Z])\b/g, (m, dv, iv) => (dv === yName && iv === xName ? 'd1y' : m));
+      isFullEq = true;
     }
-    const compiled = math.compile(normalizeMathExpr(rhsExpr));
-    const scope = getScope();
-    const nGrid = 15, dx = (xMax - xMin) / nGrid, dy = (yMax - yMin) / nGrid;
-    const segLen = 0.42 * Math.min(dx, dy);
-    const lx = [], ly = [];
-    for (let i = 0; i <= nGrid; i++) {
-      const xv = xMin + i * dx;
-      for (let j = 0; j <= nGrid; j++) {
-        const yv = yMin + j * dy;
-        scope[xName] = xv; scope[yName] = yv;
+
+    if (!/\bd1y\b/.test(s)) {
+      const primeM = s.match(/\b([a-zA-Z])\s*'(?!')/);
+      if (primeM) {
+        if (!forcedY) yName = primeM[1];
+        if (!forcedX && !/\bx\b/.test(s) && /\bt\b/.test(s)) xName = 't';
+        s = s.replace(new RegExp(`\\b${yName}\\s*'(?!')`, 'g'), 'd1y');
+        isFullEq = true;
+      }
+    }
+
+    let rhs = s;
+    if (isFullEq) {
+      const parts = s.split('=');
+      if (parts.length === 2 && parts[0].trim() === 'd1y' && !/\bd1y\b/.test(parts[1])) {
+        rhs = parts[1].trim();
+      } else {
+        const fEq = parts.length === 2 ? `(${parts[0]}) - (${parts[1]})` : s;
+        const bound = new Set([xName, yName]);
+        const solved = nerdamer(`solve(${substituteCASVars(normalizeCASExpr(fEq), bound)} = 0, d1y)`).toString();
+        const cand = solved.replace(/^\[|\]$/g, '').split(',')[0].trim();
+        if (!cand || /solve\(/i.test(cand) || /\bd1y\b/.test(cand)) {
+          throw new Error(`无法从方程中分离一阶导数 d${yName}/d${xName}`);
+        }
         try {
-          const slope = Number(compiled.evaluate(scope));
-          if (isFinite(slope)) {
-            const ang = Math.atan2(slope, 1);
-            const rx = 0.5 * segLen * Math.cos(ang), ry = 0.5 * segLen * Math.sin(ang);
+          const simp = nerdamer(`simplify(${cand})`).toString();
+          rhs = (simp && simp.length <= cand.length + 12) ? simp : cand;
+        } catch (e) {
+          rhs = cand;
+        }
+      }
+    } else {
+      if (s.includes('=')) {
+        const parts = s.split('=');
+        if (parts.length === 2 && /^(?:f\([^)]*\)|slope|m)$/i.test(parts[0].trim())) {
+          rhs = parts[1].trim();
+        }
+      }
+      if (!forcedX && !/\bx\b/.test(rhs) && /\bt\b/.test(rhs)) xName = 't';
+    }
+    return { rhs, xName, yName, bound: new Set([xName, yName]), isFullEq };
+  }
+
+  function parseICList(argStr) {
+    if (!argStr || !String(argStr).trim().startsWith('[')) return [];
+    let val = evaluateMath(argStr);
+    if (val && typeof val.toArray === 'function') val = val.toArray();
+    if (!Array.isArray(val) || val.length === 0) return [];
+    if (Array.isArray(val[0])) {
+      return val.map(p => (Array.isArray(p) && p.length >= 2 && isFinite(Number(p[0])) && isFinite(Number(p[1])) ? [Number(p[0]), Number(p[1])] : null)).filter(Boolean).slice(0, 8);
+    }
+    const nums = toNums(val);
+    return (nums.length >= 2 && isFinite(nums[0]) && isFinite(nums[1])) ? [[nums[0], nums[1]]] : [];
+  }
+
+  function rk4Integrate1D(evalF, x0, y0, xMin, xMax, yBoundAbs = 1e6, stepsPerSide = 220) {
+    const march = (endX, steps) => {
+      if (Math.abs(endX - x0) < 1e-12) return [[x0, y0]];
+      const h = (endX - x0) / steps;
+      const pts = [[x0, y0]];
+      let xc = x0, yc = y0;
+      for (let i = 0; i < steps; i++) {
+        const k1 = evalF(xc, yc);
+        if (!isFinite(k1)) break;
+        const k2 = evalF(xc + 0.5 * h, yc + 0.5 * h * k1);
+        const k3 = evalF(xc + 0.5 * h, yc + 0.5 * h * k2);
+        const k4 = evalF(xc + h, yc + h * k3);
+        const ny = yc + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+        const nx = xc + h;
+        if (!isFinite(ny) || Math.abs(ny) > yBoundAbs) break;
+        yc = ny; xc = nx;
+        pts.push([xc, yc]);
+      }
+      return pts;
+    };
+    let all = [];
+    if (xMin < x0) all = all.concat(march(xMin, stepsPerSide).reverse());
+    else all.push([x0, y0]);
+    if (xMax > x0) all = all.concat(march(xMax, stepsPerSide).slice(1));
+    return { xs: all.map(p => p[0]), ys: all.map(p => p[1]) };
+  }
+
+  function findAutonomousEquilibria(rhs, xName, yName, yMin, yMax, evalF, xSample = 0) {
+    if (new RegExp(`\\b${xName}\\b`).test(rhs)) return [];
+    const N = 240, hy = (yMax - yMin) / N;
+    const roots = [];
+    const pushRoot = r => {
+      if (!isFinite(r)) return;
+      const clean = Math.abs(r) < 1e-9 ? 0 : r;
+      if (roots.some(e => Math.abs(e.y - clean) < 1e-4)) return;
+      const h = Math.max(1e-5, Math.abs(clean) * 1e-5);
+      const fl = evalF(xSample, clean - h), fr = evalF(xSample, clean + h);
+      const df = (fr - fl) / (2 * h);
+      let stability = 'semi';
+      if (isFinite(fl) && isFinite(fr)) {
+        if (fl > 0 && fr < 0) stability = 'stable';
+        else if (fl < 0 && fr > 0) stability = 'unstable';
+        else if (isFinite(df) && Math.abs(df) > 1e-6) stability = df < 0 ? 'stable' : 'unstable';
+      }
+      roots.push({ y: clean, stability });
+    };
+    let prevY = yMin, prevF = evalF(xSample, yMin);
+    for (let i = 1; i <= N; i++) {
+      const curY = yMin + i * hy;
+      const curF = evalF(xSample, curY);
+      if (isFinite(prevF) && Math.abs(prevF) < 1e-9) pushRoot(prevY);
+      if (isFinite(prevF) && isFinite(curF) && prevF * curF < 0 && Math.abs(prevF) < 1e3 && Math.abs(curF) < 1e3) {
+        let a = prevY, b = curY, fa = prevF;
+        for (let it = 0; it < 38; it++) {
+          const mid = 0.5 * (a + b), fm = evalF(xSample, mid);
+          if (!isFinite(fm)) break;
+          if (fa * fm <= 0) b = mid; else { a = mid; fa = fm; }
+        }
+        const r = 0.5 * (a + b);
+        if (Math.abs(evalF(xSample, r)) < 1e-4) pushRoot(r);
+      }
+      prevY = curY; prevF = curF;
+    }
+    if (isFinite(prevF) && Math.abs(prevF) < 1e-9) pushRoot(prevY);
+    return roots;
+  }
+
+  function buildSlopeFieldTraces(evalF, xName, xMin, xMax, yName, yMin, yMax, opts = {}) {
+    const gridX = opts.gridX || 17, gridY = opts.gridY || 15, segFrac = opts.segFrac || 0.62;
+    const dx = (xMax - xMin) / Math.max(1, gridX - 1);
+    const dy = (yMax - yMin) / Math.max(1, gridY - 1);
+    const lx = [], ly = [], hx = [], hy = [], hText = [];
+    for (let i = 0; i < gridX; i++) {
+      const xv = xMin + i * dx;
+      for (let j = 0; j < gridY; j++) {
+        const yv = yMin + j * dy;
+        try {
+          const slope = evalF(xv, yv);
+          if (typeof slope === 'number' && isFinite(slope)) {
+            const norm = Math.hypot(1, slope * (dx / dy));
+            const rx = (0.5 * segFrac * dx) / norm;
+            const ry = (0.5 * segFrac * dx * slope) / norm;
             lx.push(xv - rx, xv + rx, null);
             ly.push(yv - ry, yv + ry, null);
+            if (opts.withHover) {
+              hx.push(xv); hy.push(yv);
+              hText.push(`(${formatNum(xv, 3)}, ${formatNum(yv, 3)})<br>d${yName}/d${xName} = ${formatNum(slope, 4)}`);
+            }
           }
         } catch (e) {}
       }
     }
-    const traces = [
-      { type: 'scatter', mode: 'lines', x: lx, y: ly, name: `dy/dx = ${rhsExpr}`, line: { color: '#79c0ff', width: 1.4 } }
-    ];
-    if (ic && ic.length >= 2) {
-      const rkSeg = (x0, y0, endX, steps = 160) => {
-        const h = (endX - x0) / steps;
-        const pts = [[x0, y0]];
-        let xc = x0, yc = y0;
-        const f = (tx, ty) => { scope[xName] = tx; scope[yName] = ty; return Number(compiled.evaluate(scope)); };
-        for (let k = 0; k < steps; k++) {
-          const k1 = f(xc, yc), k2 = f(xc + 0.5 * h, yc + 0.5 * h * k1), k3 = f(xc + 0.5 * h, yc + 0.5 * h * k2), k4 = f(xc + h, yc + h * k3);
-          yc += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
-          xc += h;
-          if (!isFinite(yc) || Math.abs(yc) > Math.max(Math.abs(yMin), Math.abs(yMax)) * 10) break;
-          pts.push([xc, yc]);
-        }
-        return pts;
-      };
-      const leftPts = xMin < ic[0] ? rkSeg(ic[0], ic[1], xMin).reverse() : [[ic[0], ic[1]]];
-      const rightPts = xMax > ic[0] ? rkSeg(ic[0], ic[1], xMax).slice(1) : [];
-      const solPts = [...leftPts, ...rightPts];
-      traces.push({ type: 'scatter', mode: 'lines', x: solPts.map(p => p[0]), y: solPts.map(p => p[1]), name: `y(${ic[0]})=${ic[1]}`, line: { color: '#f85149', width: 2.6 } });
+    const out = [{
+      type: 'scatter', mode: 'lines', x: lx, y: ly,
+      name: opts.name || 'Slope Field',
+      line: { color: opts.color || '#79c0ff', width: opts.width || 1.4 },
+      hoverinfo: 'skip',
+      showlegend: opts.showlegend !== false,
+      meta: { nonCurve: true }
+    }];
+    if (opts.withHover && hx.length) {
+      out.push({
+        type: 'scatter', mode: 'markers', x: hx, y: hy,
+        text: hText, hoverinfo: 'text', showlegend: false,
+        marker: { size: 7, opacity: 0 },
+        meta: { nonCurve: true }
+      });
     }
-    const steps = [mkStep('在网格点计算斜率 dy/dx 并绘制方向线段', 'Compute Slope Segments & Solution Curve', `\\frac{\\mathrm{d}${yName}}{\\mathrm{d}${xName}} = ${polishTeX(math.parse(normalizeMathExpr(rhsExpr)).toTex())}`)];
-    return { kind: 'steps_plot', tex: `\\frac{\\mathrm{d}${yName}}{\\mathrm{d}${xName}} = ${polishTeX(math.parse(normalizeMathExpr(rhsExpr)).toTex())}`, raw: `Slope Field: dy/dx = ${rhsExpr}`, steps, traces, xLabel: xName, yLabel: yName, layoutExtra: { yaxis: { range: [yMin, yMax] } } };
+    return out;
+  }
+
+  function buildPhaseVectorFieldTraces(evalUV, xName, xMin, xMax, yName, yMin, yMax, opts = {}) {
+    const gridX = opts.gridX || opts.gridN || 14;
+    const gridY = opts.gridY || opts.gridN || 14;
+    const dx = (xMax - xMin) / Math.max(1, gridX);
+    const dy = (yMax - yMin) / Math.max(1, gridY);
+    const pts = [], visMags = [];
+    for (let i = 0; i <= gridX; i++) {
+      const xv = xMin + i * dx;
+      for (let j = 0; j <= gridY; j++) {
+        const yv = yMin + j * dy;
+        try {
+          const [u, v] = evalUV(xv, yv);
+          if (typeof u === 'number' && typeof v === 'number' && isFinite(u) && isFinite(v)) {
+            const mag = Math.hypot(u, v);
+            const visMag = Math.hypot(u / dx, v / dy);
+            if (visMag > 1e-12) visMags.push(visMag);
+            pts.push({ x: xv, y: yv, u, v, mag, visMag });
+          }
+        } catch (e) {}
+      }
+    }
+    visMags.sort((a, b) => a - b);
+    const p90Vis = visMags.length ? visMags[Math.min(visMags.length - 1, Math.floor(0.9 * visMags.length))] : 1;
+    const lx = [], ly = [], mx = [], my = [], mags = [], hoverTexts = [];
+    const uLbl = opts.uName || `d${xName}`, vLbl = opts.vName || `d${yName}`;
+    pts.forEach(p => {
+      if (p.visMag > 1e-12) {
+        const uxVis = (p.u / dx) / p.visMag, uyVis = (p.v / dy) / p.visMag;
+        const lenVis = p90Vis > 0 ? Math.min(0.84, 0.34 + 0.48 * Math.min(1, p.visMag / p90Vis)) : 0.65;
+        const x2 = p.x + uxVis * lenVis * dx;
+        const y2 = p.y + uyVis * lenVis * dy;
+        const headVis = lenVis * 0.28;
+        const angVis = Math.atan2(uyVis, uxVis);
+        lx.push(p.x, x2, null); ly.push(p.y, y2, null);
+        lx.push(x2 - headVis * Math.cos(angVis - 0.45) * dx, x2, x2 - headVis * Math.cos(angVis + 0.45) * dx, null);
+        ly.push(y2 - headVis * Math.sin(angVis - 0.45) * dy, y2, y2 - headVis * Math.sin(angVis + 0.45) * dy, null);
+      }
+      mx.push(p.x); my.push(p.y); mags.push(p.mag);
+      hoverTexts.push(`(${formatNum(p.x, 3)}, ${formatNum(p.y, 3)})<br>(${uLbl}, ${vLbl}) = (${formatNum(p.u, 4)}, ${formatNum(p.v, 4)})<br>|V| = ${formatNum(p.mag, 4)}`);
+    });
+    const showScale = opts.showscale !== false;
+    const markerCfg = showScale
+      ? { size: opts.markerSize || 4.5, color: mags, colorscale: 'Viridis', showscale: true, colorbar: { title: opts.cbarTitle || '|V|', len: 0.7 } }
+      : { size: opts.markerSize || 3.5, color: opts.color || '#6e7681', opacity: opts.markerOpacity !== undefined ? opts.markerOpacity : 0.6 };
+    return [
+      { type: 'scatter', mode: 'lines', x: lx, y: ly, line: { color: opts.color || '#2f81f7', width: opts.width || 1.5 }, hoverinfo: 'skip', showlegend: Boolean(opts.showLineLegend), name: opts.name || 'Vector Field', meta: { nonCurve: true } },
+      { type: 'scatter', mode: 'markers', x: mx, y: my, text: hoverTexts, hoverinfo: 'text', showlegend: opts.showlegend !== false, name: opts.name || 'Vector Field |V|', marker: markerCfg, meta: { nonCurve: true } }
+    ];
+  }
+
+  function parseFieldWindowAndIC(args, startIdx, defX, defY) {
+    let xName = defX, yName = defY;
+    let xMin = -4, xMax = 4, yMin = -4, yMax = 4;
+    let ics = [], modeFlag = '';
+    const rem = args.slice(startIdx).map(s => String(s || '').trim()).filter(Boolean);
+    if (rem.length && /^(['"])(vector|arrows|slope|phase)\1$/i.test(rem[rem.length - 1])) {
+      modeFlag = rem.pop().slice(1, -1).toLowerCase();
+    } else if (rem.length && /^(vector|arrows|slope|phase)$/i.test(rem[rem.length - 1])) {
+      modeFlag = rem.pop().toLowerCase();
+    }
+    if (rem.length >= 6 && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(rem[0]) && !rem[1].startsWith('[')) {
+      xName = rem[0];
+      xMin = Number(evaluateMath(rem[1])); xMax = Number(evaluateMath(rem[2]));
+      yName = rem[3] || defY;
+      yMin = Number(evaluateMath(rem[4])); yMax = Number(evaluateMath(rem[5]));
+      if (rem[6] && rem[6].startsWith('[')) ics = parseICList(rem[6]);
+    } else if (rem.length >= 2 && rem[0].startsWith('[') && rem[1].startsWith('[')) {
+      const xr = toNums(evaluateMath(rem[0])), yr = toNums(evaluateMath(rem[1]));
+      if (xr.length >= 2 && yr.length >= 2) {
+        xMin = xr[0]; xMax = xr[1]; yMin = yr[0]; yMax = yr[1];
+        if (rem[2] && rem[2].startsWith('[')) ics = parseICList(rem[2]);
+      } else {
+        ics = parseICList(rem[0]);
+      }
+    } else if (rem.length >= 1 && rem[0].startsWith('[')) {
+      ics = parseICList(rem[0]);
+    }
+    if (!(xMax > xMin) || !(yMax > yMin)) throw new Error('绘图区间需满足 x1 < x2 且 y1 < y2');
+    if (rem.length < 2 && ics.length) {
+      const padX = Math.max(4, ...ics.map(p => Math.abs(p[0]) + 2));
+      const padY = Math.max(4, ...ics.map(p => Math.abs(p[1]) + 2));
+      if (ics.some(p => p[0] <= xMin || p[0] >= xMax)) { xMin = Math.min(xMin, -padX); xMax = Math.max(xMax, padX); }
+      if (ics.some(p => p[1] <= yMin || p[1] >= yMax)) { yMin = Math.min(yMin, -padY); yMax = Math.max(yMax, padY); }
+    }
+    return { xName, yName, xMin, xMax, yMin, yMax, ics, modeFlag };
+  }
+
+  function computeSlopeField(args) {
+    if (args.length < 1) throw new Error('用法: slopeField(dy/dx = f(x,y) | f(x,y) [, x, x1, x2, y, y1, y2, [x0, y0]])');
+    const remChk = args.slice(1);
+    const hasVarArgs = remChk.length >= 6 && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test((remChk[0] || '').trim()) && !(remChk[1] || '').trim().startsWith('[');
+    const parsed = parseFirstOrderODEInput(args[0], hasVarArgs ? (remChk[3] || '').trim() : null, hasVarArgs ? (remChk[0] || '').trim() : null);
+    const win = parseFieldWindowAndIC(args, 1, parsed.xName, parsed.yName);
+    const { xName, yName, xMin, xMax, yMin, yMax, ics, modeFlag } = win;
+    const scope = getScope();
+    const compiled = math.compile(normalizeMathExpr(parsed.rhs));
+    const evalF = (xv, yv) => { scope[xName] = xv; scope[yName] = yv; return Number(compiled.evaluate(scope)); };
+
+    const useArrows = modeFlag === 'vector' || modeFlag === 'arrows';
+    const traces = useArrows
+      ? buildPhaseVectorFieldTraces((xv, yv) => [1, evalF(xv, yv)], xName, xMin, xMax, yName, yMin, yMax, {
+          gridX: 14, gridY: 14, uName: `d${xName}/d${xName}`, vName: `d${yName}/d${xName}`, name: `d${yName}/d${xName} Vector Field`, showLineLegend: false
+        })
+      : buildSlopeFieldTraces(evalF, xName, xMin, xMax, yName, yMin, yMax, { gridX: 17, gridY: 15, segFrac: 0.64, withHover: true, name: `d${yName}/d${xName} = ${parsed.rhs}` });
+
+    const eqs = findAutonomousEquilibria(parsed.rhs, xName, yName, yMin, yMax, evalF, 0.5 * (xMin + xMax));
+    eqs.forEach(eq => {
+      const col = eq.stability === 'stable' ? '#3fb950' : (eq.stability === 'unstable' ? '#f85149' : '#d29922');
+      traces.push({
+        type: 'scatter', mode: 'lines',
+        x: [xMin, xMax], y: [eq.y, eq.y],
+        name: `${yName}=${formatNum(eq.y, 4)} (${eq.stability})`,
+        line: { color: col, width: 1.7, dash: 'dash' },
+        meta: { nonCurve: true }
+      });
+    });
+
+    const palette = ['#f85149', '#3fb950', '#d29922', '#a371f7', '#f778ba'];
+    const yBound = Math.max(Math.abs(yMin), Math.abs(yMax), 10) * 10;
+    ics.forEach((pt, idx) => {
+      const col = palette[idx % palette.length];
+      const sol = rk4Integrate1D(evalF, pt[0], pt[1], xMin, xMax, yBound, 220);
+      traces.push({
+        type: 'scatter', mode: 'lines', x: sol.xs, y: sol.ys,
+        name: `${yName}(${formatNum(pt[0], 3)})=${formatNum(pt[1], 3)}`,
+        line: { color: col, width: 2.6 }
+      });
+      traces.push({
+        type: 'scatter', mode: 'markers', x: [pt[0]], y: [pt[1]],
+        name: `IC (${formatNum(pt[0], 3)}, ${formatNum(pt[1], 3)})`,
+        marker: { color: col, size: 8 },
+        showlegend: false,
+        meta: { nonCurve: true }
+      });
+    });
+
+    const bound = new Set([xName, yName]);
+    const rhsTex = exprToTeX(parsed.rhs, bound);
+    const odeTex = `\\frac{\\mathrm{d}${yName}}{\\mathrm{d}${xName}} = ${rhsTex}`;
+    const eqDesc = eqs.length ? eqs.map(e => `${yName}=${formatNum(e.y, 4)}(${e.stability})`).join(', ') : (new RegExp(`\\b${xName}\\b`).test(parsed.rhs) ? '非自治 (Non-autonomous)' : '区间内无平衡点');
+    const icDesc = ics.length ? ics.map(p => {
+      const m0 = evalF(p[0], p[1]);
+      return `(${formatNum(p[0], 3)}, ${formatNum(p[1], 3)}) k=${formatNum(m0, 4)}`;
+    }).join(' | ') : '无 (仅斜率场)';
+    const kpis = [
+      { labelZh: '一阶微分方程', labelEn: '1st-Order ODE', val: `d${yName}/d${xName} = ${parsed.rhs}` },
+      { labelZh: '绘图窗口', labelEn: 'Window', val: `${xName}∈[${formatNum(xMin, 3)}, ${formatNum(xMax, 3)}], ${yName}∈[${formatNum(yMin, 3)}, ${formatNum(yMax, 3)}]` },
+      { labelZh: '平衡点 / 自治性', labelEn: 'Equilibria', val: eqDesc },
+      { labelZh: '初值特解曲线', labelEn: 'Solution Curves', val: icDesc }
+    ];
+    const steps = [
+      mkStep(`分离一阶导数并建立方向斜率函数 d${yName}/d${xName} = ${parsed.rhs}`, `Isolate 1st-Order Derivative d${yName}/d${xName} = ${parsed.rhs}`, odeTex),
+      mkStep(useArrows ? `在网格上计算方向矢量 <1, f(${xName}, ${yName})> 并绘制带箭头矢量场` : `在网格点计算等长归一化斜率线段并在各初值点用 RK4 积分特解曲线`, useArrows ? `Plot Normalized Direction Vector Arrows <1, f(${xName}, ${yName})>` : 'Render Aspect-Balanced Slope Ticks & RK4 Solution Curves', ics.length ? `${yName}(${formatTeXNum(ics[0][0], 4)}) = ${formatTeXNum(ics[0][1], 4)}` : odeTex)
+    ];
+    return {
+      kind: 'steps_plot',
+      tex: odeTex,
+      raw: `${useArrows ? 'Vector Slope Field' : 'Slope Field'}: d${yName}/d${xName} = ${parsed.rhs}${ics.length ? ' | IC: ' + ics.map(p => `[${formatNum(p[0], 3)},${formatNum(p[1], 3)}]`).join(',') : ''}`,
+      kpis, steps, traces, xLabel: xName, yLabel: yName,
+      layoutExtra: { xaxis: { range: [xMin, xMax] }, yaxis: { range: [yMin, yMax] } }
+    };
+  }
+
+  function computeODEVectorField(args) {
+    if (args.length < 1) throw new Error("用法: odeVectorField(dy/dx = f(x,y) [, [x0, y0]]) 或 2D系统 odeVectorField([P, Q] [, [x0, y0]]) 或二阶相平面 odeVectorField(y'' + sin(y) = 0 [, [y0, v0]])");
+    const stripDerivLHS = expr => {
+      let t = String(expr || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+      if (t.includes('=')) {
+        const ps = t.split('=');
+        if (ps.length === 2 && /^(?:d[a-zA-Z]\/d[a-zA-Z]|[a-zA-Z]\s*')$/.test(ps[0].trim())) return ps[1].trim();
+      }
+      return t;
+    };
+    const arg0 = String(args[0] || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    const scope = getScope();
+
+    let sysP = null, sysQ = null, sysArgStart = 1;
+    if (arg0.startsWith('[') && arg0.endsWith(']')) {
+      const vec = splitArgs(arg0.slice(1, -1));
+      if (vec.length !== 2) throw new Error('二维微分方程组矢量场需包含 2 个分量 [P, Q]');
+      sysP = stripDerivLHS(vec[0]); sysQ = stripDerivLHS(vec[1]); sysArgStart = 1;
+    } else if (args.length >= 2) {
+      const a1 = String(args[1] || '').trim();
+      const looksLikeMode = /^(['"])?(vector|arrows|slope|phase)\1$/i.test(a1);
+      const looksLikeSystemEqs = /d\s*[a-zA-Z]\s*\/\s*d\s*[a-zA-Z]|[a-zA-Z]\s*'/.test(arg0) && /d\s*[a-zA-Z]\s*\/\s*d\s*[a-zA-Z]|[a-zA-Z]\s*'/.test(a1);
+      const isSecondExpr = !a1.startsWith('[') && !looksLikeMode && !(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(a1) && args[2] && !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(args[2].trim()));
+      if (looksLikeSystemEqs || isSecondExpr) {
+        sysP = stripDerivLHS(arg0); sysQ = stripDerivLHS(a1); sysArgStart = 2;
+      }
+    }
+
+    if (sysP !== null && sysQ !== null) {
+      const remChk = args.slice(sysArgStart);
+      const hasVarArgs = remChk.length >= 6 && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test((remChk[0] || '').trim()) && !(remChk[1] || '').trim().startsWith('[');
+      const win = parseFieldWindowAndIC(args, sysArgStart, hasVarArgs ? remChk[0].trim() : 'x', hasVarArgs ? remChk[3].trim() : 'y');
+      const { xName, yName, xMin, xMax, yMin, yMax, ics } = win;
+      const cP = math.compile(normalizeMathExpr(sysP)), cQ = math.compile(normalizeMathExpr(sysQ));
+      const evalUV = (xv, yv) => { scope[xName] = xv; scope[yName] = yv; return [Number(cP.evaluate(scope)), Number(cQ.evaluate(scope))]; };
+      const traces = buildPhaseVectorFieldTraces(evalUV, xName, xMin, xMax, yName, yMin, yMax, {
+        gridX: 14, gridY: 14, uName: `d${xName}/dt`, vName: `d${yName}/dt`, name: `V = (${sysP}, ${sysQ})`
+      });
+      const palette = ['#f85149', '#3fb950', '#d29922', '#a371f7', '#f778ba'];
+      const maxAbs = Math.max(Math.abs(xMin), Math.abs(xMax), Math.abs(yMin), Math.abs(yMax), 10) * 10;
+      const rk2D = (x0, y0) => {
+        const dt = 0.04, N = 300;
+        const xs = [x0], ys = [y0];
+        let xc = x0, yc = y0;
+        for (let i = 0; i < N; i++) {
+          const [k1x, k1y] = evalUV(xc, yc);
+          const [k2x, k2y] = evalUV(xc + 0.5 * dt * k1x, yc + 0.5 * dt * k1y);
+          const [k3x, k3y] = evalUV(xc + 0.5 * dt * k2x, yc + 0.5 * dt * k2y);
+          const [k4x, k4y] = evalUV(xc + dt * k3x, yc + dt * k3y);
+          const nx = xc + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+          const ny = yc + (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+          if (!isFinite(nx) || !isFinite(ny) || Math.hypot(nx, ny) > maxAbs) break;
+          xc = nx; yc = ny;
+          xs.push(xc); ys.push(yc);
+        }
+        return { xs, ys };
+      };
+      ics.forEach((pt, idx) => {
+        const col = palette[idx % palette.length];
+        const traj = rk2D(pt[0], pt[1]);
+        traces.push({ type: 'scatter', mode: 'lines', x: traj.xs, y: traj.ys, name: `Traj (${formatNum(pt[0], 3)}, ${formatNum(pt[1], 3)})`, line: { color: col, width: 2.5 }, meta: { nonCurve: true } });
+        traces.push({ type: 'scatter', mode: 'markers', x: [pt[0]], y: [pt[1]], marker: { color: col, size: 8 }, showlegend: false, meta: { nonCurve: true } });
+      });
+      const bSet = new Set([xName, yName]);
+      const tex = `\\frac{\\mathrm{d}${xName}}{\\mathrm{d}t} = ${exprToTeX(sysP, bSet)},\\quad \\frac{\\mathrm{d}${yName}}{\\mathrm{d}t} = ${exprToTeX(sysQ, bSet)}`;
+      const kpis = [
+        { labelZh: '自治相平面系统', labelEn: '2D Phase System', val: `(${sysP}, ${sysQ})` },
+        { labelZh: '相空间范围', labelEn: 'Phase Window', val: `${xName}∈[${formatNum(xMin, 3)}, ${formatNum(xMax, 3)}], ${yName}∈[${formatNum(yMin, 3)}, ${formatNum(yMax, 3)}]` },
+        { labelZh: '轨迹数量', labelEn: 'Trajectories', val: `${ics.length} 条` }
+      ];
+      const steps = [mkStep(`构建二维耦合微分方程相平面矢量场 V(${xName}, ${yName}) = (${sysP}, ${sysQ})`, `Build 2D Phase-Plane Vector Field (${sysP}, ${sysQ})`, tex)];
+      return {
+        kind: 'steps_plot', tex, raw: `ODE Phase Field: (${sysP}, ${sysQ})`,
+        kpis, steps, traces, xLabel: xName, yLabel: yName,
+        layoutExtra: { xaxis: { scaleanchor: 'y', range: [xMin, xMax] }, yaxis: { range: [yMin, yMax] } }
+      };
+    }
+
+    if (/''|d\s*\^\s*2\s*[a-zA-Z]\s*\/\s*d\s*[a-zA-Z]\s*\^\s*2/.test(arg0)) {
+      let yVar = 'y', xVar = 'x';
+      let eq2 = arg0.replace(/−/g, '-').replace(/′/g, "'");
+      const l2 = eq2.match(/\bd\s*\^\s*2\s*([a-zA-Z])\s*\/\s*d\s*([a-zA-Z])\s*\^\s*2/);
+      if (l2) { yVar = l2[1]; xVar = l2[2]; }
+      else {
+        const p2 = eq2.match(/\b([a-zA-Z])\s*''/);
+        if (p2) yVar = p2[1];
+      }
+      const vName = `${yVar}'`;
+      eq2 = eq2
+        .replace(new RegExp(`\\bd\\s*\\^\\s*2\\s*${yVar}\\s*\\/\\s*d\\s*${xVar}\\s*\\^\\s*2`, 'g'), 'd2y')
+        .replace(new RegExp(`\\bd\\s*${yVar}\\s*\\/\\s*d\\s*${xVar}\\b`, 'g'), '__v')
+        .replace(new RegExp(`\\b${yVar}\\s*''`, 'g'), 'd2y')
+        .replace(new RegExp(`\\b${yVar}\\s*'`, 'g'), '__v')
+        .replace(new RegExp(`\\b${yVar}\\b`, 'g'), '__u');
+      const eqParts = eq2.split('=');
+      let gExpr;
+      if (eqParts.length === 2 && eqParts[0].trim() === 'd2y' && !/\bd2y\b/.test(eqParts[1])) {
+        gExpr = eqParts[1].trim();
+      } else {
+        const fEq = eqParts.length === 2 ? `(${eqParts[0]}) - (${eqParts[1]})` : eq2;
+        const bound2 = new Set(['__u', '__v', xVar]);
+        const solved2 = nerdamer(`solve(${substituteCASVars(normalizeCASExpr(fEq), bound2)} = 0, d2y)`).toString();
+        const cand2 = solved2.replace(/^\[|\]$/g, '').split(',')[0].trim();
+        if (!cand2 || /solve\(/i.test(cand2)) throw new Error('无法分离二阶导数 y\'\' 构建相平面矢量场');
+        gExpr = cand2;
+      }
+      if (new RegExp(`\\b${xVar}\\b`).test(gExpr)) {
+        throw new Error(`二阶相平面矢量场要求自治方程 (不含显式 ${xVar})`);
+      }
+      const win = parseFieldWindowAndIC(args, 1, yVar, vName);
+      const { xMin, xMax, yMin, yMax, ics } = win;
+      const cG = math.compile(normalizeMathExpr(gExpr));
+      const evalPhase = (uv, vv) => {
+        scope.__u = uv; scope.__v = vv;
+        return [vv, Number(cG.evaluate(scope))];
+      };
+      const traces = buildPhaseVectorFieldTraces(evalPhase, yVar, xMin, xMax, vName, yMin, yMax, {
+        gridX: 14, gridY: 14, uName: `${yVar}'`, vName: `${yVar}''`, name: `Phase Field (${vName}, ${gExpr.replace(/__u/g, yVar).replace(/__v/g, vName)})`
+      });
+      const palette = ['#f85149', '#3fb950', '#d29922', '#a371f7'];
+      const maxAbs = Math.max(Math.abs(xMin), Math.abs(xMax), Math.abs(yMin), Math.abs(yMax), 10) * 10;
+      ics.forEach((pt, idx) => {
+        const col = palette[idx % palette.length];
+        const dt = 0.03, N = 350;
+        const xs = [pt[0]], ys = [pt[1]];
+        let uc = pt[0], vc = pt[1];
+        for (let i = 0; i < N; i++) {
+          const [k1u, k1v] = evalPhase(uc, vc);
+          const [k2u, k2v] = evalPhase(uc + 0.5 * dt * k1u, vc + 0.5 * dt * k1v);
+          const [k3u, k3v] = evalPhase(uc + 0.5 * dt * k2u, vc + 0.5 * dt * k2v);
+          const [k4u, k4v] = evalPhase(uc + dt * k3u, vc + dt * k3v);
+          const nu = uc + (dt / 6) * (k1u + 2 * k2u + 2 * k3u + k4u);
+          const nv = vc + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+          if (!isFinite(nu) || !isFinite(nv) || Math.hypot(nu, nv) > maxAbs) break;
+          uc = nu; vc = nv; xs.push(uc); ys.push(vc);
+        }
+        traces.push({ type: 'scatter', mode: 'lines', x: xs, y: ys, name: `(${formatNum(pt[0], 3)}, ${formatNum(pt[1], 3)})`, line: { color: col, width: 2.5 }, meta: { nonCurve: true } });
+        traces.push({ type: 'scatter', mode: 'markers', x: [pt[0]], y: [pt[1]], marker: { color: col, size: 8 }, showlegend: false, meta: { nonCurve: true } });
+      });
+      const prettyG = gExpr.replace(/__u/g, yVar).replace(/__v/g, `${yVar}'`);
+      const tex = `\\mathbf{V}(${yVar}, ${yVar}') = \\langle ${yVar}',\\; ${exprToTeX(gExpr.replace(/__u/g, yVar).replace(/__v/g, 'v'), new Set([yVar, 'v'])).replace(/\bv\b/g, `${yVar}'`)} \\rangle`;
+      const kpis = [
+        { labelZh: '二阶自治相平面', labelEn: '2nd-Order Phase Plane', val: `${yVar}'' = ${prettyG}` },
+        { labelZh: '相坐标范围', labelEn: 'Phase Window', val: `${yVar}∈[${formatNum(xMin, 3)}, ${formatNum(xMax, 3)}], ${vName}∈[${formatNum(yMin, 3)}, ${formatNum(yMax, 3)}]` },
+        { labelZh: '相轨线', labelEn: 'Phase Orbits', val: `${ics.length} 条` }
+      ];
+      const steps = [mkStep(`令 u=${yVar}, v=${yVar}' 降阶为一阶相平面矢量场 V(u,v) = <v, ${prettyG}>`, `Reduce 2nd-Order ODE to Phase-Plane Field <v, ${prettyG}>`, tex)];
+      return {
+        kind: 'steps_plot', tex, raw: `2nd-Order Phase Vector Field: ${yVar}'' = ${prettyG}`,
+        kpis, steps, traces, xLabel: yVar, yLabel: vName,
+        layoutExtra: { xaxis: { range: [xMin, xMax] }, yaxis: { range: [yMin, yMax] } }
+      };
+    }
+
+    const vecArgs = args.slice();
+    vecArgs.push('"vector"');
+    return computeSlopeField(vecArgs);
   }
 
   function computeEulerMethod(args) {
-    if (args.length < 5) throw new Error("用法: eulerMethod(dydx, x0, y0, h, n)  例: eulerMethod(x + y, 0, 1, 0.2, 5)");
-    const rhsExpr = args[0];
-    const x0 = Number(evaluateMath(args[1])), y0 = Number(evaluateMath(args[2]));
-    const h = Number(evaluateMath(args[3])), n = Math.min(200, Math.max(1, Math.round(Number(evaluateMath(args[4])))));
-    const compiled = math.compile(normalizeMathExpr(rhsExpr));
+    if (args.length < 4) throw new Error("用法: eulerMethod(dy/dx = f(x,y) | f(x,y), x0, y0, h, n) 或 eulerMethod(eq, [x0, y0], xEnd, n)");
+    const parsed = parseFirstOrderODEInput(args[0]);
+    const { rhs, xName, yName, bound } = parsed;
+    const compiled = math.compile(normalizeMathExpr(rhs));
     const scope = getScope();
-    const evalF = (xv, yv) => { scope.x = xv; scope.y = yv; return Number(compiled.evaluate(scope)); };
+    const evalF = (xv, yv) => { scope[xName] = xv; scope[yName] = yv; return Number(compiled.evaluate(scope)); };
 
-    let x = x0, y = y0;
-    const xs = [x0], ys = [y0];
-    const headers = ['Step i', 'x_i', 'y_i', "y'_i = f(x_i,y_i)", 'y_{i+1}'];
+    let x0, y0, h, n, altMode = '';
+    const a1 = String(args[1] || '').trim();
+    if (a1.startsWith('[')) {
+      const ic = toNums(evaluateMath(a1));
+      if (ic.length < 2) throw new Error('初值点需为 [x0, y0]');
+      x0 = ic[0]; y0 = ic[1];
+      const a2 = String(args[2] || '').trim();
+      n = Math.min(200, Math.max(1, Math.round(Number(evaluateMath(args[3])))));
+      const hm = a2.match(/^(['"]?)h\s*=\s*(.+?)\1$/i);
+      if (hm) h = Number(evaluateMath(hm[2]));
+      else {
+        const xEnd = Number(evaluateMath(a2));
+        h = (xEnd - x0) / n;
+      }
+      if (args[4]) altMode = String(args[4]).replace(/^['"]|['"]$/g, '').trim().toLowerCase();
+    } else {
+      if (args.length < 5) throw new Error("用法: eulerMethod(dy/dx = f(x,y), x0, y0, h, n)");
+      x0 = Number(evaluateMath(args[1])); y0 = Number(evaluateMath(args[2]));
+      h = Number(evaluateMath(args[3]));
+      n = Math.min(200, Math.max(1, Math.round(Number(evaluateMath(args[4])))));
+      if (args[5]) altMode = String(args[5]).replace(/^['"]|['"]$/g, '').trim().toLowerCase();
+    }
+    if (!isFinite(x0) || !isFinite(y0) || !isFinite(h) || h === 0 || !isFinite(n)) {
+      throw new Error('欧拉法参数无效: 请检查 x0, y0, 非零步长 h 和正整数步数 n');
+    }
+
+    const useAlt = altMode === 'heun' || altMode === 'midpoint';
+    const altLabel = altMode === 'heun' ? 'Heun' : 'Midpoint';
+    const stepRK4 = (sx, sy, totalH, subSteps = 40) => {
+      const ds = totalH / subSteps;
+      let cx = sx, cy = sy;
+      for (let k = 0; k < subSteps; k++) {
+        const k1 = evalF(cx, cy);
+        const k2 = evalF(cx + 0.5 * ds, cy + 0.5 * ds * k1);
+        const k3 = evalF(cx + 0.5 * ds, cy + 0.5 * ds * k2);
+        const k4 = evalF(cx + ds, cy + ds * k3);
+        const ny = cy + (ds / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+        if (!isFinite(ny) || Math.abs(ny) > 1e8) return NaN;
+        cy = ny; cx += ds;
+      }
+      return cy;
+    };
+    const estSecondDeriv = (px, py) => {
+      const f0 = evalF(px, py);
+      if (!isFinite(f0)) return NaN;
+      const eps = 1e-5;
+      const fx = (evalF(px + eps, py) - evalF(px - eps, py)) / (2 * eps);
+      const fy = (evalF(px, py + eps) - evalF(px, py - eps)) / (2 * eps);
+      return fx + fy * f0;
+    };
+
+    let x = x0, y = y0, yRef = y0, yAlt = y0;
+    const xs = [x0], ys = [y0], yAlts = [y0], slopes = [], dys = [], d2List = [];
+    const headers = ['Step i', `${xName}_i`, `${yName}_i`, `f(${xName}_i,${yName}_i)`, `Δ${yName} = h·f`, `${yName}_{i+1}`];
+    if (useAlt) headers.push(`${yName}_${altLabel}`);
+    headers.push(`${yName}_RK4`, 'Error |Δ|');
+
     const rows = [];
     for (let i = 0; i < n; i++) {
       const m = evalF(x, y);
-      const yNext = y + h * m;
-      rows.push([String(i), formatNum(x, 6), formatNum(y, 7), formatNum(m, 7), formatNum(yNext, 7)]);
-      x += h; y = yNext;
+      if (!isFinite(m)) throw new Error(`第 ${i} 步导数 f(${formatNum(x, 4)}, ${formatNum(y, 4)}) 无定义`);
+      const dy = h * m;
+      const yNext = y + dy;
+      const nextRef = isFinite(yRef) ? stepRK4(x, yRef, h, 40) : NaN;
+      const d2v = estSecondDeriv(x, isFinite(yRef) ? yRef : y);
+      if (isFinite(d2v)) d2List.push(d2v);
+      slopes.push(m); dys.push(dy);
+
+      const row = [String(i), formatNum(x, 6), formatNum(y, 7), formatNum(m, 7), formatNum(dy, 7), formatNum(yNext, 7)];
+      if (useAlt) {
+        if (altMode === 'heun') {
+          const m1 = evalF(x, yAlt), m2 = evalF(x + h, yAlt + h * m1);
+          yAlt += 0.5 * h * (m1 + m2);
+        } else {
+          const m1 = evalF(x, yAlt);
+          yAlt += h * evalF(x + 0.5 * h, yAlt + 0.5 * h * m1);
+        }
+        yAlts.push(yAlt);
+        row.push(formatNum(yAlt, 7));
+      }
+      const errNext = isFinite(nextRef) ? Math.abs(yNext - nextRef) : NaN;
+      row.push(isFinite(nextRef) ? formatNum(nextRef, 7) : '—', isFinite(errNext) ? formatNum(errNext, 6) : '—');
+      rows.push(row);
+      x += h; y = yNext; yRef = nextRef;
       xs.push(x); ys.push(y);
     }
+
+    const mEnd = evalF(x, y), d2End = estSecondDeriv(x, isFinite(yRef) ? yRef : y);
+    if (isFinite(d2End)) d2List.push(d2End);
+    const errEnd = isFinite(yRef) ? Math.abs(y - yRef) : NaN;
+    const lastRow = [String(n), formatNum(x, 6), formatNum(y, 7), isFinite(mEnd) ? formatNum(mEnd, 7) : '—', '—', '—'];
+    if (useAlt) lastRow.push(formatNum(yAlt, 7));
+    lastRow.push(isFinite(yRef) ? formatNum(yRef, 7) : '—', isFinite(errEnd) ? formatNum(errEnd, 6) : '—');
+    rows.push(lastRow);
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const steps = [mkStep(`以步长 h = ${h} 迭代欧拉公式 y_{n+1} = y_n + h·f(x_n, y_n)`, `Iterate Euler Step h = ${h} (${n} steps)`, `y(${formatTeXNum(x, 5)}) \\approx ${formatTeXNum(y, 7)}`)];
+
+    let concZh = '凹凸性变化 (Mixed)', concEn = 'Mixed Concavity';
+    if (d2List.length) {
+      const minD2 = Math.min(...d2List), maxD2 = Math.max(...d2List);
+      if (minD2 > 1e-6) { concZh = `${yName}'' > 0 (凹向上 → 低估)`; concEn = `${yName}'' > 0 (Concave Up → Underestimate)`; }
+      else if (maxD2 < -1e-6) { concZh = `${yName}'' < 0 (凹向下 → 高估)`; concEn = `${yName}'' < 0 (Concave Down → Overestimate)`; }
+      else if (Math.max(Math.abs(minD2), Math.abs(maxD2)) <= 1e-6) { concZh = `${yName}'' = 0 (线性精确)`; concEn = `${yName}'' = 0 (Exact Linear)`; }
+      else if (isFinite(yRef)) { concZh = y < yRef ? '混合凹凸 (终值偏低估)' : '混合凹凸 (终值偏高估)'; concEn = y < yRef ? 'Mixed (Final Underestimate)' : 'Mixed (Final Overestimate)'; }
+    }
+
+    const rkSol = rk4Integrate1D(evalF, x0, y0, Math.min(x0, x), Math.max(x0, x), 1e8, 120);
+    const allX = [...xs, ...rkSol.xs].filter(isFinite), allY = [...ys, ...rkSol.ys].filter(isFinite);
+    const minX = Math.min(...allX), maxX = Math.max(...allX), minY = Math.min(...allY), maxY = Math.max(...allY);
+    const padX = Math.max(0.25, 0.16 * (maxX - minX || 1)), padY = Math.max(0.35, 0.22 * (maxY - minY || 1));
+    const traces = buildSlopeFieldTraces(evalF, xName, minX - padX, maxX + padX, yName, minY - padY, maxY + padY, {
+      gridX: 13, gridY: 11, segFrac: 0.56, color: 'rgba(121, 192, 255, 0.45)', name: 'Slope Field'
+    });
+    traces.push({
+      type: 'scatter', mode: 'lines', x: rkSol.xs, y: rkSol.ys,
+      name: 'RK4 Reference', line: { color: '#3fb950', width: 2.2, dash: 'dash' }
+    });
+    const eulerHover = xs.map((xv, i) => i < n
+      ? `i=${i}: (${formatNum(xv, 4)}, ${formatNum(ys[i], 5)})<br>f=${formatNum(slopes[i], 5)}, Δ${yName}=${formatNum(dys[i], 5)}`
+      : `i=${i} (Final): (${formatNum(xv, 4)}, ${formatNum(ys[i], 5)})`);
+    traces.push({
+      type: 'scatter', mode: 'lines+markers', x: xs, y: ys,
+      text: eulerHover, hoverinfo: 'text',
+      name: `Euler (h=${formatNum(h, 4)})`, line: { color: '#2f81f7', width: 2.6 }, marker: { size: 7 }
+    });
+    if (useAlt) {
+      traces.push({
+        type: 'scatter', mode: 'lines+markers', x: xs, y: yAlts,
+        name: `${altLabel} (h=${formatNum(h, 4)})`, line: { color: '#d29922', width: 2.2 }, marker: { size: 5.5 }
+      });
+    }
+
+    const rhsTex = exprToTeX(rhs, bound);
+    const kpis = [
+      { labelZh: `欧拉终值 ${yName}(${formatNum(x, 4)})`, labelEn: `Euler ${yName}(${formatNum(x, 4)})`, val: formatNum(y, 8) },
+      { labelZh: '步长与步数', labelEn: 'Step Size & Steps', val: `h = ${formatNum(h, 5)}, n = ${n} ([${formatNum(x0, 3)}, ${formatNum(x, 3)}])` },
+      { labelZh: 'RK4 参考解与误差', labelEn: 'RK4 Ref & Error', val: isFinite(yRef) ? `${formatNum(yRef, 7)} (|Δ| = ${formatNum(errEnd, 5)})` : '—' },
+      { labelZh: '凹凸性与高低估', labelEn: 'Concavity Estimate', val: langMode === 'en' ? concEn : concZh, valZh: concZh, valEn: concEn }
+    ];
+    const step1 = mkStep(`设初值 (${xName}₀, ${yName}₀) = (${formatNum(x0, 4)}, ${formatNum(y0, 4)})，斜率函数 f(${xName}, ${yName}) = ${rhs}`, `Set IVP (${xName}₀, ${yName}₀) = (${formatNum(x0, 4)}, ${formatNum(y0, 4)}), f(${xName}, ${yName}) = ${rhs}`, `\\frac{\\mathrm{d}${yName}}{\\mathrm{d}${xName}} = ${rhsTex},\\quad ${yName}(${formatTeXNum(x0, 4)}) = ${formatTeXNum(y0, 4)}`);
+    const step2 = mkStep(`以步长 h = ${formatNum(h, 5)} 递推 ${yName}_{i+1} = ${yName}_i + h·f(${xName}_i, ${yName}_i)，首步: ${formatNum(y0, 4)} + ${formatNum(h, 4)}·(${formatNum(slopes[0], 5)}) = ${formatNum(ys[1], 6)}`, `Iterate Euler Step h = ${formatNum(h, 5)}, i=0: ${formatNum(y0, 4)} + ${formatNum(h, 4)}·(${formatNum(slopes[0], 5)}) = ${formatNum(ys[1], 6)}`, `${yName}_1 = ${formatTeXNum(y0, 4)} + (${formatTeXNum(h, 4)})(${formatTeXNum(slopes[0], 5)}) = ${formatTeXNum(ys[1], 6)}`);
+    const step3 = mkStep(`经过 ${n} 步到达 ${xName}_${n} = ${formatNum(x, 5)}，得 ${yName}(${formatNum(x, 5)}) ≈ ${formatNum(y, 7)}（${concZh}）`, `After ${n} steps at ${xName}_${n} = ${formatNum(x, 5)}: ${yName} ≈ ${formatNum(y, 7)} (${concEn})`, `${yName}(${formatTeXNum(x, 5)}) \\approx ${formatTeXNum(y, 7)}`);
+
     return {
       kind: 'steps_plot',
-      tex: `y(${formatTeXNum(x, 5)}) \\approx ${formatTeXNum(y, 7)}\\quad (h=${h},\\; n=${n})`,
-      raw: `Euler Method (${n} steps, h=${h}): y(${formatNum(x, 6)}) ≈ ${formatNum(y, 9)}`,
-      steps, headers, rows, csv, numeric: y,
-      traces: [{ type: 'scatter', mode: 'lines+markers', x: xs, y: ys, name: `Euler (h=${h})`, line: { color: '#2f81f7', width: 2.5 }, marker: { size: 7 } }],
-      xLabel: 'x', yLabel: 'y'
+      tex: `${yName}(${formatTeXNum(x, 5)}) \\approx ${formatTeXNum(y, 7)}\\quad (h=${formatTeXNum(h, 4)},\\; n=${n})`,
+      raw: `Euler Method (${n} steps, h=${formatNum(h, 5)}): ${yName}(${formatNum(x, 6)}) ≈ ${formatNum(y, 9)}${isFinite(yRef) ? ` | RK4=${formatNum(yRef, 8)}, |Err|=${formatNum(errEnd, 5)}` : ''} | ${concZh}`,
+      kpis, steps: [step1, step2, step3], headers, rows, csv, numeric: y,
+      traces, xLabel: xName, yLabel: yName,
+      layoutExtra: { xaxis: { range: [minX - padX, maxX + padX] }, yaxis: { range: [minY - padY, maxY + padY] } }
     };
   }
 
@@ -13034,22 +13742,11 @@
     const xMin = Math.min(...xArr), xMax = Math.max(...xArr), yMin = Math.min(...yArr), yMax = Math.max(...yArr);
     const padX = Math.max(0.5, 0.2 * (xMax - xMin || 2)), padY = Math.max(0.5, 0.2 * (yMax - yMin || 2));
     const vx0 = xMin - padX, vx1 = xMax + padX, vy0 = yMin - padY, vy1 = yMax + padY;
-    const gridN = 10, qx = [], qy = [];
-    const cellL = Math.min((vx1 - vx0) / gridN, (vy1 - vy0) / gridN) * 0.68;
-    for (let i = 0; i <= gridN; i++) {
-      for (let j = 0; j <= gridN; j++) {
-        const px = vx0 + ((vx1 - vx0) * i) / gridN, py = vy0 + ((vy1 - vy0) * j) / gridN;
-        try {
-          const [u, v] = evalPair(t0, px, py), mag = Math.hypot(u, v);
-          if (isFinite(mag) && mag > 1e-12) {
-            qx.push(px, px + (u / mag) * cellL * 0.65, null);
-            qy.push(py, py + (v / mag) * cellL * 0.65, null);
-          }
-        } catch (e) {}
-      }
-    }
+    const pfTraces = buildPhaseVectorFieldTraces((px, py) => evalPair(t0, px, py), 'x', vx0, vx1, 'y', vy0, vy1, {
+      gridX: 11, gridY: 11, color: 'rgba(139, 148, 158, 0.72)', width: 1.2, showscale: false, showLineLegend: true, showlegend: false, markerOpacity: 0.55, uName: "x'", vName: "y'", name: 'Phase Field'
+    });
     const traces = [
-      { type: 'scatter', mode: 'lines', x: qx, y: qy, line: { color: '#6e7681', width: 1 }, name: 'Phase Field', hoverinfo: 'skip' },
+      ...pfTraces,
       { type: 'scatter', mode: 'lines', x: xArr, y: yArr, name: 'Trajectory', line: { color: '#2f81f7', width: 2.6 } },
       { type: 'scatter', mode: 'markers', x: [init[0]], y: [init[1]], name: 'Start', marker: { size: 9, color: '#3fb950' } },
       { type: 'scatter', mode: 'markers', x: [xf], y: [yf], name: 'End', marker: { size: 9, color: '#f85149' } }
@@ -14408,7 +15105,7 @@
     if (layout && layout.xaxis && layout.xaxis.showgrid === false) return false;
     if (!Array.isArray(traces)) return false;
     return traces.some(tr => {
-      if (!tr || (tr.type && tr.type !== 'scatter')) return false;
+      if (!tr || (tr.meta && tr.meta.nonCurve) || (tr.type && tr.type !== 'scatter')) return false;
       if (tr.mode && !/lines/.test(tr.mode)) return false;
       if (!Array.isArray(tr.x) || !Array.isArray(tr.y) || tr.x.length < 25) return false;
       let inc = 0, dec = 0, valid = 0;
@@ -14463,7 +15160,7 @@
     }
     const curves = [];
     baseTraces.forEach((tr, tIdx) => {
-      if (!tr || (tr.type && tr.type !== 'scatter') || (tr.mode && !/lines/.test(tr.mode))) return;
+      if (!tr || (tr.meta && tr.meta.nonCurve) || (tr.type && tr.type !== 'scatter') || (tr.mode && !/lines/.test(tr.mode))) return;
       if (!Array.isArray(tr.x) || !Array.isArray(tr.y) || tr.x.length < 25) return;
       const pts = [];
       for (let i = 0; i < tr.x.length; i++) {
@@ -15843,8 +16540,8 @@
     if (odeMatch) {
       const out = computeODE(splitArgs(odeMatch[1]));
       recordWorkspaceResult(id, out.raw);
-      if (out.plotTrace) {
-        return { kind: 'ode_plot', tex: out.tex, raw: out.raw, trace: out.plotTrace, xLabel: out.xLabel, yLabel: out.yLabel };
+      if (out.plotTrace || (out.traces && out.traces.length)) {
+        return { kind: 'ode_plot', tex: out.tex, raw: out.raw, trace: out.plotTrace, traces: out.traces || [out.plotTrace], layoutExtra: out.layoutExtra || null, xLabel: out.xLabel, yLabel: out.yLabel };
       }
       return { kind: 'math', tex: out.tex, raw: out.raw };
     }
@@ -16082,7 +16779,7 @@
       }
     }
 
-    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp)\((.*)\)$/i);
+    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|odeVectorField|dirField|directionField|phaseField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|invLaplace|odeSystem|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|svd|svdDecomp|crt|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|tsp|recurrence|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|bayes|powerSample|interp)\((.*)\)$/i);
     if (mathExtMatch) {
       const cmd = mathExtMatch[1].toLowerCase();
       const rawInner = mathExtMatch[2];
@@ -16093,6 +16790,7 @@
       else if (cmd === 'polarform' || cmd === 'complex') out = computePolarForm(args);
       else if (cmd === 'ineq' || cmd === 'inequality') out = computeInequality(args[0] || rawInner, args[1] || '');
       else if (cmd === 'slopefield') out = computeSlopeField(args);
+      else if (['odevectorfield', 'dirfield', 'directionfield', 'phasefield'].includes(cmd)) out = computeODEVectorField(args);
       else if (cmd === 'eulermethod') out = computeEulerMethod(args);
       else if (cmd === 'arclength') out = computeArcLength(args);
       else if (cmd === 'doubleint') out = computeDoubleInt(args);
@@ -16338,7 +17036,10 @@
       const zh = k.labelZh ?? k.labelEn ?? '';
       const en = k.labelEn ?? k.labelZh ?? '';
       const lbl = langMode === 'zh' ? zh : en;
-      return `<div class="kpi-item"><div class="kpi-label" data-zh="${escapeHtml(zh)}" data-en="${escapeHtml(en)}">${escapeHtml(lbl)}</div><div class="kpi-val">${escapeHtml(k.val)}</div></div>`;
+      const vHtml = (k.valZh !== undefined || k.valEn !== undefined)
+        ? `<div class="kpi-val" data-zh="${escapeHtml(k.valZh ?? k.val ?? '')}" data-en="${escapeHtml(k.valEn ?? k.val ?? '')}">${escapeHtml(langMode === 'zh' ? (k.valZh ?? k.val ?? '') : (k.valEn ?? k.val ?? ''))}</div>`
+        : `<div class="kpi-val">${escapeHtml(k.val)}</div>`;
+      return `<div class="kpi-item"><div class="kpi-label" data-zh="${escapeHtml(zh)}" data-en="${escapeHtml(en)}">${escapeHtml(lbl)}</div>${vHtml}</div>`;
     }).join('')}</div>`;
   }
 
@@ -16477,11 +17178,14 @@
       const texHtml = parsedBadge + `<div class="out-tex">${renderTeX(res.tex)}</div><div class="out-raw">${escapeHtml(res.raw)}</div>`;
       if (!isReactiveUpdate || !plotRegistry[id] || plotRegistry[id].type !== 'ode') outEl.innerHTML = texHtml;
       else { outEl.querySelector('.out-tex').innerHTML = renderTeX(res.tex); outEl.querySelector('.out-raw').textContent = res.raw; }
-      const layout = Object.assign({}, baseLayout, {
-        xaxis: Object.assign({}, baseLayout.xaxis, { title: res.xLabel }),
-        yaxis: Object.assign({}, baseLayout.yaxis, { title: res.yLabel })
+      const odeTraces = (Array.isArray(res.traces) && res.traces.length) ? res.traces : [res.trace];
+      const extra = res.layoutExtra || {};
+      const layout = Object.assign({}, baseLayout, extra, {
+        xaxis: Object.assign({}, baseLayout.xaxis, { title: res.xLabel }, extra.xaxis || {}),
+        yaxis: Object.assign({}, baseLayout.yaxis, { title: res.yLabel }, extra.yaxis || {}),
+        legend: { orientation: 'h', y: 1.1 }
       });
-      renderPlotInto(id, wrapperId, plotId, [res.trace], layout, 'ode');
+      renderPlotInto(id, wrapperId, plotId, odeTraces, layout, 'ode');
       return false;
     }
 
@@ -16711,7 +17415,7 @@
     document.querySelectorAll('.btn-cell-add').forEach(b => { b.title = t('addTip'); });
     document.querySelectorAll('.btn-cell-del').forEach(b => { b.title = t('delTip'); });
     document.querySelectorAll('.fullscreen-exit-hint').forEach(el => { el.textContent = t('fsExit'); });
-    document.querySelectorAll('.kpi-label[data-zh]').forEach(el => {
+    document.querySelectorAll('.kpi-label[data-zh], .kpi-val[data-zh]').forEach(el => {
       el.textContent = langMode === 'zh' ? el.dataset.zh : (el.dataset.en || el.dataset.zh);
     });
     document.querySelectorAll('.step-title[data-zh], .step-note[data-zh]').forEach(el => {
