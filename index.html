@@ -757,7 +757,7 @@
       header { padding: 10px 12px; }
       .brand span.badge { display: none; }
       .toolbar button { padding: 5px 9px; font-size: 12px; }
-      .kb-panels { padding: 10px 12px; max-height: 256px; }
+      .kb-panels { padding: 10px 12px; max-height: 292px; }
       .kb-panel { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 6px; }
       #tab-calculus.kb-panel.active { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .tpl-btn { min-height: 58px; padding: 6px 4px; }
@@ -794,6 +794,7 @@
       .toolbar::-webkit-scrollbar { display: none; }
       .toolbar button { flex-shrink: 0; padding: 4px 7px; font-size: 11.5px; }
       .cell-actions button { padding: 3px 6px; font-size: 11.5px; }
+      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
       #tab-trig.kb-panel.active { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
@@ -1030,6 +1031,7 @@
       { id: 'slopeField', label: 'slopeField', descZh: '微分斜率场', descEn: 'Slope Field', pre: 'slopeField(', suf: ')', hintZh: "slopeField(x - y, x, -3, 3, y, -3, 3, [0, 1])  斜率场与特解", hintEn: 'slopeField(x - y, x, -3, 3, y, -3, 3, [0, 1])' },
       { id: 'eulerMethod', label: 'eulerMethod', descZh: '欧拉数值法', descEn: 'Euler Method', pre: 'eulerMethod(', suf: ')', hintZh: 'eulerMethod(x + y, 0, 1, 0.2, 5)', hintEn: 'eulerMethod(x + y, 0, 1, 0.2, 5)' },
       { id: 'arcLength', label: 'arcLength', descZh: '曲线弧长', descEn: 'Arc Length', pre: 'arcLength(', suf: ')', hintZh: 'arcLength(x^(3/2), x, 0, 4)', hintEn: 'arcLength(x^(3/2), x, 0, 4)' },
+      { id: 'doubleInt', tex: '\\iint_D f\\,\\mathrm{d}A', descZh: '二重积分', descEn: 'Double Int', pre: 'doubleInt(', suf: ')', hintZh: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  数值二重积分与 3D 曲面', hintEn: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  2D quadrature & surface' },
       { id: 'solidRev', label: 'solidRev', descZh: '旋转体体积', descEn: 'Solid of Rev', pre: 'solidRev(', suf: ')', hintZh: 'solidRev(sqrt(x), x, 0, 4 [, g])  体积与 3D 模型', hintEn: 'solidRev(sqrt(x), x, 0, 4 [, g])  Volume & 3D solid' },
       { id: 'tangentLine', label: 'tangentLine', descZh: '切线与法线', descEn: 'Tangent Line', pre: 'tangentLine(', suf: ')', hintZh: 'tangentLine(f, x, x0)  例: tangentLine(x^3 - x, x, 1)', hintEn: 'tangentLine(f, x, x0)  e.g. tangentLine(x^3 - x, x, 1)' },
       { id: 'extrema', label: 'extrema', descZh: '极值与拐点', descEn: 'Extrema', pre: 'extrema(', suf: ')', hintZh: 'extrema(f [, x, a, b])  例: extrema(x^3 - 3*x, x, -3, 3)', hintEn: 'extrema(f [, x, a, b])  e.g. extrema(x^3 - 3*x, x, -3, 3)' },
@@ -1043,14 +1045,17 @@
       { id: 'steps_alg', label: 'steps', descZh: '步骤求解', descEn: 'Step-by-Step', pre: 'steps(', suf: ')', hintZh: 'steps(eq)  例: steps(x^2 - 5*x + 6 = 0) 或 steps([x+y=5, x-y=1])', hintEn: 'steps(eq)  e.g. steps(x^2 - 5*x + 6 = 0) or steps([x+y=5, x-y=1])' },
       { id: 'solve', label: 'solve', descZh: '符号求解', descEn: 'Solve', pre: 'solve(', suf: ')', hintZh: 'solve(eq, x)  支持复数根 (如 x^2+1=0) 与方程组', hintEn: 'solve(eq, x)  Supports complex roots & systems' },
       { id: 'csolve', label: 'csolve', descZh: '复数求解', descEn: 'Complex Solve', pre: 'csolve(', suf: ')', hintZh: 'csolve(x^3 - 1 = 0, x)  复数根表与 Argand 复平面图', hintEn: 'csolve(x^3 - 1 = 0, x)  Complex roots & Argand diagram' },
-      { id: 'argand', label: 'argand', descZh: 'Argand 图', descEn: 'Argand Plot', pre: 'argand(', suf: ')', hintZh: 'argand(1+2i, -2+i) 或 argand(z^4 + 1 = 0)', hintEn: 'argand(1+2i, -2+i) or argand(z^4 + 1 = 0)' },
+      { id: 'argand', label: 'argand', descZh: 'Argand 图', descEn: 'Argand Plot', pre: 'argand(', suf: ')', hintZh: 'argand(1+2i) / argand(|z-2i|<3, Re(z)>=0) / argand(arg(z)=pi/3)', hintEn: 'argand(1+2i) / argand(|z-2i|<3, Re(z)>=0) / argand(arg(z)=pi/3)' },
       { id: 'polarForm', label: 'polarForm', descZh: '复数极形式', descEn: 'Polar Form', pre: 'polarForm(', suf: ')', hintZh: 'polarForm(1 + sqrt(3)*i)  模长、主辐角与欧拉形式', hintEn: 'polarForm(1 + sqrt(3)*i)  Modulus, arg & Euler form' },
+      { id: 'complexFn', label: 'Re/Im/arg', descZh: '复数分量', descEn: 'Re / Im / arg', pre: 'Re(', suf: ')', hintZh: '可用 Re(z), Im(z), arg(z), Mod(z), conj(z), Res(f, z0)', hintEn: 'Use Re(z), Im(z), arg(z), Mod(z), conj(z), Res(f, z0)' },
+      { id: 'residue', label: 'residue', descZh: '复变留数', descEn: 'Residue', pre: 'residue(', suf: ')', hintZh: 'residue(1/(z^2+1), z, i) 或 Res(f, z0) 计算留数', hintEn: 'residue(1/(z^2+1), z, i) or Res(f, z0)' },
       { id: 'ineq', label: 'ineq', descZh: '解不等式', descEn: 'Inequality', pre: 'ineq(', suf: ')', hintZh: 'ineq(x^2 - 5*x + 6 < 0) 或复合 ineq(-3 < 2*x + 1 <= 7)', hintEn: 'ineq(x^2 - 5*x + 6 < 0) or compound ineq(-3 < 2*x + 1 <= 7)' },
       { id: 'nsolve', label: 'nsolve', descZh: '数值求解', descEn: 'Num Solve', pre: 'nsolve(', suf: ')', hintZh: 'nsolve(eq, x, guess|[a,b])  例: nsolve(x + exp(x) = 0, x, -1)', hintEn: 'nsolve(eq, x, guess|[a,b])  e.g. nsolve(x + exp(x) = 0, x, -1)' },
       { id: 'completeSquare', label: 'completeSq', descZh: '配方法化简', descEn: 'Complete Sq', pre: 'completeSquare(', suf: ')', hintZh: 'completeSquare(2*x^2 - 8*x + 5, x)  顶点式与图像', hintEn: 'completeSquare(2*x^2 - 8*x + 5, x)  Vertex form & plot' },
       { id: 'propFrac', label: 'propFrac', descZh: '真分式分解', descEn: 'Proper Frac', pre: 'propFrac(', suf: ')', hintZh: 'propFrac((x^3 + 2*x + 1)/(x - 1), x)  多项式带余除法', hintEn: 'propFrac((x^3 + 2*x + 1)/(x - 1), x)  Poly division' },
       { id: 'rref', label: 'rref', descZh: '行最简矩阵', descEn: 'Matrix RREF', pre: 'rref(', suf: ')', hintZh: 'rref([[1, 2, 3], [4, 5, 6]])  行最简形与秩', hintEn: 'rref([[1, 2, 3], [4, 5, 6]])  Row reduced form & rank' },
       { id: 'luDecomp', label: 'luDecomp', descZh: 'LU 矩阵分解', descEn: 'LU Decomp', pre: 'luDecomp(', suf: ')', hintZh: 'luDecomp([[2, 3, 1], [4, 7, 7], [-2, 4, 5]])  PA = LU 分解', hintEn: 'luDecomp([[2, 3, 1], [4, 7, 7], [-2, 4, 5]])  PA = LU' },
+      { id: 'qrDecomp', label: 'qrDecomp', descZh: 'QR 正交分解', descEn: 'QR Decomp', pre: 'qrDecomp(', suf: ')', hintZh: 'qrDecomp([[1, 1], [1, 0], [0, 1]])  格拉姆-施密特正交分解', hintEn: 'qrDecomp([[1, 1], [1, 0], [0, 1]])  Gram-Schmidt A = QR' },
       { id: 'vecAnalyze', label: 'vecAnalyze', descZh: '向量全分析', descEn: 'Vector Analys', pre: 'vecAnalyze(', suf: ')', hintZh: 'vecAnalyze([3, 4], [1, 2]) 或三维 ([1, 2, 3], [4, -1, 2])', hintEn: 'vecAnalyze([3, 4], [1, 2])  Dot, cross, angle, proj & plot' },
       { id: 'markov', label: 'markov', descZh: '马尔可夫链', descEn: 'Markov Chain', pre: 'markov(', suf: ')', hintZh: 'markov([[0.8, 0.2], [0.3, 0.7]], [1, 0], 10)', hintEn: 'markov([[0.8, 0.2], [0.3, 0.7]], [1, 0], 10)' },
       { id: 'factor', label: 'factor', descZh: '因式分解', descEn: 'Factor', pre: 'factor(', suf: ')', hintZh: 'factor(expr)  例: factor(x^3 - 1)', hintEn: 'factor(expr)  e.g. factor(x^3 - 1)' },
@@ -1112,6 +1117,7 @@
       { id: 'fcdf', label: 'fcdf', descZh: 'F 分布累积', descEn: 'F CDF', pre: 'fcdf(', suf: ')', hintZh: 'fcdf(x, df1, df2)', hintEn: 'fcdf(x, df1, df2)' },
       { id: 'invf', label: 'invF', descZh: 'F 分布分位', descEn: 'Inv F', pre: 'invF(', suf: ')', hintZh: 'invF(p, df1, df2)', hintEn: 'invF(p, df1, df2)' },
       { id: 'distPlot', label: 'distPlot', descZh: '分布概率着色图', descEn: 'Dist Shading', pre: 'distPlot(', suf: ')', hintZh: 'distPlot("normal"|"t"|"chi2"|"binom", ...params, a, b)', hintEn: 'distPlot("normal", mu, sigma, a, b)' },
+      { id: 'hardyWeinberg', label: 'hardyWeinb', descZh: '哈迪-温伯格平衡', descEn: 'Hardy-Weinberg', pre: 'hardyWeinberg(', suf: ')', hintZh: 'hardyWeinberg(q2_or_p [, N])  如 hardyWeinberg(0.16, 1000) 求基因型频率', hintEn: 'hardyWeinberg(q2_or_p [, N])  Allele & genotype eq' },
       { id: 'zint', label: 'zInterval', descZh: 'Z 置信区间', descEn: 'Z Interval', pre: 'zInterval(', suf: ')', hintZh: 'zInterval(data, sigma, conf) 或 zInterval(mean, sigma, n, conf)', hintEn: 'zInterval(data, sigma, conf) or zInterval(mean, sigma, n, conf)' },
       { id: 'tint', label: 'tInterval', descZh: 't 置信区间', descEn: 't Interval', pre: 'tInterval(', suf: ')', hintZh: 'tInterval(data, conf) 或 tInterval(mean, s, n, conf)', hintEn: 'tInterval(data, conf) or tInterval(mean, s, n, conf)' },
       { id: 'propint', label: 'propInterval', descZh: '比例区间', descEn: 'Prop CI', pre: 'propInterval(', suf: ')', hintZh: 'propInterval(x, n, conf)  例: propInterval(42, 100, 0.95)', hintEn: 'propInterval(x, n, conf)  e.g. propInterval(42, 100, 0.95)' },
@@ -1216,7 +1222,9 @@
       { id: 'collision', label: 'collision', descZh: '一维碰撞', descEn: 'Collision', pre: 'collision(', suf: ')', hintZh: 'collision(m1, v1, m2, v2 [, e=1])  动量守恒与恢复系数', hintEn: 'collision(m1, v1, m2, v2 [, e=1])  1D elastic/inelastic' },
       { id: 'lorentz', label: 'lorentz', descZh: '洛伦兹力', descEn: 'Lorentz Force', pre: 'lorentz(', suf: ')', hintZh: 'lorentz(q, v, B [, thetaDeg=90, m])  回旋半径与轨迹', hintEn: 'lorentz(q, v, B [, thetaDeg=90, m])  Cyclotron radius & orbit' },
       { id: 'bernoulli', label: 'bernoulli', descZh: '伯努利流体', descEn: 'Bernoulli', pre: 'bernoulli(', suf: ')', hintZh: 'bernoulli("P1=101325, v1=2, h1=5, v2=6, h2=0")', hintEn: 'bernoulli("P1=101325, v1=2, h1=5, v2=6, h2=0")' },
-      { id: 'bohr', label: 'bohr', descZh: '玻尔能级跃迁', descEn: 'Bohr Atom', pre: 'bohr(', suf: ')', hintZh: 'bohr(n1, n2 [, Z=1])  能级差 ΔE、波长 λ 与光谱图', hintEn: 'bohr(n1, n2 [, Z=1])  Transition ΔE, λ & spectrum' }
+      { id: 'bohr', label: 'bohr', descZh: '玻尔能级跃迁', descEn: 'Bohr Atom', pre: 'bohr(', suf: ')', hintZh: 'bohr(n1, n2 [, Z=1])  能级差 ΔE、波长 λ 与光谱图', hintEn: 'bohr(n1, n2 [, Z=1])  Transition ΔE, λ & spectrum' },
+      { id: 'coulomb', label: 'coulomb', descZh: '库仑静电场', descEn: 'Coulomb Field', pre: 'coulomb(', suf: ')', hintZh: 'coulomb(q1, q2, r)  库仑力、电势能与场强变化图', hintEn: 'coulomb(q1, q2, r)  Electrostatic F, U & radial plot' },
+      { id: 'standingWave', label: 'standingWave', descZh: '驻波谐波分析', descEn: 'Standing Wave', pre: 'standingWave(', suf: ')', hintZh: 'standingWave(L, n, v [, "string"|"open"|"closed"])  驻波模态与谐频', hintEn: 'standingWave(L, n, v [, "string"|"open"|"closed"])' }
     ],
     chem: [
       { id: 'element', label: 'element', descZh: '元素查询', descEn: 'Element', pre: 'element(', suf: ')', hintZh: 'element("Fe") 或 element(26)  118 种元素详表', hintEn: 'element("Fe") or element(26)  118-element periodic table' },
@@ -1237,7 +1245,8 @@
       { id: 'electronConfig', label: 'electronConfig', descZh: '电子排布式', descEn: 'e⁻ Config', pre: 'electronConfig(', suf: ')', hintZh: 'electronConfig("Cu") 或 electronConfig(29)', hintEn: 'electronConfig("Cu") or electronConfig(29)' },
       { id: 'ksp', label: 'ksp', descZh: '溶度积溶解度', descEn: 'Ksp Solub', pre: 'ksp(', suf: ')', hintZh: 'ksp(Ksp, m, n [, commonIon])  例: ksp(1.8e-10, 1, 1, 0.01)', hintEn: 'ksp(Ksp, m, n [, commonIon])  e.g. ksp(1.8e-10, 1, 1, 0.01)' },
       { id: 'colligative', label: 'colligative', descZh: '依数性效应', descEn: 'Colligative', pre: 'colligative(', suf: ')', hintZh: 'colligative("fp"|"bp"|"osmotic", conc, i [, K_or_T])', hintEn: 'colligative("fp"|"bp"|"osmotic", conc, i [, K_or_T])' },
-      { id: 'rateLaw', label: 'rateLaw', descZh: '积分速率方程', descEn: 'Rate Law', pre: 'rateLaw(', suf: ')', hintZh: 'rateLaw(order, c0, k, t)  零/一/二级反应半衰期与衰减图', hintEn: 'rateLaw(order, c0, k, t)  0/1/2 order kinetics & plot' }
+      { id: 'rateLaw', label: 'rateLaw', descZh: '积分速率方程', descEn: 'Rate Law', pre: 'rateLaw(', suf: ')', hintZh: 'rateLaw(order, c0, k, t)  零/一/二级反应半衰期与衰减图', hintEn: 'rateLaw(order, c0, k, t)  0/1/2 order kinetics & plot' },
+      { id: 'michaelisMenten', label: 'michaelisM', descZh: '酶促米氏动力学', descEn: 'Enzyme Kinetics', pre: 'michaelisMenten(', suf: ')', hintZh: 'michaelisMenten(Vmax, Km [, S])  米氏速率方程与饱和曲线', hintEn: 'michaelisMenten(Vmax, Km [, S])  Michaelis-Menten plot' }
     ],
     econ: [
       { id: 'equilibrium', label: 'equilibrium', descZh: '供需均衡', descEn: 'Equilibrium', pre: 'equilibrium(', suf: ')', hintZh: 'equilibrium(Pd, Ps [, tax])  例: equilibrium(100 - 2*Q, 10 + Q, 9)', hintEn: 'equilibrium(Pd, Ps [, tax])  e.g. equilibrium(100 - 2*Q, 10 + Q, 9)' },
@@ -1252,7 +1261,9 @@
       { id: 'moneyMult', label: 'moneyMult', descZh: '货币乘数效应', descEn: 'Money Mult', pre: 'moneyMult(', suf: ')', hintZh: 'moneyMult(reserveRatio [, deposit])', hintEn: 'moneyMult(reserveRatio [, deposit])' },
       { id: 'gdpDeflator', label: 'gdpDeflator', descZh: 'GDP 平减指数', descEn: 'GDP Deflator', pre: 'gdpDeflator(', suf: ')', hintZh: 'gdpDeflator(nominal, real [, prevDeflator])', hintEn: 'gdpDeflator(nominal, real [, prevDeflator])' },
       { id: 'nashEq', label: 'nashEq', descZh: '纳什均衡博弈', descEn: 'Nash Equilib', pre: 'nashEq(', suf: ')', hintZh: 'nashEq(payoffA, payoffB)  例: nashEq([[3,0],[5,1]], [[3,5],[0,1]])', hintEn: 'nashEq(payoffA, payoffB)  Pure & mixed 2×2 Nash eq' },
+      { id: 'phillips', label: 'phillips', descZh: '菲利普斯曲线', descEn: 'Phillips Curve', pre: 'phillips(', suf: ')', hintZh: 'phillips(piE, u, uStar, beta)  通胀与失业权衡曲线及缺口', hintEn: 'phillips(piE, u, uStar, beta)  Inflation-unemployment tradeoff' },
       { id: 'tvm', label: 'tvm', descZh: '货币时间价值', descEn: 'TVM Solver', pre: 'tvm(', suf: ')', hintZh: 'tvm("N=360, I=4.5, PV=300000, FV=0")  5 参数任求其一与余额图', hintEn: 'tvm("N=360, I=4.5, PV=300000, FV=0")  5-var TVM solver' },
+      { id: 'amortTable', label: 'amortTable', descZh: '等额摊还明细', descEn: 'Amort Schedule', pre: 'amortTable(', suf: ')', hintZh: 'amortTable(principal, annualRate, years [, n=12])  本息摊还表与曲线', hintEn: 'amortTable(principal, annualRate, years [, n=12])  Loan amort table' },
       { id: 'compound', label: 'compound', descZh: '复利计算', descEn: 'Compound Int', pre: 'compound(', suf: ')', hintZh: 'compound(P, r, t [, n|"continuous"])  例: compound(10000, 0.05, 10, 12)', hintEn: 'compound(P, r, t [, n|"continuous"])  e.g. compound(10000, 0.05, 10, 12)' },
       { id: 'npv', label: 'npv', descZh: 'NPV 净现值', descEn: 'NPV', pre: 'npv(', suf: ')', hintZh: 'npv(rate, [cf0, cf1, ...])  例: npv(0.08, [-1000, 400, 450, 500])', hintEn: 'npv(rate, [cf0, cf1, ...])  e.g. npv(0.08, [-1000, 400, 450, 500])' },
       { id: 'irr', label: 'irr', descZh: 'IRR 收益率', descEn: 'IRR', pre: 'irr(', suf: ')', hintZh: 'irr([cf0, cf1, ...])  例: irr([-1000, 400, 450, 500])', hintEn: 'irr([cf0, cf1, ...])  e.g. irr([-1000, 400, 450, 500])' },
@@ -1286,20 +1297,21 @@
     'normpdf', 'normcdf', 'invnorm', 'binopdf', 'binocdf', 'invBino', 'nbinpdf', 'nbincdf',
     'geompdf', 'geomcdf', 'poisspdf', 'poisscdf', 'invPoiss', 'hypergeomPdf', 'hypergeomCdf', 'expPdf', 'expCdf', 'unifpdf', 'unifcdf',
     'tpdf', 'tcdf', 'invt', 'chi2pdf', 'chi2cdf', 'invChi2', 'fpdf', 'fcdf', 'invF',
-    'zTest', 'tTest', 'tTest2', 'zInterval', 'tInterval', 'chi2Test', 'propTest', 'propInterval', 'anova', 'distPlot',
-    'det', 'inv', 'eigs', 'transpose', 'trace', 'norm', 'dot', 'cross', 'unitV', 'vecAngle', 'vecProj', 'vecAnalyze', 'luDecomp',
+    'zTest', 'tTest', 'tTest2', 'zInterval', 'tInterval', 'chi2Test', 'propTest', 'propInterval', 'anova', 'distPlot', 'hardyWeinberg',
+    'det', 'inv', 'eigs', 'transpose', 'trace', 'norm', 'dot', 'cross', 'unitV', 'vecAngle', 'vecProj', 'vecAnalyze', 'luDecomp', 'qrDecomp',
+    'Re', 'Im', 'Arg', 'arg', 'Mod', 'Res', 'residue', 'conj', 're', 'im',
     'diff', 'integrate', 'defint', 'limit', 'sum', 'prod', 'product', 'taylor', 'ode', 'laplace', 'fourier', 'ifourier', 'fft', 'ifft',
-    'slopeField', 'eulerMethod', 'arcLength', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'rref', 'markov',
+    'slopeField', 'eulerMethod', 'arcLength', 'doubleInt', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'rref', 'markov',
     'solve', 'csolve', 'argand', 'polarForm', 'complex', 'ineq', 'inequality', 'nsolve', 'completeSquare', 'propFrac', 'factor', 'expand', 'simplify', 'partfrac',
     'plot', 'plot3d', 'parametric', 'implicit', 'implicit3d', 'vectorField', 'polar', 'scatter', 'slider',
     'table', 'boxplot', 'histogram', 'cumFreq', 'ogive', 'qqplot', 'barChart', 'pieChart',
     'linReg', 'polyReg', 'expReg', 'logReg', 'powReg', 'sinReg', 'logisticReg', 'print',
     'steps', 'step',
     'physConst', 'unitConvert', 'convert', 'kinematics', 'projectile', 'ohms', 'circuit', 'rlc', 'idealGas', 'lens', 'relativity', 'photon', 'shm', 'pendulum',
-    'gravity', 'orbit', 'rcCircuit', 'snell', 'doppler', 'interference', 'thermoCycle', 'photoelectric', 'collision', 'lorentz', 'bernoulli', 'bohr',
+    'gravity', 'orbit', 'rcCircuit', 'snell', 'doppler', 'interference', 'thermoCycle', 'photoelectric', 'collision', 'lorentz', 'bernoulli', 'bohr', 'coulomb', 'standingWave',
     '_c', '_g', '_h', '_hbar', '_G', '_kB', '_NA', '_R', '_qe', '_me', '_mp', '_eps0', '_mu0', '_ke', '_sigma', '_F',
-    'element', 'molarMass', 'balance', 'stoich', 'limitingReagent', 'pH', 'titration', 'buffer', 'dilution', 'iceTable', 'gibbs', 'arrhenius', 'nernst', 'halfLife', 'calorimetry', 'electronConfig', 'ksp', 'colligative', 'rateLaw',
-    'equilibrium', 'elasticity', 'profitMax', 'cobbDouglas', 'ppf', 'comparativeAdv', 'tariff', 'adas', 'islm', 'moneyMult', 'gdpDeflator', 'nashEq', 'tvm', 'compound', 'npv', 'irr', 'loan', 'bondPrice', 'capm', 'blackScholes', 'gini'
+    'element', 'molarMass', 'balance', 'stoich', 'limitingReagent', 'pH', 'titration', 'buffer', 'dilution', 'iceTable', 'gibbs', 'arrhenius', 'nernst', 'halfLife', 'calorimetry', 'electronConfig', 'ksp', 'colligative', 'rateLaw', 'michaelisMenten',
+    'equilibrium', 'elasticity', 'profitMax', 'cobbDouglas', 'ppf', 'comparativeAdv', 'tariff', 'adas', 'islm', 'moneyMult', 'gdpDeflator', 'nashEq', 'phillips', 'tvm', 'amortTable', 'compound', 'npv', 'irr', 'loan', 'bondPrice', 'capm', 'blackScholes', 'gini'
   ]);
 
   let parser = math.parser();
@@ -1676,6 +1688,11 @@
       infinity: Infinity,
       ln: x => math.log(x),
       logBase: (x, b) => math.log(x, b),
+      Re: z => math.re(z),
+      Im: z => math.im(z),
+      Arg: z => math.arg(z),
+      Mod: z => math.abs(z),
+      Res: z => math.re(z),
       heaviside: x => x < 0 ? 0 : (x === 0 ? 0.5 : 1),
       u: x => x < 0 ? 0 : (x === 0 ? 0.5 : 1),
       rect: x => Math.abs(x) < 0.5 ? 1 : (Math.abs(x) === 0.5 ? 0.5 : 0),
@@ -2009,11 +2026,11 @@
           if (d === 0) { matchedEnd = i; break; }
         }
       }
-      if (matchedEnd !== -1 && (matchedEnd === txt.length - 1 || /^\s*=(?!=)/.test(txt.slice(matchedEnd + 1)))) {
+      if (matchedEnd !== -1 && matchedEnd === txt.length - 1) {
         return null;
       }
     }
-    if (/^[a-zA-Z_][a-zA-Z0-9_]*(?:\([^()]*\))?\s*=(?!=)/.test(txt)) return null;
+    if (/^[a-zA-Z_][a-zA-Z0-9_]*(?:\([^()]*\))?\s*=(?!=)/.test(txt) && !(cmdHeadM && BUILTIN_NAMES.has(cmdHeadM[1]))) return null;
     if (txt.startsWith('[') && !/\b(?:and|和|solve|方程)\b/i.test(txt)) return null;
 
     const toAscii = s => s
@@ -2277,6 +2294,13 @@
       }
       if (hasX && hasY) return `plot3d(${target}, x, -5, 5, y, -5, 5)`;
       return `plot(${target}, ${detectVar(target)}, -10, 10)`;
+    }
+
+    if (/(?:<=|>=|<|>|=)/.test(core) && !/==|!=/.test(core)) {
+      const hasComplexLocusToken = /(?:^|[^a-zA-Z0-9_])(?:Re|Res|Im|Arg|arg|Mod|conj)\s*\(/.test(core) || /\bz\b/.test(core);
+      if (hasComplexLocusToken && !(/(?:^|[^a-zA-Z_])solve\(/i.test(core))) {
+        return wrap(`argand(${core})`);
+      }
     }
 
     if (/(?:<=|>=|<|>)/.test(core) && !/==|!=/.test(core)) {
@@ -2993,6 +3017,25 @@
     return adaptiveGK(fn, a, mid, tol * 0.5, depth + 1) + adaptiveGK(fn, mid, b, tol * 0.5, depth + 1);
   }
 
+  function tanhSinhQuad(fn, a, b) {
+    const mid = 0.5 * (a + b), half = 0.5 * (b - a);
+    const h = 0.04;
+    let sum = 0;
+    for (let k = -80; k <= 80; k++) {
+      const t = k * h;
+      const sh = Math.sinh(t), ch = Math.cosh(t);
+      const u = 0.5 * Math.PI * sh;
+      if (Math.abs(u) > 19) continue;
+      const th = Math.tanh(u);
+      const sech2 = 1 / (Math.cosh(u) * Math.cosh(u));
+      const x = mid + half * th;
+      if (x <= a || x >= b) continue;
+      const fx = fn(x);
+      if (isFinite(fx)) sum += fx * 0.5 * Math.PI * ch * sech2;
+    }
+    return half * h * sum;
+  }
+
   function numericDefInt(fRaw, v, aRaw, bRaw) {
     const baseScope = getScope();
     const compiled = math.compile(normalizeMathExpr(fRaw));
@@ -3001,6 +3044,12 @@
         const y = compiled.evaluate(Object.assign({}, baseScope, { [v]: x }));
         return (typeof y === 'number' && isFinite(y)) ? y : 0;
       } catch (e) { return 0; }
+    };
+    const evalRaw = x => {
+      try {
+        const y = compiled.evaluate(Object.assign({}, baseScope, { [v]: x }));
+        return (typeof y === 'number' && isFinite(y)) ? y : NaN;
+      } catch (e) { return NaN; }
     };
     const parseBound = s => {
       if (/^-infinity$/i.test(s)) return -Infinity;
@@ -3032,7 +3081,497 @@
         return evalF(b - (1 - t) / t) / (t * t);
       }, 1e-7, 1);
     }
+    const eps = Math.min(1e-6, (b - a) * 1e-5);
+    const fMid = Math.abs(evalF(0.5 * (a + b)));
+    const fLeft = Math.abs(evalF(a + eps)), fRight = Math.abs(evalF(b - eps));
+    if (!isFinite(evalRaw(a)) || !isFinite(evalRaw(b)) || fLeft > Math.max(25, 12 * fMid) || fRight > Math.max(25, 12 * fMid)) {
+      const ts = tanhSinhQuad(evalF, a, b);
+      if (isFinite(ts)) return ts;
+    }
     return adaptiveGK(evalF, a, b);
+  }
+
+  const INT_PROBES = [
+    0.07, 0.13, 0.21, 0.31, 0.41, -0.09, -0.19, -0.33,
+    0.63, 0.87, 1.17, 1.43, 1.79, 2.27, 2.83, 3.41, 4.19, 5.13,
+    -0.61, -0.89, -1.23, -1.67, -2.31, -3.17, -4.27
+  ];
+
+  function verifyAntiderivative(fExpr, FExpr, v) {
+    if (!FExpr || /undefined|nan|infinity|integrate\(|defint\(/i.test(FExpr)) return false;
+    const fn = makeNumericEval(fExpr, v);
+    const Fn = makeNumericEval(FExpr, v);
+    const h = 1e-6;
+    let passed = 0, tested = 0;
+    for (const x of INT_PROBES) {
+      const fx = fn(x);
+      if (!isFinite(fx)) continue;
+      const fp = Fn(x + h), fm = Fn(x - h);
+      if (!isFinite(fp) || !isFinite(fm)) continue;
+      const deriv = (fp - fm) / (2 * h);
+      if (!isFinite(deriv)) continue;
+      tested++;
+      if (Math.abs(deriv - fx) <= 5e-4 * Math.max(1, Math.abs(fx))) passed++;
+      else return false;
+      if (passed >= 5) return true;
+    }
+    return tested >= 2 && passed === tested;
+  }
+
+  function solveLinearN(M_in, rhs_in) {
+    const n = rhs_in.length;
+    const M = M_in.map((r, i) => [...r, rhs_in[i]]);
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      }
+      if (Math.abs(M[piv][col]) < 1e-13) return null;
+      [M[col], M[piv]] = [M[piv], M[col]];
+      const div = M[col][col];
+      for (let j = col; j <= n; j++) M[col][j] /= div;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = M[r][col];
+        for (let j = col; j <= n; j++) M[r][j] -= f * M[col][j];
+      }
+    }
+    return M.map(r => r[n]);
+  }
+
+  function polyTrimAsc(a) {
+    const r = a.slice();
+    while (r.length > 1 && Math.abs(r[r.length - 1]) < 1e-11) r.pop();
+    return r;
+  }
+
+  function polyMulAsc(a, b) {
+    const out = Array(a.length + b.length - 1).fill(0);
+    for (let i = 0; i < a.length; i++) {
+      for (let j = 0; j < b.length; j++) out[i + j] += a[i] * b[j];
+    }
+    return polyTrimAsc(out);
+  }
+
+  function polyDivRemAsc(num, den) {
+    const rem = polyTrimAsc(num), q = polyTrimAsc(den);
+    const degQ = q.length - 1;
+    if (degQ < 0 || Math.abs(q[degQ]) < 1e-13) return null;
+    if (rem.length - 1 < degQ) return { quot: [0], rem };
+    const quot = Array(rem.length - degQ).fill(0);
+    for (let k = rem.length - 1; k >= degQ; k--) {
+      const f = rem[k] / q[degQ];
+      quot[k - degQ] = f;
+      for (let j = 0; j <= degQ; j++) rem[k - degQ + j] -= f * q[j];
+    }
+    return { quot: polyTrimAsc(quot), rem: polyTrimAsc(rem) };
+  }
+
+  function polyShiftLinAsc(pAsc, a, b) {
+    const n = pAsc.length;
+    let res = [0];
+    let uPow = [1];
+    for (let k = 0; k < n; k++) {
+      if (Math.abs(pAsc[k]) > 1e-12) {
+        const scaled = uPow.map(c => c * pAsc[k]);
+        while (res.length < scaled.length) res.push(0);
+        for (let j = 0; j < scaled.length; j++) res[j] += scaled[j];
+      }
+      uPow = polyMulAsc(uPow, [-b / a, 1 / a]);
+    }
+    return polyTrimAsc(res);
+  }
+
+  function integratePolyTermsStr(pAsc, v) {
+    const ant = [0];
+    for (let k = 0; k < pAsc.length; k++) ant.push(pAsc[k] / (k + 1));
+    return polyAscToFormats(ant, v).raw;
+  }
+
+  function integrateLinearQuadStr(px, q, a, b, c, v) {
+    const parts = [];
+    const linFmt = (k1, k0) => {
+      const c1 = snapScalar(k1), c0 = snapScalar(Math.abs(k0));
+      const base = Math.abs(k1 - 1) < 1e-11 ? v : (Math.abs(k1 + 1) < 1e-11 ? `-${v}` : `${c1.raw}*${v}`);
+      if (Math.abs(k0) < 1e-11) return base;
+      return `${base} ${k0 >= 0 ? '+' : '-'} ${c0.raw}`;
+    };
+    const quadStr = (() => {
+      const t2 = Math.abs(a - 1) < 1e-11 ? `${v}^2` : (Math.abs(a + 1) < 1e-11 ? `-${v}^2` : `${snapScalar(a).raw}*${v}^2`);
+      const t1 = Math.abs(b) < 1e-11 ? '' : (b >= 0 ? ` + ${Math.abs(b - 1) < 1e-11 ? v : snapScalar(b).raw + '*' + v}` : ` - ${Math.abs(b + 1) < 1e-11 ? v : snapScalar(Math.abs(b)).raw + '*' + v}`);
+      const t0 = Math.abs(c) < 1e-11 ? '' : (c >= 0 ? ` + ${snapScalar(c).raw}` : ` - ${snapScalar(Math.abs(c)).raw}`);
+      return `${t2}${t1}${t0}`;
+    })();
+    let remConst = q;
+    if (Math.abs(px) > 1e-11) {
+      const lc = px / (2 * a);
+      const lcS = snapScalar(lc);
+      parts.push(`(${lcS.raw})*log(abs(${quadStr}))`);
+      remConst -= (px * b) / (2 * a);
+    }
+    if (Math.abs(remConst) > 1e-11) {
+      const disc = b * b - 4 * a * c;
+      if (disc < -1e-10) {
+        const sd = Math.sqrt(-disc);
+        const coef = snapScalar((2 * remConst) / sd);
+        const innN = linFmt(2 * a, b);
+        const innD = snapScalar(sd);
+        parts.push(`(${coef.raw})*atan((${innN})/(${innD.raw}))`);
+      } else if (Math.abs(disc) <= 1e-10) {
+        const coef = snapScalar(-2 * remConst);
+        parts.push(`(${coef.raw})/(${linFmt(2 * a, b)})`);
+      } else {
+        const sd = Math.sqrt(disc);
+        const coef = snapScalar(remConst / sd);
+        const top = linFmt(2 * a, b - sd);
+        const bot = linFmt(2 * a, b + sd);
+        parts.push(`(${coef.raw})*log(abs((${top})/(${bot})))`);
+      }
+    }
+    return parts.join(' + ') || '0';
+  }
+
+  function integrateRationalPoly(pAsc, qAsc, v) {
+    const div = polyDivRemAsc(pAsc, qAsc);
+    if (!div) return null;
+    const parts = [];
+    if (div.quot.some(c => Math.abs(c) > 1e-11)) parts.push(integratePolyTermsStr(div.quot, v));
+    const R = div.rem, Q = polyTrimAsc(qAsc);
+    const degQ = Q.length - 1;
+    if (degQ === 0 || !R.some(c => Math.abs(c) > 1e-11)) return parts.join(' + ') || '0';
+    if (degQ === 1) {
+      const [b, a] = Q, r0 = R[0] || 0;
+      const k = snapScalar(r0 / a);
+      const lin = `${Math.abs(a - 1) < 1e-11 ? v : snapScalar(a).raw + '*' + v}${b >= 0 ? ` + ${snapScalar(b).raw}` : ` - ${snapScalar(Math.abs(b)).raw}`}`;
+      parts.push(`(${k.raw})*log(abs(${lin}))`);
+      return parts.join(' + ');
+    }
+    if (degQ === 2) {
+      const [c, b, a] = Q, r0 = R[0] || 0, r1 = R[1] || 0;
+      parts.push(integrateLinearQuadStr(r1, r0, a, b, c, v));
+      return parts.join(' + ');
+    }
+    const leadQ = Q[degQ];
+    const qMonic = Q.map(x => x / leadQ);
+    const rNorm = R.map(x => x / leadQ);
+    const roots = solvePolyExactOrNumeric(qMonic);
+    if (!roots || roots.length !== degQ) return null;
+    const realRoots = [], compPairs = [], used = Array(degQ).fill(false);
+    for (let i = 0; i < degQ; i++) {
+      if (used[i]) continue;
+      if (Math.abs(roots[i].im) < 1e-6) {
+        used[i] = true;
+        realRoots.push(roots[i].re);
+      } else {
+        let conjIdx = -1;
+        for (let j = i + 1; j < degQ; j++) {
+          if (!used[j] && Math.abs(roots[j].re - roots[i].re) < 1e-5 && Math.abs(roots[j].im + roots[i].im) < 1e-5) { conjIdx = j; break; }
+        }
+        if (conjIdx === -1) return null;
+        used[i] = true; used[conjIdx] = true;
+        const r = roots[i].re, im = roots[i].im;
+        compPairs.push([r * r + im * im, -2 * r, 1]);
+      }
+    }
+    realRoots.sort((a, b) => a - b);
+    const linGroups = [];
+    realRoots.forEach(r => {
+      if (linGroups.length && Math.abs(linGroups[linGroups.length - 1].r - r) < 1e-4) linGroups[linGroups.length - 1].mult++;
+      else linGroups.push({ r, mult: 1 });
+    });
+    const basisPolys = [], basisDescs = [];
+    for (const lg of linGroups) {
+      for (let m = 1; m <= lg.mult; m++) {
+        let facPow = [1];
+        for (let k = 0; k < m; k++) facPow = polyMulAsc(facPow, [-lg.r, 1]);
+        const other = polyDivRemAsc(qMonic, facPow);
+        if (!other) return null;
+        basisPolys.push(other.quot);
+        basisDescs.push({ kind: 'lin', r: lg.r, m });
+      }
+    }
+    for (const qp of compPairs) {
+      const other = polyDivRemAsc(qMonic, qp);
+      if (!other) return null;
+      basisPolys.push(polyMulAsc([0, 1], other.quot));
+      basisDescs.push({ kind: 'quadX', qp });
+      basisPolys.push(other.quot);
+      basisDescs.push({ kind: 'quad1', qp });
+    }
+    if (basisPolys.length !== degQ) return null;
+    const mat = Array.from({ length: degQ }, (_, deg) => basisPolys.map(bp => bp[deg] || 0));
+    const rhs = Array.from({ length: degQ }, (_, deg) => rNorm[deg] || 0);
+    const coefs = solveLinearN(mat, rhs);
+    if (!coefs) return null;
+    for (let i = 0; i < basisDescs.length; i++) {
+      const d = basisDescs[i];
+      if (d.kind === 'lin') {
+        const c = coefs[i];
+        if (Math.abs(c) < 1e-10) continue;
+        const linArg = Math.abs(d.r) < 1e-11 ? v : `${v} ${d.r > 0 ? '-' : '+'} ${snapScalar(Math.abs(d.r)).raw}`;
+        if (d.m === 1) parts.push(`(${snapScalar(c).raw})*log(abs(${linArg}))`);
+        else {
+          const val = snapScalar(c / (1 - d.m));
+          parts.push(`(${val.raw})*(${linArg})^(${1 - d.m})`);
+        }
+      } else if (d.kind === 'quadX') {
+        const px = coefs[i], q0 = coefs[i + 1];
+        if (Math.abs(px) > 1e-10 || Math.abs(q0) > 1e-10) {
+          parts.push(integrateLinearQuadStr(px, q0, d.qp[2], d.qp[1], d.qp[0], v));
+        }
+        i++;
+      }
+    }
+    return parts.join(' + ') || '0';
+  }
+
+  function integrateQuadRadical(pAsc, qAsc, v) {
+    const [gamma, beta, alpha] = qAsc;
+    if (Math.abs(alpha) < 1e-11 || pAsc.length < 1) return null;
+    const m = pAsc.length - 1;
+    const parts = [];
+    let K = pAsc[0];
+    if (m >= 1) {
+      const nVar = m + 1;
+      const mat = Array.from({ length: nVar }, () => Array(nVar).fill(0));
+      const rhs = Array.from({ length: nVar }, (_, d) => pAsc[d] || 0);
+      for (let j = 0; j < m; j++) {
+        mat[j + 1][j] += (j + 1) * alpha;
+        mat[j][j] += (j + 0.5) * beta;
+        if (j >= 1) mat[j - 1][j] += j * gamma;
+      }
+      mat[0][m] = 1;
+      const sol = solveLinearN(mat, rhs);
+      if (!sol) return null;
+      const rAsc = sol.slice(0, m);
+      K = sol[m];
+      if (rAsc.some(c => Math.abs(c) > 1e-11)) {
+        const rStr = polyAscToFormats(rAsc, v).raw;
+        const qStr = polyAscToFormats(qAsc, v).raw;
+        parts.push(`(${rStr})*sqrt(${qStr})`);
+      }
+    }
+    if (Math.abs(K) > 1e-10) {
+      const qStr = polyAscToFormats(qAsc, v).raw;
+      const halfB = beta / (2 * alpha);
+      const uLin = Math.abs(halfB) < 1e-11 ? v : `${v} ${halfB > 0 ? '+' : '-'} ${snapScalar(Math.abs(halfB)).raw}`;
+      if (alpha < 0) {
+        const aAbs = -alpha;
+        const D = (beta * beta) / (4 * alpha * alpha) - gamma / alpha;
+        if (D <= 1e-12) return null;
+        const coef = snapScalar(K / Math.sqrt(aAbs));
+        const dRoot = snapScalar(Math.sqrt(D));
+        parts.push(`(${coef.raw})*asin((${uLin})/(${dRoot.raw}))`);
+      } else {
+        const rtA = Math.sqrt(alpha);
+        const coef = snapScalar(K / rtA);
+        const radNorm = Math.abs(alpha - 1) < 1e-11
+          ? `sqrt(${qStr})`
+          : `sqrt(${polyAscToFormats([gamma / alpha, beta / alpha, 1], v).raw})`;
+        parts.push(`(${coef.raw})*log(abs(${uLin} + ${radNorm}))`);
+      }
+    }
+    return parts.join(' + ') || '0';
+  }
+
+  function symbolicIntegrateCore(fCAS, v, depth = 0) {
+    if (depth > 3) return null;
+    const s = String(fCAS).trim();
+    if (!s) return null;
+    const bSet = new Set([v]);
+
+    try {
+      const pOnly = extractPolyCoeffs(s, v, 10);
+      if (pOnly) return integratePolyTermsStr(pOnly, v);
+    } catch (e) {}
+
+    const frac = splitTopFraction(s);
+    if (frac) {
+      const [numS, denS] = frac;
+      try {
+        const pAsc = extractPolyCoeffs(numS, v, 10);
+        const qAsc = extractPolyCoeffs(denS, v, 10);
+        if (pAsc && qAsc) {
+          const rOut = integrateRationalPoly(pAsc, qAsc, v);
+          if (rOut && verifyAntiderivative(s, rOut, v)) return rOut;
+        }
+      } catch (e) {}
+
+      const radM = denS.match(/^(?:(\d+(?:\.\d+)?)\*)?(?:sqrt\((.+)\)|\((.+)\)\^\(?(?:1\/2|0\.5)\)?)$/i);
+      if (radM) {
+        const dScale = radM[1] ? Number(radM[1]) : 1;
+        const inner = radM[2] || radM[3];
+        const pAsc = extractPolyCoeffs(numS, v, 8);
+        const qAsc = extractPolyCoeffs(inner, v, 2);
+        if (pAsc && qAsc) {
+          const pScaled = dScale !== 1 ? pAsc.map(c => c / dScale) : pAsc;
+          if (qAsc.length === 2) {
+            const uPol = polyShiftLinAsc(pScaled, qAsc[1], qAsc[0]);
+            const parts = uPol.map((c, k) => (Math.abs(c) < 1e-11 ? '' : `(${snapScalar(c / (qAsc[1] * (k + 0.5))).raw})*(${inner})^(${snapScalar(k + 0.5).raw})`)).filter(Boolean);
+            const linRad = parts.join(' + ') || '0';
+            if (verifyAntiderivative(s, linRad, v)) return linRad;
+          } else if (qAsc.length === 3) {
+            const qRad = integrateQuadRadical(pScaled, qAsc, v);
+            if (qRad && verifyAntiderivative(s, qRad, v)) return qRad;
+          }
+        }
+      }
+    }
+
+    const sqrtPat = new RegExp(`sqrt\\(([^()]+|\\([^()]*\\))\\)|\\(([^()]+)\\)\\^\\(?(?:1\\/2|0\\.5)\\)?`, 'i');
+    const rmProd = s.match(sqrtPat);
+    if (rmProd && !frac) {
+      const inner = rmProd[1] || rmProd[2];
+      const remExpr = (s.replace(rmProd[0], '1')).replace(/^\*\s*|\s*\*$/g, '');
+      const pAsc = extractPolyCoeffs(remExpr, v, 8);
+      const qAsc = extractPolyCoeffs(inner, v, 2);
+      if (pAsc && qAsc) {
+        if (qAsc.length === 2) {
+          const uPol = polyShiftLinAsc(pAsc, qAsc[1], qAsc[0]);
+          const parts = uPol.map((c, k) => (Math.abs(c) < 1e-11 ? '' : `(${snapScalar(c / (qAsc[1] * (k + 1.5))).raw})*(${inner})^(${snapScalar(k + 1.5).raw})`)).filter(Boolean);
+          const ans = parts.join(' + ') || '0';
+          if (verifyAntiderivative(s, ans, v)) return ans;
+        } else if (qAsc.length === 3) {
+          const pq = polyMulAsc(pAsc, qAsc);
+          const qRad = integrateQuadRadical(pq, qAsc, v);
+          if (qRad && verifyAntiderivative(s, qRad, v)) return qRad;
+        }
+      }
+    }
+
+    const trigArgM = s.match(/\b(?:cos|sin)\(([^()]+)\)/i);
+    if (trigArgM && /\//.test(s) || (trigArgM && /\^\(-/.test(s))) {
+      try {
+        const argLin = extractPolyCoeffs(trigArgM[1], v, 1);
+        if (argLin && argLin.length === 2 && Math.abs(argLin[0]) < 1e-10) {
+          const k = argLin[1];
+          const fEval = makeNumericEval(s, v);
+          const ts = [0.23, 0.91, 1.73, 2.51, 3.19, 4.07].map(u => u / Math.abs(k));
+          const row3 = [], rhs3 = [];
+          for (let i = 0; i < 3; i++) {
+            const y = fEval(ts[i]);
+            if (isFinite(y) && Math.abs(y) > 1e-8) {
+              row3.push([1, Math.cos(k * ts[i]), Math.sin(k * ts[i])]);
+              rhs3.push(1 / y);
+            }
+          }
+          if (row3.length === 3) {
+            const coefs = solveLinearN(row3, rhs3);
+            if (coefs) {
+              const [D0, D1, D2] = coefs;
+              const checkOk = ts.slice(3).every(tv => {
+                const den = D0 + D1 * Math.cos(k * tv) + D2 * Math.sin(k * tv);
+                const fv = fEval(tv);
+                return isFinite(fv) && Math.abs(fv - 1 / den) < 1e-7 * Math.max(1, Math.abs(fv));
+              });
+              if (checkOk) {
+                const aT = (D0 - D1) * k, bT = 2 * D2 * k, cT = (D0 + D1) * k;
+                const tRes = integrateRationalPoly([2], [cT, bT, aT], '__wT');
+                if (tRes) {
+                  const kxHalf = Math.abs(k / 2 - 1) < 1e-11 ? v : (Math.abs(k / 2 + 1) < 1e-11 ? `-${v}` : `(${snapScalar(k / 2).raw})*${v}`);
+                  const finalW = tRes.replace(/\b__wT\b/g, `tan(${kxHalf})`);
+                  if (verifyAntiderivative(s, finalW, v)) return finalW;
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (/\be\^|\bexp\(/i.test(s)) {
+      try {
+        let freq = null;
+        const expTokRe = /\b(?:exp\(([^()]+)\)|e\^\(([^()]+)\)|e\^([a-zA-Z]\b))/gi;
+        let tm;
+        while ((tm = expTokRe.exec(s)) !== null) {
+          const arg = tm[1] || tm[2] || tm[3];
+          const lin = extractPolyCoeffs(arg, v, 1);
+          if (lin && lin.length === 2 && Math.abs(lin[0]) < 1e-11) {
+            if (freq === null) freq = Math.abs(lin[1]);
+            else freq = Math.min(freq, Math.abs(lin[1]));
+          }
+        }
+        if (freq && freq > 1e-9) {
+          const subbed = s.replace(/\b(?:exp\(([^()]+)\)|e\^\(([^()]+)\)|e\^([a-zA-Z]\b))/gi, (full, a1, a2, a3) => {
+            const lin = extractPolyCoeffs(a1 || a2 || a3, v, 1);
+            if (!lin || lin.length !== 2 || Math.abs(lin[0]) > 1e-11) return full;
+            const ratio = lin[1] / freq;
+            const rInt = Math.round(ratio);
+            if (Math.abs(ratio - rInt) > 1e-8) return full;
+            return rInt === 1 ? '__uExp' : `(__uExp^(${rInt}))`;
+          });
+          if (!new RegExp(`\\b${v}\\b`).test(subbed)) {
+            const frU = splitTopFraction(subbed);
+            const pU = frU ? extractPolyCoeffs(frU[0], '__uExp', 8) : extractPolyCoeffs(subbed, '__uExp', 8);
+            const qBase = frU ? extractPolyCoeffs(frU[1], '__uExp', 8) : [1];
+            if (pU && qBase) {
+              const qU = polyMulAsc(qBase, [0, freq]);
+              const resU = integrateRationalPoly(pU, qU, '__uExp');
+              if (resU) {
+                const kx = Math.abs(freq - 1) < 1e-11 ? v : `${snapScalar(freq).raw}*${v}`;
+                const back = resU.replace(/\b__uExp\b/g, `e^(${kx})`);
+                if (verifyAntiderivative(s, back, v)) return back;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    const logTrigM = s.match(/^(?:([+-]?\d+(?:\.\d+)?)\*)?(?:([a-zA-Z]+)(?:\^\(?([+-]?\d+(?:\.\d+)?)\)?)?\*)?(sin|cos)\((?:([+-]?\d+(?:\.\d+)?)\*)?log\(([a-zA-Z]+)\)\)$/i);
+    if (logTrigM && (!logTrigM[2] || logTrigM[2] === v) && logTrigM[6] === v) {
+      const c0 = logTrigM[1] ? Number(logTrigM[1]) : 1;
+      const m = logTrigM[2] ? (logTrigM[3] ? Number(logTrigM[3]) : 1) : 0;
+      const fnName = logTrigM[4].toLowerCase();
+      const k = logTrigM[5] ? Number(logTrigM[5]) : 1;
+      const mp1 = m + 1, denom = mp1 * mp1 + k * k;
+      if (denom > 1e-11) {
+        const kv = Math.abs(k - 1) < 1e-11 ? `log(${v})` : `${snapScalar(k).raw}*log(${v})`;
+        const powPart = Math.abs(mp1 - 1) < 1e-11 ? v : `${v}^(${snapScalar(mp1).raw})`;
+        const pref = snapScalar(c0 / denom);
+        const body = fnName === 'sin'
+          ? `(${snapScalar(mp1).raw}*sin(${kv}) - ${snapScalar(k).raw}*cos(${kv}))`
+          : `(${snapScalar(mp1).raw}*cos(${kv}) + ${snapScalar(k).raw}*sin(${kv}))`;
+        const ans = `(${pref.raw})*${powPart}*${body}`;
+        if (verifyAntiderivative(s, ans, v)) return ans;
+      }
+    }
+
+    try {
+      const nr = nerdamer(`integrate(${s}, ${v})`).toString();
+      if (!/integrate\(|undefined|nan/i.test(nr)) {
+        if (verifyAntiderivative(s, nr, v)) return nr;
+        const absFixed = nr.replace(/\blog\(((?:[^()]+|\([^()]*\))+)\)/g, (m0, inner) => (/^\s*abs\(/i.test(inner) ? m0 : `log(abs(${inner}))`));
+        if (absFixed !== nr && verifyAntiderivative(s, absFixed, v)) return absFixed;
+      }
+    } catch (e) {}
+
+    if (depth === 0) {
+      const topTerms = [];
+      let cur = '', dp = 0, db = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '(') dp++; else if (ch === ')') dp--;
+        else if (ch === '[') db++; else if (ch === ']') db--;
+        if ((ch === '+' || ch === '-') && dp === 0 && db === 0 && i > 0 && s[i - 1] !== '^' && s[i - 1] !== 'e') {
+          if (cur.trim()) topTerms.push(cur.trim());
+          cur = ch === '-' ? '-' : '';
+        } else cur += ch;
+      }
+      if (cur.trim()) topTerms.push(cur.trim());
+      if (topTerms.length > 1) {
+        const integrated = [];
+        for (const tm of topTerms) {
+          const piece = symbolicIntegrateCore(tm, v, depth + 1);
+          if (!piece) return null;
+          integrated.push(piece);
+        }
+        const sumAns = integrated.join(' + ');
+        if (verifyAntiderivative(s, sumAns, v)) return sumAns;
+      }
+    }
+    return null;
   }
 
   function computeIntegrate(args, forceDef = false) {
@@ -3055,25 +3594,44 @@
       const aCAS = substituteCASVars(normalizeCASExpr(aStr), new Set());
       const bCAS = substituteCASVars(normalizeCASExpr(bStr), new Set());
 
-      let symStr = '', symTeX = '', numVal = NaN;
-      let symbolicOk = false;
+      let numVal = NaN;
+      try { numVal = numericDefInt(fClean, varName, aCAS, bCAS); } catch (e) {}
+
+      let symStr = '', symTeX = '', symbolicOk = false;
       try {
         const rawDef = nerdamer(`defint(${fClean}, ${aCAS}, ${bCAS}, ${varName})`).toString();
         const patched = simplifySpecialConstants(rawDef);
         const simp = nerdamer(`simplify(${patched})`).toString();
-        if (!/defint\(|integrate\(|undefined|nan/i.test(simp)) {
-          const isFractionApprox = /^-?\d{6,}\/\d{6,}$/.test(simp);
-          if (!isFractionApprox) {
+        if (!/defint\(|integrate\(|undefined|nan/i.test(simp) && !/^-?\d{6,}\/\d{6,}$/.test(simp)) {
+          let sv = NaN;
+          try { sv = Number(evaluateMath(simp)); } catch (e) {}
+          if (isFinite(sv) && (!isFinite(numVal) || Math.abs(sv - numVal) <= 1e-4 * Math.max(1, Math.abs(numVal)))) {
             symStr = simp;
             symTeX = polishTeX(nerdamer(simp).toTeX(), bnd);
             symbolicOk = true;
-            try { numVal = Number(evaluateMath(simp)); } catch (e) {}
+            numVal = sv;
           }
         }
       } catch (e) {}
 
-      if (!symbolicOk || !isFinite(numVal)) {
-        try { numVal = numericDefInt(fClean, varName, aCAS, bCAS); } catch (e) {}
+      if (!symbolicOk && !/infinity/i.test(aCAS) && !/infinity/i.test(bCAS)) {
+        try {
+          const anti = symbolicIntegrateCore(fClean, varName);
+          if (anti) {
+            const Fa = nerdamer(anti).sub(varName, `(${aCAS})`).toString();
+            const Fb = nerdamer(anti).sub(varName, `(${bCAS})`).toString();
+            const diffStr = nerdamer(`simplify((${Fb}) - (${Fa}))`).toString();
+            if (!/undefined|nan|infinity/i.test(diffStr)) {
+              const sv = Number(evaluateMath(diffStr));
+              if (isFinite(sv) && (!isFinite(numVal) || Math.abs(sv - numVal) <= 1e-4 * Math.max(1, Math.abs(numVal)))) {
+                symStr = diffStr;
+                symTeX = polishTeX(nerdamer(diffStr).toTeX(), bnd);
+                symbolicOk = true;
+                numVal = sv;
+              }
+            }
+          }
+        } catch (e) {}
       }
 
       if (symbolicOk) {
@@ -3085,6 +3643,10 @@
       }
 
       if (isFinite(numVal)) {
+        const exact = tryExactValue(fClean, numVal);
+        if (exact && !exact.exactOnly) {
+          return { tex: `${exact.tex} \\approx ${formatTeXNum(numVal, 10)}`, raw: `${exact.raw}  (≈ ${formatNum(numVal, 12)})`, numeric: numVal };
+        }
         return {
           tex: `\\int_{${polishTeX(aCAS)}}^{${polishTeX(bCAS)}} ${polishTeX(nerdamer(fClean).toTeX(), bnd)}\\,\\mathrm{d}${varName} \\approx ${formatTeXNum(numVal, 10)}`,
           raw: formatNum(numVal, 12),
@@ -3094,13 +3656,14 @@
       throw new Error('该定积分无法解析或数值收敛');
     }
 
-    const res = nerdamer(`integrate(${fCAS}, ${v})`);
-    const resStr = res.toString();
-    if (/integrate\(/i.test(resStr)) {
-      throw new Error('该函数无初等原函数，请使用 defint(f, x, a, b) 进行数值定积分');
+    const resStr = symbolicIntegrateCore(fCAS, v);
+    if (!resStr) {
+      throw new Error('该函数无法求出可靠初等原函数，请使用 defint(f, x, a, b) 进行高精度数值定积分');
     }
-    const tex = `${polishTeX(res.toTeX(), bound)} + C`;
-    return { tex, raw: `${resStr} + C` };
+    let texExpr = '';
+    try { texExpr = polishTeX(math.parse(normalizeMathExpr(resStr)).toTex(), bound); }
+    catch (e) { try { texExpr = polishTeX(nerdamer(resStr).toTeX(), bound); } catch (e2) { texExpr = resStr; } }
+    return { tex: `${texExpr} + C`, raw: `${resStr} + C`, bound };
   }
 
   function splitTopFraction(exprStr) {
@@ -3280,6 +3843,10 @@
                 if (!/undefined|nan|division by zero/i.test(quo)) {
                   const numVal = Number(evalRadMath(quo));
                   if (isFinite(numVal)) {
+                    const rat = toSimpleRational(numVal, 10000);
+                    if (rat && Math.abs(Number(evalRadMath(rat)) - numVal) < 1e-10) {
+                      return { raw: rat, tex: polishTeX(nerdamer(rat).toTeX()), numeric: numVal };
+                    }
                     return { raw: quo, tex: polishTeX(nerdamer(quo).toTeX()), numeric: numVal };
                   }
                 }
@@ -3331,7 +3898,7 @@
     const numLimitSide = (tNum, sign) => {
       const hs = (tNum === Infinity || tNum === -Infinity)
         ? [1e2, 3e2, 1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6].map(u => (tNum === Infinity ? u : -u))
-        : [1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 3e-6, 1e-6, 1e-7].map(h => tNum + sign * h);
+        : [1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-11, 1e-12].map(h => tNum + sign * h);
       const vals = hs.map(evalAt);
       let bestDiff = Infinity, bestVal = NaN;
       for (let i = 1; i < vals.length; i++) {
@@ -3341,10 +3908,11 @@
           if (d < bestDiff) { bestDiff = d; bestVal = vals[i]; }
         }
       }
-      if (bestDiff < 1e-4 && isFinite(bestVal)) return bestVal;
+      if (bestDiff < 1e-4 && isFinite(bestVal)) return Math.abs(bestVal) < 1e-8 ? 0 : bestVal;
       const tail = vals.slice(-4).filter(x => isFinite(x));
       if (tail.length >= 3) {
         const l0 = tail[tail.length - 1], l1 = tail[tail.length - 2], l2 = tail[tail.length - 3];
+        if (Math.abs(l0) < 1e-5 && Math.abs(l0) < Math.abs(l1) && Math.abs(l1) < Math.abs(l2)) return 0;
         if (Math.abs(l0) > 1e4 && Math.abs(l0) > 2.5 * Math.abs(l1) && Math.abs(l1) > 2.5 * Math.abs(l2) && Math.sign(l0) === Math.sign(l1)) {
           return l0 > 0 ? Infinity : -Infinity;
         }
@@ -4667,12 +5235,334 @@
     return traces;
   }
 
-  function computeArgand(args) {
-    if (!args.length) throw new Error('用法: argand(1+2i, -2+i) 或 argand(z^3 = 1)');
-    const first = args[0].trim();
-    if (args.length === 1 && first.includes('=')) {
-      return computeCSolve([first]);
+  function replaceAbsPipes(str) {
+    let s = String(str);
+    while (/\|[^|]+\|/.test(s)) s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
+    return s;
+  }
+
+  function normalizeComplexLocusExpr(str) {
+    let s = String(str || '').trim()
+      .replace(/π/g, 'pi').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/−/g, '-');
+    s = replaceAbsPipes(s);
+    s = s
+      .replace(/\bRes\s*\(/gi, 're(')
+      .replace(/\bRe\s*\(/gi, 're(')
+      .replace(/\bIm\s*\(/gi, 'im(')
+      .replace(/\bArg\s*\(/gi, 'arg(')
+      .replace(/\bMod\s*\(/gi, 'abs(');
+    return normalizeMathExpr(s);
+  }
+
+  function evalComplexExprAt(compiled, x, y) {
+    try {
+      const z = math.complex(x, y);
+      const val = compiled.evaluate({ z, i: math.complex(0, 1) });
+      if (typeof val === 'number') return isFinite(val) ? val : NaN;
+      if (val && val.isComplex) return Math.abs(val.im) < 1e-11 && isFinite(val.re) ? val.re : NaN;
+      return NaN;
+    } catch (e) { return NaN; }
+  }
+
+  function probeComplexAffine(innerExpr) {
+    try {
+      const comp = math.compile(normalizeComplexLocusExpr(innerExpr));
+      const evC = (x, y) => comp.evaluate({ z: math.complex(x, y), i: math.complex(0, 1) });
+      const b = evC(0, 0), v1 = evC(1, 0), vi = evC(0, 1), v2 = evC(2, 3);
+      const toC = q => (q && q.isComplex ? math.complex(q.re, q.im) : math.complex(Number(q), 0));
+      const B = toC(b), A1 = toC(v1), Ai = toC(vi), A2 = toC(v2);
+      const k = math.subtract(A1, B);
+      const ki = math.subtract(Ai, B);
+      if (Math.hypot(ki.re + k.im, ki.im - k.re) > 1e-8) return null;
+      const pred2 = math.add(B, math.multiply(k, math.complex(2, 3)));
+      if (Math.hypot(pred2.re - A2.re, pred2.im - A2.im) > 1e-8) return null;
+      const kMag = Math.hypot(k.re, k.im);
+      if (kMag < 1e-12) return null;
+      const z0 = math.divide(math.multiply(-1, B), k);
+      return { k: { re: k.re, im: k.im, mag: kMag }, z0: { re: z0.re, im: z0.im } };
+    } catch (e) { return null; }
+  }
+
+  function computeArgandLocus(rawArgs) {
+    const splitAtomicRels = s => {
+      const normS = String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/−/g, '-');
+      const parts = [], ops = [];
+      let cur = '', dp = 0, i = 0;
+      while (i < normS.length) {
+        const ch = normS[i];
+        if (ch === '(' || ch === '[') dp++;
+        else if (ch === ')' || ch === ']') dp--;
+        if (dp === 0) {
+          const two = normS.slice(i, i + 2);
+          if (two === '<=' || two === '>=') {
+            parts.push(cur.trim()); ops.push(two); cur = ''; i += 2; continue;
+          }
+          if (ch === '<' || ch === '>' || ch === '=') {
+            parts.push(cur.trim()); ops.push(ch); cur = ''; i++; continue;
+          }
+        }
+        cur += ch; i++;
+      }
+      parts.push(cur.trim());
+      if (parts.length < 2 || parts.some(p => !p)) throw new Error(`无效复平面关系式: ${s}`);
+      const list = [];
+      for (let k = 0; k < ops.length; k++) {
+        list.push({ raw: `${parts[k]} ${ops[k]} ${parts[k + 1]}`, lhs: parts[k], op: ops[k], rhs: parts[k + 1] });
+      }
+      return list;
+    };
+
+    const constraints = [];
+    rawArgs.forEach(a => constraints.push(...splitAtomicRels(a)));
+    const hasIneq = constraints.some(c => c.op !== '=');
+    const compiledList = constraints.map(c => {
+      const L = normalizeComplexLocusExpr(c.lhs), R = normalizeComplexLocusExpr(c.rhs);
+      return {
+        raw: c.raw, lhs: c.lhs, op: c.op, rhs: c.rhs, L, R,
+        strict: c.op === '<' || c.op === '>',
+        isEq: c.op === '=',
+        compL: math.compile(L), compR: math.compile(R),
+        compDiff: math.compile(`(${L}) - (${R})`)
+      };
+    });
+
+    const shapes = [];
+    let minX = -4, maxX = 4, minY = -4, maxY = 4;
+    const expandBounds = (x, y, pad = 1.5) => {
+      minX = Math.min(minX, x - pad); maxX = Math.max(maxX, x + pad);
+      minY = Math.min(minY, y - pad); maxY = Math.max(maxY, y + pad);
+    };
+
+    const extractUnwrappedFn = (exprStr, fnName) => {
+      let s = String(exprStr).trim();
+      while (s.startsWith('(') && s.endsWith(')')) s = s.slice(1, -1).trim();
+      const m = s.match(new RegExp(`^${fnName}\\((.*)\\)$`, 'i'));
+      return m ? m[1] : null;
+    };
+
+    compiledList.forEach(c => {
+      const absL = extractUnwrappedFn(c.L, 'abs'), absR = extractUnwrappedFn(c.R, 'abs');
+      const reL = extractUnwrappedFn(c.L, 're'), reR = extractUnwrappedFn(c.R, 're');
+      const imL = extractUnwrappedFn(c.L, 'im'), imR = extractUnwrappedFn(c.R, 'im');
+      const argL = extractUnwrappedFn(c.L, 'arg'), argR = extractUnwrappedFn(c.R, 'arg');
+      const valR = evalComplexExprAt(c.compR, 0, 0), valR1 = evalComplexExprAt(c.compR, 1, 1);
+      const valL = evalComplexExprAt(c.compL, 0, 0), valL1 = evalComplexExprAt(c.compL, 1, 1);
+      const rConst = isFinite(valR) && isFinite(valR1) && Math.abs(valR - valR1) < 1e-11 && !/\bz\b/.test(c.R);
+      const lConst = isFinite(valL) && isFinite(valL1) && Math.abs(valL - valL1) < 1e-11 && !/\bz\b/.test(c.L);
+
+      if (absL && absR) {
+        const A = probeComplexAffine(absL), B = probeComplexAffine(absR);
+        if (A && B && Math.abs(A.k.mag - B.k.mag) < 1e-9) {
+          const z1 = A.z0, z2 = B.z0;
+          const mx = 0.5 * (z1.re + z2.re), my = 0.5 * (z1.im + z2.im);
+          const dx = z2.re - z1.re, dy = z2.im - z1.im;
+          expandBounds(z1.re, z1.im, 2.5); expandBounds(z2.re, z2.im, 2.5);
+          shapes.push({ kind: 'bisector', z1, z2, mx, my, dx, dy, strict: c.strict, raw: c.raw });
+          return;
+        }
+      }
+      const absInner = (absL && rConst) ? absL : (absR && lConst ? absR : null);
+      const rVal = (absL && rConst) ? valR : (absR && lConst ? valL : NaN);
+      if (absInner && isFinite(rVal) && rVal >= 0) {
+        const aff = probeComplexAffine(absInner);
+        if (aff) {
+          const R = rVal / aff.k.mag;
+          expandBounds(aff.z0.re - R, aff.z0.im - R, 1.2);
+          expandBounds(aff.z0.re + R, aff.z0.im + R, 1.2);
+          shapes.push({ kind: 'circle', x0: aff.z0.re, y0: aff.z0.im, r: R, strict: c.strict, raw: c.raw });
+          return;
+        }
+      }
+      const reInner = (reL && rConst) ? reL : (reR && lConst ? reR : null);
+      const reC = (reL && rConst) ? valR : (reR && lConst ? valL : NaN);
+      if (reInner && isFinite(reC)) {
+        const aff = probeComplexAffine(reInner);
+        if (aff && Math.abs(aff.k.im) < 1e-11) {
+          const xLine = aff.z0.re + reC / aff.k.re;
+          expandBounds(xLine, 0, 3);
+          shapes.push({ kind: 'vline', x: xLine, strict: c.strict, raw: c.raw });
+          return;
+        }
+      }
+      const imInner = (imL && rConst) ? imL : (imR && lConst ? imR : null);
+      const imC = (imL && rConst) ? valR : (imR && lConst ? valL : NaN);
+      if (imInner && isFinite(imC)) {
+        const aff = probeComplexAffine(imInner);
+        if (aff && Math.abs(aff.k.im) < 1e-11) {
+          const yLine = aff.z0.im + imC / aff.k.re;
+          expandBounds(0, yLine, 3);
+          shapes.push({ kind: 'hline', y: yLine, strict: c.strict, raw: c.raw });
+          return;
+        }
+      }
+      const argInner = (argL && rConst) ? argL : (argR && lConst ? argR : null);
+      const argC = (argL && rConst) ? valR : (argR && lConst ? valL : NaN);
+      if (argInner && isFinite(argC)) {
+        const aff = probeComplexAffine(argInner);
+        if (aff && aff.k.re > 0 && Math.abs(aff.k.im) < 1e-11) {
+          expandBounds(aff.z0.re, aff.z0.im, 4);
+          shapes.push({ kind: 'ray', x0: aff.z0.re, y0: aff.z0.im, theta: argC, strict: c.strict, raw: c.raw });
+          return;
+        }
+      }
+      shapes.push({ kind: 'generic', c });
+    });
+
+    const half = 0.5 * Math.max(maxX - minX, maxY - minY);
+    const cx = 0.5 * (minX + maxX), cy = 0.5 * (minY + maxY);
+    minX = cx - half; maxX = cx + half; minY = cy - half; maxY = cy + half;
+
+    const traces = [];
+    const span = maxX - minX;
+    if (hasIneq) {
+      const N = 128;
+      const gx = Array.from({ length: N }, (_, i) => minX + (span * i) / (N - 1));
+      const gy = Array.from({ length: N }, (_, j) => minY + (span * j) / (N - 1));
+      const tolEq = span / (N - 1) * 0.85;
+      const zGrid = gy.map(yv => gx.map(xv => {
+        for (const c of compiledList) {
+          const d = evalComplexExprAt(c.compDiff, xv, yv);
+          if (!isFinite(d)) return 0;
+          if (c.op === '=' && Math.abs(d) > tolEq) return 0;
+          if (c.op === '<' && !(d < 0)) return 0;
+          if (c.op === '<=' && !(d <= 1e-11)) return 0;
+          if (c.op === '>' && !(d > 0)) return 0;
+          if (c.op === '>=' && !(d >= -1e-11)) return 0;
+        }
+        return 1;
+      }));
+      traces.push({
+        type: 'heatmap', x: gx, y: gy, z: zGrid, showscale: false, zmin: 0, zmax: 1, zsmooth: 'best',
+        colorscale: [[0, 'rgba(0,0,0,0)'], [1, 'rgba(47,129,247,0.32)']],
+        name: 'Feasible Region', hoverinfo: 'skip'
+      });
     }
+
+    const palette = ['#2f81f7', '#3fb950', '#d29922', '#a371f7', '#f85149'];
+    shapes.forEach((sh, idx) => {
+      const col = palette[idx % palette.length];
+      const dash = sh.strict ? 'dash' : 'solid';
+      if (sh.kind === 'circle') {
+        const th = Array.from({ length: 181 }, (_, k) => (2 * Math.PI * k) / 180);
+        traces.push({
+          type: 'scatter', mode: 'lines', x: th.map(t => sh.x0 + sh.r * Math.cos(t)), y: th.map(t => sh.y0 + sh.r * Math.sin(t)),
+          name: sh.raw, line: { color: col, width: 2.5, dash }
+        });
+        traces.push({
+          type: 'scatter', mode: 'markers', x: [sh.x0], y: [sh.y0],
+          name: `Center (${formatNum(sh.x0, 4)}, ${formatNum(sh.y0, 4)})`,
+          marker: { size: 7, color: col }
+        });
+      } else if (sh.kind === 'vline') {
+        traces.push({ type: 'scatter', mode: 'lines', x: [sh.x, sh.x], y: [minY, maxY], name: sh.raw, line: { color: col, width: 2.5, dash } });
+      } else if (sh.kind === 'hline') {
+        traces.push({ type: 'scatter', mode: 'lines', x: [minX, maxX], y: [sh.y, sh.y], name: sh.raw, line: { color: col, width: 2.5, dash } });
+      } else if (sh.kind === 'bisector') {
+        const L = Math.hypot(sh.dx, sh.dy) || 1;
+        const tx = -sh.dy / L, ty = sh.dx / L;
+        traces.push({
+          type: 'scatter', mode: 'lines', x: [sh.mx - span * tx, sh.mx + span * tx], y: [sh.my - span * ty, sh.my + span * ty],
+          name: sh.raw, line: { color: col, width: 2.5, dash }
+        });
+        traces.push({
+          type: 'scatter', mode: 'markers', x: [sh.z1.re, sh.z2.re], y: [sh.z1.im, sh.z2.im],
+          name: 'Foci / Anchor Points', marker: { size: 7, color: '#f85149' }
+        });
+      } else if (sh.kind === 'ray') {
+        const len = span * 1.4;
+        traces.push({
+          type: 'scatter', mode: 'lines',
+          x: [sh.x0, sh.x0 + len * Math.cos(sh.theta)], y: [sh.y0, sh.y0 + len * Math.sin(sh.theta)],
+          name: sh.raw, line: { color: col, width: 2.5, dash }
+        });
+        traces.push({
+          type: 'scatter', mode: 'markers', x: [sh.x0], y: [sh.y0], name: 'Vertex (excl.)',
+          marker: { size: 8, color: '#0d1117', line: { color: col, width: 2 } }
+        });
+      } else if (sh.kind === 'generic' && sh.c.isEq) {
+        const N = 110;
+        const gx = Array.from({ length: N }, (_, i) => minX + (span * i) / (N - 1));
+        const gy = Array.from({ length: N }, (_, j) => minY + (span * j) / (N - 1));
+        const zC = gy.map(yv => gx.map(xv => evalComplexExprAt(sh.c.compDiff, xv, yv)));
+        traces.push({
+          type: 'contour', x: gx, y: gy, z: zC, showscale: false,
+          contours: { coloring: 'none', start: 0, end: 0, size: 1 },
+          line: { color: col, width: 2.5 }, name: sh.c.raw
+        });
+      }
+    });
+
+    const descItems = shapes.map((sh, i) => {
+      if (sh.kind === 'circle') return `${constraints[i].raw}: Circle C=(${formatNum(sh.x0, 4)}, ${formatNum(sh.y0, 4)}), r=${formatNum(sh.r, 4)}`;
+      if (sh.kind === 'vline') return `${constraints[i].raw}: x=${formatNum(sh.x, 5)}`;
+      if (sh.kind === 'hline') return `${constraints[i].raw}: y=${formatNum(sh.y, 5)}`;
+      if (sh.kind === 'ray') return `${constraints[i].raw}: Ray from (${formatNum(sh.x0, 3)}, ${formatNum(sh.y0, 3)}), θ=${formatNum(sh.theta * 180 / Math.PI, 2)}°`;
+      if (sh.kind === 'bisector') return `${constraints[i].raw}: Perp Bisector`;
+      return constraints[i].raw;
+    });
+    const texList = constraints.map(c => polishTeX(c.raw.replace(/Res\(/gi, '\\operatorname{Re}(').replace(/\bRe\(/g, '\\operatorname{Re}(').replace(/\bIm\(/g, '\\operatorname{Im}(').replace(/\barg\(/gi, '\\arg(').replace(/\|([^|]+)\|/g, '\\left|$1\\right|').replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ')));
+    const tex = texList.join(',\\quad ');
+    const steps = [mkStep(hasIneq ? '在 Argand 复平面绘制复数轨迹边界与满足条件的阴影区域' : '解析复数方程并在 Argand 复平面绘制轨迹', hasIneq ? 'Complex Locus Boundaries & Shaded Region' : 'Complex Locus on Argand Diagram', tex)];
+    return {
+      kind: 'steps_plot', tex,
+      raw: `Argand Locus: ${descItems.join(' | ')}`,
+      steps, traces,
+      xLabel: 'Re(z)', yLabel: 'Im(z)',
+      layoutExtra: { xaxis: { range: [minX, maxX], scaleanchor: 'y' }, yaxis: { range: [minY, maxY] } }
+    };
+  }
+
+  function computeResidue(args) {
+    if (args.length < 2) throw new Error('用法: residue(f, z, z0) 或 Res(f, z0)  例: residue(1/(z^2+1), z, i)');
+    let fExpr, v, z0Expr;
+    if (args.length >= 3) { fExpr = args[0]; v = args[1].trim(); z0Expr = args[2]; }
+    else {
+      fExpr = args[0]; z0Expr = args[1];
+      const stripped = fExpr.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, w => BUILTIN_NAMES.has(w) ? '' : w);
+      v = (stripped.match(/\b([zws])\b/) || stripped.match(/\b([a-zA-Z])\b/) || ['z', 'z'])[1];
+    }
+    const z0Raw = evaluateMath(z0Expr);
+    const z0 = (z0Raw && z0Raw.isComplex) ? z0Raw : math.complex(Number(z0Raw), 0);
+    if (!isFinite(z0.re) || !isFinite(z0.im)) throw new Error('奇点 z0 必须为有限复数');
+    const comp = math.compile(normalizeComplexLocusExpr(fExpr));
+    const contourInt = r => {
+      const N = 128;
+      let sumRe = 0, sumIm = 0;
+      for (let k = 0; k < N; k++) {
+        const th = (2 * Math.PI * k) / N;
+        const dz = math.complex(r * Math.cos(th), r * Math.sin(th));
+        const zk = math.add(z0, dz);
+        const fz = comp.evaluate({ [v]: zk, z: zk, i: math.complex(0, 1) });
+        const fC = (fz && fz.isComplex) ? fz : math.complex(Number(fz), 0);
+        const term = math.multiply(dz, fC);
+        sumRe += term.re; sumIm += term.im;
+      }
+      return { re: sumRe / N, im: sumIm / N };
+    };
+    let r1 = contourInt(2e-3), r2 = contourInt(1e-3);
+    if (!isFinite(r2.re) || !isFinite(r2.im) || Math.hypot(r1.re - r2.re, r1.im - r2.im) > 5e-4 * Math.max(1, Math.hypot(r2.re, r2.im))) {
+      r2 = contourInt(5e-3);
+    }
+    const fc = formatComplexExact(r2.re, r2.im);
+    const z0Fmt = formatComplexExact(z0.re, z0.im);
+    const tex = `\\operatorname{Res}_{${v}=${z0Fmt.tex}}\\left(${polishTeX(fExpr, new Set([v]))}\\right) = ${fc.tex}`;
+    const steps = [mkStep(`以柯西围道积分 1/(2πi) ∮ f(${v}) d${v} 数值高精度求留数并化简`, 'Cauchy Contour Integral Residue Evaluation', tex)];
+    return { kind: 'steps_out', tex, raw: fc.raw, steps, numeric: Math.abs(fc.im) < 1e-11 ? fc.re : undefined };
+  }
+
+  function computeArgand(args) {
+    if (!args.length) throw new Error('用法: argand(1+2i, -2+i), argand(z^3 = 1) 或轨迹 argand(|z-2i|<3, Re(z)>=0)');
+    const hasRel = args.some(a => /(?:<=|>=|<|>|=)/.test(a));
+    if (hasRel) {
+      const first = args[0].trim();
+      const hasIneq = args.some(a => /(?:<=|>=|<|>)/.test(a));
+      const hasComplexOps = args.some(a => /\|/.test(a) || /\b(?:re|res|im|arg|mod|abs|conj)\s*\(/i.test(a) || /[-+]?\d*\.?\d*\s*\*?\s*i\b/i.test(a));
+      if (args.length === 1 && !hasIneq && !hasComplexOps && /\bz\b/i.test(first)) {
+        return computeCSolve([first]);
+      }
+      return computeArgandLocus(args);
+    }
+    const first = args[0].trim();
     const itemsRaw = (args.length === 1 && first.startsWith('[') && first.endsWith(']'))
       ? splitArgs(first.slice(1, -1))
       : args;
@@ -5087,22 +5977,79 @@
       }
     }
 
+    try {
+      const transS = nerdamer(`simplify(${fDiff})`).toString();
+      const singleFnM = transS.match(/(exp|log|sin|cos|tan)\(([^()]+)\)|e\^\(([^()]+)\)|e\^([a-zA-Z])\b/i);
+      if (singleFnM) {
+        const fnKind = singleFnM[1] ? singleFnM[1].toLowerCase() : 'exp';
+        const innerArg = singleFnM[2] || singleFnM[3] || singleFnM[4];
+        const linArg = extractPolyCoeffs(innerArg, v, 1);
+        const subU = transS.replace(singleFnM[0], '__sU');
+        const cLin = !new RegExp(`\\b${v}\\b`).test(subU) ? extractPolyCoeffs(subU, '__sU', 1) : null;
+        if (linArg && linArg.length === 2 && cLin && cLin.length === 2 && Math.abs(cLin[1]) > 1e-12) {
+          const rhs = -cLin[0] / cLin[1], [q, p] = linArg;
+          const linSol = uVal => (uVal - q) / p;
+          if (fnKind === 'exp' && rhs > 0) {
+            const xV = linSol(Math.log(rhs)), fNum = snapScalar(xV);
+            const rawS = (Math.abs(q) < 1e-11 && Math.abs(p - 1) < 1e-11) ? `ln(${snapScalar(rhs).raw})` : fNum.raw;
+            const texS = (Math.abs(q) < 1e-11 && Math.abs(p - 1) < 1e-11) ? `${v} = \\ln\\left(${snapScalar(rhs).tex}\\right) \\approx ${formatTeXNum(xV, 8)}` : `${v} = ${fNum.tex}`;
+            return { raw: `[${rawS}]`, tex: texS, numeric: xV };
+          }
+          if (fnKind === 'log') {
+            const xV = linSol(Math.exp(rhs)), fNum = snapScalar(xV);
+            const rawS = (Math.abs(q) < 1e-11 && Math.abs(p - 1) < 1e-11) ? (Math.abs(rhs - 1) < 1e-11 ? 'e' : `e^(${snapScalar(rhs).raw})`) : fNum.raw;
+            const texS = (Math.abs(q) < 1e-11 && Math.abs(p - 1) < 1e-11) ? `${v} = ${rawS === 'e' ? 'e' : `e^{${snapScalar(rhs).tex}}`} \\approx ${formatTeXNum(xV, 8)}` : `${v} = ${fNum.tex}`;
+            return { raw: `[${rawS}]`, tex: texS, numeric: xV };
+          }
+          if ((fnKind === 'sin' || fnKind === 'cos') && Math.abs(rhs) <= 1 + 1e-11) {
+            const clamped = Math.max(-1, Math.min(1, rhs));
+            const a0 = fnKind === 'sin' ? Math.asin(clamped) : Math.acos(clamped);
+            const angles = fnKind === 'sin' ? [a0, Math.PI - a0] : [a0, -a0];
+            const xVals = [...new Set(angles.map(u => linSol(u)))];
+            const fmts = xVals.map(xv => {
+              const ex = tryExactValue('', xv);
+              if (ex) return ex;
+              const s = snapScalar(xv);
+              return { raw: s.raw, tex: s.tex };
+            });
+            return { raw: `[${fmts.map(f => f.raw).join(', ')}]`, tex: `${v} = \\left[${fmts.map(f => f.tex).join(',\\; ')}\\right]`, numeric: xVals.length === 1 ? xVals[0] : undefined };
+          }
+          if (fnKind === 'tan') {
+            const xv = linSol(Math.atan(rhs));
+            const ex = tryExactValue('', xv) || snapScalar(xv);
+            return { raw: `[${ex.raw}]`, tex: `${v} = ${ex.tex}`, numeric: xv };
+          }
+        }
+      }
+    } catch (e) {}
+
     const sol = nerdamer.solve(eqCAS, v);
-    const cleanRaw = sanitizeNerdamerRoot(sol.toString());
+    const evDiff = makeNumericEval(fDiff, v);
+    const elems = (sol.symbol && sol.symbol.elements) ? sol.symbol.elements : [sol];
+    const cleanElems = [];
+    const seenNums = [];
+    elems.forEach(el => {
+      const s = sanitizeNerdamerRoot(el.toString());
+      let nv = NaN;
+      try { nv = Number(evalRadMath(s)); } catch (e) {}
+      if (isFinite(nv)) {
+        const resErr = Math.abs(evDiff(nv));
+        if (isFinite(resErr) && resErr > 1e-3) return;
+        if (seenNums.some(x => Math.abs(x - nv) < 1e-6)) return;
+        seenNums.push(nv);
+        cleanElems.push(/^-?\d{6,}\/\d{6,}$/.test(s) ? formatNum(nv, 9) : s);
+      } else {
+        if (!cleanElems.includes(s)) cleanElems.push(s);
+      }
+    });
+    const cleanRaw = cleanElems.length ? `[${cleanElems.join(', ')}]` : sanitizeNerdamerRoot(sol.toString());
     let cleanTeX;
     try {
-      cleanTeX = polishTeX(`${v} = ${nerdamer(cleanRaw).toTeX()}`, bound);
+      cleanTeX = polishTeX(`${v} = ${cleanElems.length === 1 ? nerdamer(cleanElems[0]).toTeX() : cleanElems.map(c => nerdamer(c).toTeX()).join(',\\; ')}`, bound);
     } catch (e) {
       cleanTeX = polishTeX(`${v} = ${sol.toTeX()}`, bound);
     }
-    let numeric;
-    try {
-      const elems = sol.symbol && sol.symbol.elements;
-      if (elems && elems.length === 1) {
-        const val = Number(evalRadMath(sanitizeNerdamerRoot(elems[0].toString())));
-        if (isFinite(val)) numeric = val;
-      }
-    } catch (e) {}
+    const numeric = seenNums.length === 1 ? seenNums[0] : undefined;
     return { raw: cleanRaw, tex: cleanTeX, numeric };
   }
 
@@ -5927,7 +6874,7 @@
       try { return polishTeX(nerdamer(casStr).toTeX(), bSet); } catch (e) { return String(casStr); }
     };
 
-    const directSubjectRe = /^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|eulerMethod|arcLength|solidRev|tangentLine|extrema|riemann|sequence|gradient|completeSquare|propFrac|vecAnalyze|luDecomp|rref|markov|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|tvm|compound|npv|irr|loan|bondPrice|capm|blackScholes|gini)\(/i;
+    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|solidRev|tangentLine|extrema|riemann|sequence|gradient|completeSquare|propFrac|vecAnalyze|luDecomp|qrDecomp|rref|markov|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|hardyWeinberg|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|gini)\(/i;
     if (directSubjectRe.test(inner)) {
       return evalSingleExpr(-1, inner, false, true);
     }
@@ -9320,6 +10267,196 @@
     return { kind: 'steps_plot', tex, raw: `CAPM: E(R)=${formatNum(er * 100, 5)}% (${formatNum(er, 6)})${sharpe !== null ? `, Sharpe=${formatNum(sharpe, 5)}` : ''}`, kpis, steps, traces, xLabel: 'Beta (β)', yLabel: 'Expected Return (%)', numeric: er };
   }
 
+  function computeDoubleInt(args) {
+    if (args.length < 7) throw new Error('用法: doubleInt(f, x, x1, x2, y, y1, y2)  例: doubleInt(x*y, x, 0, 1, y, 0, 2)');
+    const fExpr = args[0], xV = args[1].trim(), x1 = Number(evaluateMath(args[2])), x2 = Number(evaluateMath(args[3]));
+    const yV = args[4].trim(), y1 = Number(evaluateMath(args[5])), y2 = Number(evaluateMath(args[6]));
+    if (!isFinite(x1) || !isFinite(x2) || !isFinite(y1) || !isFinite(y2)) throw new Error('积分上下限必须为有限实数');
+    const sc = getScope();
+    const comp = math.compile(normalizeMathExpr(fExpr));
+    const evalXY = (xv, yv) => { try { const r = comp.evaluate(Object.assign({}, sc, { [xV]: xv, [yV]: yv })); return (typeof r === 'number' && isFinite(r)) ? r : 0; } catch (e) { return 0; } };
+    const gl16Nodes = [-0.9894009349916499,-0.9445750230732326,-0.8656312023878318,-0.755404408355003,-0.6178762444026438,-0.4580167776572274,-0.2816035507792589,-0.0950125098376374,0.0950125098376374,0.2816035507792589,0.4580167776572274,0.6178762444026438,0.755404408355003,0.8656312023878318,0.9445750230732326,0.9894009349916499];
+    const gl16W = [0.0271524594117541,0.0622535239386479,0.0951585116824928,0.1246289712555339,0.1495959888165767,0.1691565193950025,0.1826034150449236,0.1894506104550685,0.1894506104550685,0.1826034150449236,0.1691565193950025,0.1495959888165767,0.1246289712555339,0.0951585116824928,0.0622535239386479,0.0271524594117541];
+    const xm = 0.5 * (x1 + x2), xh = 0.5 * (x2 - x1), ym = 0.5 * (y1 + y2), yh = 0.5 * (y2 - y1);
+    let val = 0;
+    for (let i = 0; i < 16; i++) {
+      const xv = xm + xh * gl16Nodes[i];
+      let iy = 0;
+      for (let j = 0; j < 16; j++) iy += gl16W[j] * evalXY(xv, ym + yh * gl16Nodes[j]);
+      val += gl16W[i] * iy;
+    }
+    val *= xh * yh;
+    const exact = tryExactValue(fExpr, val);
+    const nx = Array.from({ length: 28 }, (_, i) => x1 + ((x2 - x1) * i) / 27);
+    const ny = Array.from({ length: 28 }, (_, j) => y1 + ((y2 - y1) * j) / 27);
+    const zMat = ny.map(yv => nx.map(xv => evalXY(xv, yv)));
+    const trace = { type: 'surface', x: nx, y: ny, z: zMat, colorscale: 'Viridis', showscale: true };
+    const valTeX = (exact && !exact.exactOnly) ? `${exact.tex} \\approx ${formatTeXNum(val, 9)}` : formatTeXNum(val, 10);
+    const steps = [mkStep('在矩形域上应用 16×16 高斯-勒让德二维求积计算二重积分并绘制被积曲面', '16×16 2D Gauss-Legendre Double Integral & Surface', `\\int_{${y1}}^{${y2}} \\int_{${x1}}^{${x2}} f\\,\\mathrm{d}${xV}\\mathrm{d}${yV} = ${valTeX}`)];
+    return { kind: 'steps_plot', plotType: 'solid3d', tex: `I = ${valTeX}`, raw: exact && !exact.exactOnly ? `${exact.raw} (≈ ${formatNum(val, 10)})` : formatNum(val, 10), steps, traces: [trace], numeric: val };
+  }
+
+  function computeQR(args) {
+    if (!args.length) throw new Error('用法: qrDecomp(A)  例: qrDecomp([[1, 1], [1, 0], [0, 1]])');
+    const A = toMatrix2D(evaluateMath(args[0]));
+    const m = A.length, n = A[0].length;
+    const cols = Array.from({ length: n }, (_, j) => A.map(r => r[j]));
+    const Qcols = [];
+    const R = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let j = 0; j < n; j++) {
+      const v = cols[j].slice();
+      for (let i = 0; i < j; i++) {
+        const dot = Qcols[i].reduce((s, qk, k) => s + qk * v[k], 0);
+        R[i][j] = dot;
+        for (let k = 0; k < m; k++) v[k] -= dot * Qcols[i][k];
+      }
+      const norm = Math.hypot(...v);
+      R[j][j] = norm;
+      Qcols.push(norm > 1e-12 ? v.map(x => x / norm) : v.map(() => 0));
+    }
+    const Q = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => Qcols[j][i]));
+    const fmtM = M => `\\begin{bmatrix}${M.map(r => r.map(x => snapScalar(x).tex).join(' & ')).join(' \\\\ ')}\\end{bmatrix}`;
+    const rawM = M => `[${M.map(r => `[${r.map(x => snapScalar(x).raw).join(', ')}]`).join(', ')}]`;
+    const tex = `Q = ${fmtM(Q)},\\qquad R = ${fmtM(R)}`;
+    const steps = [mkStep('施密特正交化 (Gram-Schmidt) 求正交矩阵 Q 与上三角矩阵 R', 'Gram-Schmidt QR Factorization A = QR', tex)];
+    return { kind: 'steps_out', tex, raw: `Q=${rawM(Q)} | R=${rawM(R)}`, steps };
+  }
+
+  function computeHardyWeinberg(args) {
+    if (!args.length) throw new Error('用法: hardyWeinberg(q2_or_p [, N, "p"|"q"|"q2"])  例: hardyWeinberg(0.16, 1000)');
+    const val = Number(evaluateMath(args[0]));
+    const N = args[1] !== undefined && args[1] !== '' ? Number(evaluateMath(args[1])) : null;
+    const mode = (args[2] || 'q2').trim().replace(/^(['"])(.*)\1$/, '$2').toLowerCase();
+    if (val < 0 || val > 1) throw new Error('频率参数须在 [0, 1] 之间');
+    const q = mode === 'p' ? 1 - val : (mode === 'q' ? val : Math.sqrt(val));
+    const p = 1 - q, p2 = p * p, pq2 = 2 * p * q, q2 = q * q;
+    const kpis = [
+      { labelZh: '显性等位基因 p', labelEn: 'Dominant p', val: formatNum(p, 6) },
+      { labelZh: '隐性等位基因 q', labelEn: 'Recessive q', val: formatNum(q, 6) },
+      { labelZh: '显性纯合 p²', labelEn: 'AA (p²)', val: N ? `${formatNum(p2, 5)} (${Math.round(p2 * N)})` : formatNum(p2, 6) },
+      { labelZh: '杂合携带者 2pq', labelEn: 'Aa (2pq)', val: N ? `${formatNum(pq2, 5)} (${Math.round(pq2 * N)})` : formatNum(pq2, 6) },
+      { labelZh: '隐性纯合 q²', labelEn: 'aa (q²)', val: N ? `${formatNum(q2, 5)} (${Math.round(q2 * N)})` : formatNum(q2, 6) }
+    ];
+    const traces = [{ type: 'bar', x: ['AA (p²)', 'Aa (2pq)', 'aa (q²)'], y: [p2, pq2, q2], marker: { color: ['#2f81f7', '#3fb950', '#d29922'] } }];
+    const tex = `p=${formatTeXNum(p, 5)},\\;q=${formatTeXNum(q, 5)},\\; p^2+2pq+q^2 = ${formatTeXNum(p2, 4)}+${formatTeXNum(pq2, 4)}+${formatTeXNum(q2, 4)} = 1`;
+    const steps = [mkStep('由哈迪-温伯格平衡公式 p + q = 1, p² + 2pq + q² = 1 推算基因频率', 'Hardy-Weinberg Equilibrium Frequencies', tex)];
+    return { kind: 'steps_plot', tex, raw: `H-W: p=${formatNum(p, 5)}, q=${formatNum(q, 5)} | AA=${formatNum(p2, 5)}, Aa=${formatNum(pq2, 5)}, aa=${formatNum(q2, 5)}`, kpis, steps, traces, xLabel: 'Genotype', yLabel: 'Frequency', numeric: pq2 };
+  }
+
+  function computeCoulomb(args) {
+    if (args.length < 3) throw new Error('用法: coulomb(q1, q2, r)  例: coulomb(2e-6, -4e-6, 0.2)');
+    const q1 = Number(evaluateMath(args[0])), q2 = Number(evaluateMath(args[1])), r = Number(evaluateMath(args[2]));
+    if (!(r > 0)) throw new Error('距离 r 必须 > 0');
+    const ke = PHYS_CONSTS.ke.val;
+    const F = (ke * q1 * q2) / (r * r), U = (ke * q1 * q2) / r;
+    const E1 = (ke * Math.abs(q1)) / (r * r), V1 = (ke * q1) / r;
+    const rs = Array.from({ length: 80 }, (_, i) => r * (0.25 + (2.5 * i) / 79));
+    const traces = [{ type: 'scatter', mode: 'lines', x: rs, y: rs.map(rv => (ke * q1 * q2) / (rv * rv)), name: 'Force F(r) [N]', line: { color: '#2f81f7', width: 2.5 } }];
+    const kpis = [
+      { labelZh: '库仑力 F', labelEn: 'Force F', val: `${formatNum(F, 6)} N` },
+      { labelZh: '电势能 U', labelEn: 'Potential E U', val: `${formatNum(U, 6)} J` },
+      { labelZh: 'q1 在 r 处场强', labelEn: 'E1 at r', val: `${formatNum(E1, 6)} N/C` },
+      { labelZh: 'q1 在 r 处电势', labelEn: 'V1 at r', val: `${formatNum(V1, 6)} V` }
+    ];
+    const tex = `F = ${formatTeXNum(F, 6)}\\;\\mathrm{N},\\quad U = ${formatTeXNum(U, 6)}\\;\\mathrm{J}`;
+    const steps = [mkStep('应用库仑定律 F = k_e q₁q₂ / r² 计算静电力、电势能与场强', "Coulomb's Law & Electrostatic Energy", tex)];
+    return { kind: 'steps_plot', tex, raw: `Coulomb: F=${formatNum(F, 7)} N (${F < 0 ? 'attractive' : 'repulsive'}), U=${formatNum(U, 7)} J`, kpis, steps, traces, xLabel: 'r (m)', yLabel: 'F (N)', numeric: F };
+  }
+
+  function computeStandingWave(args) {
+    if (args.length < 3) throw new Error('用法: standingWave(L, n, v [, "string"|"open"|"closed"])');
+    const L = Number(evaluateMath(args[0])), n = Math.round(Number(evaluateMath(args[1]))), v = Number(evaluateMath(args[2]));
+    const type = (args[3] || 'string').trim().replace(/^(['"])(.*)\1$/, '$2').toLowerCase();
+    if (!(L > 0) || n < 1 || !(v > 0)) throw new Error('管/弦长 L > 0, 谐波阶数 n >= 1, 波速 v > 0');
+    const isClosed = /closed|半闭|一端/i.test(type);
+    const lam = isClosed ? (4 * L) / (2 * n - 1) : (2 * L) / n;
+    const freq = v / lam;
+    const xs = Array.from({ length: 160 }, (_, i) => (L * i) / 159);
+    const kVal = (2 * Math.PI) / lam;
+    const amp = xs.map(x => isClosed ? Math.sin(kVal * x) : (type === 'open' ? Math.cos(kVal * x) : Math.sin(kVal * x)));
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: xs, y: amp, name: `n=${n} (+phase)`, line: { color: '#2f81f7', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: xs, y: amp.map(a => -a), name: 'Envelope', line: { color: '#3fb950', width: 1.8, dash: 'dash' } }
+    ];
+    const kpis = [
+      { labelZh: '谐振频率 fn', labelEn: 'Freq fn', val: `${formatNum(freq, 6)} Hz` },
+      { labelZh: '波长 λn', labelEn: 'Wavelength λn', val: `${formatNum(lam, 6)} m` },
+      { labelZh: '波腹数 / 边界', labelEn: 'Mode', val: isClosed ? `Closed (${2 * n - 1}th harm.)` : `Harmonic n=${n}` }
+    ];
+    const tex = `\\lambda_{${n}} = ${formatTeXNum(lam, 6)}\\;\\mathrm{m},\\quad f_{${n}} = ${formatTeXNum(freq, 6)}\\;\\mathrm{Hz}`;
+    const steps = [mkStep(`计算${isClosed ? '一端封闭气柱' : '两端对称驻波'}第 ${n} 模态波长与频率`, 'Standing Wave Harmonic Wavelength & Frequency', tex)];
+    return { kind: 'steps_plot', tex, raw: `StandingWave(n=${n}): f=${formatNum(freq, 7)} Hz, lambda=${formatNum(lam, 7)} m`, kpis, steps, traces, xLabel: 'Position x (m)', yLabel: 'Relative Amplitude', numeric: freq };
+  }
+
+  function computeMichaelisMenten(args) {
+    if (args.length < 2) throw new Error('用法: michaelisMenten(Vmax, Km [, S])  例: michaelisMenten(120, 0.5, 1.5)');
+    const Vmax = Number(evaluateMath(args[0])), Km = Number(evaluateMath(args[1]));
+    const S = args[2] !== undefined && args[2] !== '' ? Number(evaluateMath(args[2])) : Km;
+    if (!(Vmax > 0) || !(Km > 0) || S < 0) throw new Error('Vmax, Km 必须 > 0 且底物浓度 [S] >= 0');
+    const rate = (Vmax * S) / (Km + S);
+    const xs = Array.from({ length: 120 }, (_, i) => (Math.max(5 * Km, S * 1.5) * i) / 119);
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: xs, y: xs.map(s => (Vmax * s) / (Km + s)), name: 'v([S])', line: { color: '#2f81f7', width: 2.5 } },
+      { type: 'scatter', mode: 'markers', x: [Km, S], y: [Vmax / 2, rate], name: 'Km (½Vmax) & [S]', marker: { size: [9, 10], color: ['#d29922', '#f85149'] } }
+    ];
+    const kpis = [
+      { labelZh: '反应初速率 v₀', labelEn: 'Rate v₀', val: formatNum(rate, 6) },
+      { labelZh: '饱和度 v/Vmax', labelEn: 'Saturation %', val: `${formatNum((rate / Vmax) * 100, 3)}%` },
+      { labelZh: '米氏常数 Km', labelEn: 'Km (½ Vmax)', val: formatNum(Km, 5) }
+    ];
+    const tex = `v = \\frac{V_{\\max}[S]}{K_m + [S]} = ${formatTeXNum(rate, 6)}\\quad (${formatTeXNum((rate / Vmax) * 100, 4)}\\%\\;V_{\\max})`;
+    const steps = [mkStep('代入米氏方程计算酶促反应速率并绘制双曲线动力学图', 'Michaelis-Menten Kinetics & Saturation Curve', tex)];
+    return { kind: 'steps_plot', tex, raw: `Michaelis-Menten: v(${S})=${formatNum(rate, 7)} (${formatNum(rate / Vmax * 100, 4)}% Vmax)`, kpis, steps, traces, xLabel: 'Substrate [S]', yLabel: 'Velocity v', numeric: rate };
+  }
+
+  function computePhillips(args) {
+    if (args.length < 4) throw new Error('用法: phillips(piE, u, uStar, beta)  π = πᵉ - β(u - u*)');
+    const [piE, u, uStar, beta] = args.map(a => Number(evaluateMath(a)));
+    const piAct = piE - beta * (u - uStar), gap = u - uStar;
+    const us = Array.from({ length: 40 }, (_, i) => Math.max(0.5, uStar - 4) + ((Math.max(u + 2, uStar + 4) - Math.max(0.5, uStar - 4)) * i) / 39);
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: us, y: us.map(uv => piE - beta * (uv - uStar)), name: 'SRPC', line: { color: '#2f81f7', width: 2.5 } },
+      { type: 'scatter', mode: 'lines', x: [uStar, uStar], y: [piE - 5, piE + 5], name: `LRPC (u*=${uStar}%)`, line: { color: '#d29922', width: 2, dash: 'dash' } },
+      { type: 'scatter', mode: 'markers', x: [u], y: [piAct], name: `Current (${u}%, ${formatNum(piAct, 3)}%)`, marker: { size: 9, color: '#f85149' } }
+    ];
+    const steps = [mkStep('根据附加预期的短期菲利普斯曲线 π = πᵉ - β(u - u*) 求解通胀率', 'Expectations-Augmented Phillips Curve', `\\pi = ${piE} - ${beta}(${u} - ${uStar}) = ${formatTeXNum(piAct, 5)}\\%`)];
+    return { kind: 'steps_plot', tex: `\\pi = ${formatTeXNum(piAct, 5)}\\%,\\quad u - u^* = ${formatTeXNum(gap, 4)}\\%`, raw: `Phillips: π=${formatNum(piAct, 5)}%, u-u*=${formatNum(gap, 4)}%`, steps, traces, xLabel: 'Unemployment u (%)', yLabel: 'Inflation π (%)', numeric: piAct };
+  }
+
+  function computeAmortTable(args) {
+    if (args.length < 3) throw new Error('用法: amortTable(principal, annualRate, years [, freq=12])');
+    const P = Number(evaluateMath(args[0])), rAnn = Number(evaluateMath(args[1])), yrs = Number(evaluateMath(args[2]));
+    const freq = args[3] ? Math.round(Number(evaluateMath(args[3]))) : 12;
+    const N = Math.round(yrs * freq), i = rAnn / freq;
+    if (!(P > 0) || N < 1) throw new Error('本金 P > 0 且总期数 >= 1');
+    const pmt = Math.abs(i) < 1e-12 ? P / N : (P * i) / (1 - Math.pow(1 + i, -N));
+    let bal = P, totInt = 0;
+    const headers = ['Period', 'Payment', 'Principal', 'Interest', 'Balance'];
+    const rows = [], xs = [], pArr = [], iArr = [];
+    for (let k = 1; k <= N; k++) {
+      const interest = bal * i;
+      const prin = pmt - interest;
+      bal = Math.max(0, bal - prin);
+      totInt += interest;
+      xs.push(k); pArr.push(prin); iArr.push(interest);
+      if (k <= 24 || k === N || k % Math.max(1, Math.floor(N / 24)) === 0) {
+        rows.push([String(k), formatNum(pmt, 2), formatNum(prin, 2), formatNum(interest, 2), formatNum(bal, 2)]);
+      }
+    }
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const kpis = [
+      { labelZh: '每期等额还款', labelEn: 'Payment (PMT)', val: formatNum(pmt, 2) },
+      { labelZh: '总利息支出', labelEn: 'Total Interest', val: formatNum(totInt, 2) },
+      { labelZh: '本息总计', labelEn: 'Total Paid', val: formatNum(pmt * N, 2) }
+    ];
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: xs, y: pArr, name: 'Principal / Period', line: { color: '#3fb950', width: 2.3 } },
+      { type: 'scatter', mode: 'lines', x: xs, y: iArr, name: 'Interest / Period', line: { color: '#f85149', width: 2.3 } }
+    ];
+    const steps = [mkStep(`构建 ${N} 期等额本息摊还明细与本金-利息分解走势`, `${N}-Period Amortization Schedule`, `\\mathrm{PMT}=${formatTeXNum(pmt, 6)},\\quad \\mathrm{Total\\;Interest}=${formatTeXNum(totInt, 6)}`)];
+    return { kind: 'steps_plot', tex: `\\mathrm{PMT} = ${formatTeXNum(pmt, 6)},\\; \\mathrm{Interest} = ${formatTeXNum(totInt, 6)}`, raw: `Amort(${N}): PMT=${formatNum(pmt, 4)}, TotalInt=${formatNum(totInt, 4)}`, kpis, headers, rows, csv, steps, traces, xLabel: 'Period', yLabel: 'Amount', numeric: pmt };
+  }
+
   function solve3x3(A, b) {
     const M = A.map((row, i) => [...row, b[i]]);
     for (let col = 0; col < 3; col++) {
@@ -10030,8 +11167,8 @@
 
   function renderPlotMarkup(cellId, wrapperId, plotId, is3D = false) {
     const ctrlBtns = is3D
-      ? `<button class="plot-ctrl-btn" onclick="event.stopPropagation();resetPlotView(${cellId},'${plotId}')" title="${escapeHtml(t('zoomResetTip'))}">⟲</button><button class="plot-ctrl-btn plot-fs-btn" onclick="event.stopPropagation();togglePlotFullscreen('${wrapperId}','${plotId}')" title="${escapeHtml(t('fsTip'))}">⛶</button>`
-      : `<button class="plot-ctrl-btn" onclick="event.stopPropagation();zoomPlot('${plotId}', 0.72)" title="${escapeHtml(t('zoomInTip'))}">+</button><button class="plot-ctrl-btn" onclick="event.stopPropagation();zoomPlot('${plotId}', 1.38)" title="${escapeHtml(t('zoomOutTip'))}">−</button><button class="plot-ctrl-btn" onclick="event.stopPropagation();resetPlotView(${cellId},'${plotId}')" title="${escapeHtml(t('zoomResetTip'))}">⟲</button><button class="plot-ctrl-btn plot-fs-btn" onclick="event.stopPropagation();togglePlotFullscreen('${wrapperId}','${plotId}')" title="${escapeHtml(t('fsTip'))}">⛶</button>`;
+      ? `<button class="plot-ctrl-btn" data-tip-key="zoomResetTip" onclick="event.stopPropagation();resetPlotView(${cellId},'${plotId}')" title="${escapeHtml(t('zoomResetTip'))}">⟲</button><button class="plot-ctrl-btn plot-fs-btn" data-tip-key="fsTip" onclick="event.stopPropagation();togglePlotFullscreen('${wrapperId}','${plotId}')" title="${escapeHtml(t('fsTip'))}">⛶</button>`
+      : `<button class="plot-ctrl-btn" data-tip-key="zoomInTip" onclick="event.stopPropagation();zoomPlot('${plotId}', 0.72)" title="${escapeHtml(t('zoomInTip'))}">+</button><button class="plot-ctrl-btn" data-tip-key="zoomOutTip" onclick="event.stopPropagation();zoomPlot('${plotId}', 1.38)" title="${escapeHtml(t('zoomOutTip'))}">−</button><button class="plot-ctrl-btn" data-tip-key="zoomResetTip" onclick="event.stopPropagation();resetPlotView(${cellId},'${plotId}')" title="${escapeHtml(t('zoomResetTip'))}">⟲</button><button class="plot-ctrl-btn plot-fs-btn" data-tip-key="fsTip" onclick="event.stopPropagation();togglePlotFullscreen('${wrapperId}','${plotId}')" title="${escapeHtml(t('fsTip'))}">⛶</button>`;
     return `<div id="${wrapperId}" class="plot-wrapper"><div class="plot-controls">${ctrlBtns}</div><div class="fullscreen-exit-hint">${escapeHtml(t('fsExit'))}</div><div id="${plotId}" class="plot-canvas"></div></div>`;
   }
 
@@ -10632,7 +11769,18 @@
       return out;
     }
 
-    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|eulerMethod|arcLength|solidRev|tangentLine|extrema|riemann|sequence|gradient|completeSquare|propFrac|vecAnalyze|luDecomp|rref|markov|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot)\((.*)\)$/i);
+    const residueMatch = expr.match(/^(residue|Res)\((.*)\)$/i);
+    if (residueMatch) {
+      const cmdR = residueMatch[1];
+      const argsR = splitArgs(residueMatch[2]);
+      if (/^residue$/i.test(cmdR) || argsR.length >= 2) {
+        const out = computeResidue(argsR);
+        recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
+        return out;
+      }
+    }
+
+    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|solidRev|tangentLine|extrema|riemann|sequence|gradient|completeSquare|propFrac|vecAnalyze|luDecomp|qrDecomp|rref|markov|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|hardyWeinberg)\((.*)\)$/i);
     if (mathExtMatch) {
       const cmd = mathExtMatch[1].toLowerCase();
       const rawInner = mathExtMatch[2];
@@ -10645,6 +11793,7 @@
       else if (cmd === 'slopefield') out = computeSlopeField(args);
       else if (cmd === 'eulermethod') out = computeEulerMethod(args);
       else if (cmd === 'arclength') out = computeArcLength(args);
+      else if (cmd === 'doubleint') out = computeDoubleInt(args);
       else if (cmd === 'solidrev') out = computeSolidRev(args);
       else if (cmd === 'tangentline') out = computeTangentLine(args);
       else if (cmd === 'extrema') out = computeExtrema(args);
@@ -10655,6 +11804,7 @@
       else if (cmd === 'propfrac') out = computePropFrac(args);
       else if (cmd === 'vecanalyze') out = computeVecAnalyze(args);
       else if (cmd === 'ludecomp') out = computeLU(args);
+      else if (cmd === 'qrdecomp') out = computeQR(args);
       else if (cmd === 'rref') out = computeRREF(args);
       else if (cmd === 'basen' || cmd === 'baseconvert' || cmd === 'tobase') out = computeBaseN(args);
       else if (cmd === 'bitop') out = computeBitOp(args);
@@ -10662,12 +11812,13 @@
       else if (cmd === 'extgcd') out = computeExtGcd(args);
       else if (cmd === 'dms') out = computeDMS(args);
       else if (cmd === 'distplot') out = computeDistPlot(args);
+      else if (cmd === 'hardyweinberg') out = computeHardyWeinberg(args);
       else out = computeMarkov(args);
       recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
       return out;
     }
 
-    const physMatch = expr.match(/^(physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr)\((.*)\)$/i);
+    const physMatch = expr.match(/^(physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave)\((.*)\)$/i);
     if (physMatch) {
       const cmd = physMatch[1].toLowerCase();
       const args = splitArgs(physMatch[2]);
@@ -10693,12 +11844,14 @@
       else if (cmd === 'lorentz') out = computeLorentz(args);
       else if (cmd === 'bernoulli') out = computeBernoulli(args);
       else if (cmd === 'bohr') out = computeBohr(args);
+      else if (cmd === 'coulomb') out = computeCoulomb(args);
+      else if (cmd === 'standingwave') out = computeStandingWave(args);
       else out = computeSHM(args, cmd === 'pendulum');
       recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
       return out;
     }
 
-    const chemMatch = expr.match(/^(element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw)\((.*)\)$/i);
+    const chemMatch = expr.match(/^(element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten)\((.*)\)$/i);
     if (chemMatch) {
       const cmd = chemMatch[1].toLowerCase();
       const args = splitArgs(chemMatch[2]);
@@ -10721,12 +11874,13 @@
       else if (cmd === 'ksp') out = computeKsp(args);
       else if (cmd === 'colligative') out = computeColligative(args);
       else if (cmd === 'ratelaw') out = computeRateLaw(args);
+      else if (cmd === 'michaelismenten') out = computeMichaelisMenten(args);
       else out = computeHalfLife(args);
       recordWorkspaceResult(id, out.numeric !== undefined ? out.numeric : out.raw);
       return out;
     }
 
-    const econMatch = expr.match(/^(equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|tvm|compound|npv|irr|loan|bondPrice|capm|blackScholes|gini)\((.*)\)$/i);
+    const econMatch = expr.match(/^(equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|gini)\((.*)\)$/i);
     if (econMatch) {
       const cmd = econMatch[1].toLowerCase();
       const args = splitArgs(econMatch[2]);
@@ -10743,7 +11897,9 @@
       else if (cmd === 'moneymult') out = computeMoneyMult(args);
       else if (cmd === 'gdpdeflator') out = computeGDPDeflator(args);
       else if (cmd === 'nasheq') out = computeNashEq(args);
+      else if (cmd === 'phillips') out = computePhillips(args);
       else if (cmd === 'tvm') out = computeTVM(args);
+      else if (cmd === 'amorttable') out = computeAmortTable(args);
       else if (cmd === 'compound') out = computeCompound(args);
       else if (cmd === 'npv') out = computeNPV(args);
       else if (cmd === 'irr') out = computeIRR(args);
@@ -10820,41 +11976,49 @@
   function renderTableHtml(id, headers, rows, infoText = '') {
     const thead = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
     const tbody = rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
-    return `<div class="ms-table-wrap"><div class="ms-table-bar"><span>${escapeHtml(infoText)}</span><button onclick="copyTableCSV(${id}, this)">${escapeHtml(t('copyCsv'))}</button></div><table class="ms-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
+    return `<div class="ms-table-wrap"><div class="ms-table-bar"><span>${escapeHtml(infoText)}</span><button class="ms-csv-btn" onclick="copyTableCSV(${id}, this)">${escapeHtml(t('copyCsv'))}</button></div><table class="ms-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
   }
 
   function renderKpiHtml(kpis) {
     if (!Array.isArray(kpis) || !kpis.length) return '';
     return `<div class="kpi-grid">${kpis.map(k => {
-      const lbl = langMode === 'zh' ? k.labelZh : k.labelEn;
-      return `<div class="kpi-item"><div class="kpi-label">${escapeHtml(lbl)}</div><div class="kpi-val">${escapeHtml(k.val)}</div></div>`;
+      const zh = k.labelZh ?? k.labelEn ?? '';
+      const en = k.labelEn ?? k.labelZh ?? '';
+      const lbl = langMode === 'zh' ? zh : en;
+      return `<div class="kpi-item"><div class="kpi-label" data-zh="${escapeHtml(zh)}" data-en="${escapeHtml(en)}">${escapeHtml(lbl)}</div><div class="kpi-val">${escapeHtml(k.val)}</div></div>`;
     }).join('')}</div>`;
   }
 
   function renderStepsHtml(steps, boundVars = new Set()) {
     if (!Array.isArray(steps) || !steps.length) return '';
     const cards = steps.map((st, idx) => {
-      const title = langMode === 'zh' ? st.titleZh : st.titleEn;
-      const note = langMode === 'zh' ? st.noteZh : st.noteEn;
+      const titleZh = st.titleZh ?? st.titleEn ?? '';
+      const titleEn = st.titleEn ?? st.titleZh ?? '';
+      const noteZh = st.noteZh ?? st.noteEn ?? '';
+      const noteEn = st.noteEn ?? st.noteZh ?? '';
+      const title = langMode === 'zh' ? titleZh : titleEn;
+      const note = langMode === 'zh' ? noteZh : noteEn;
       const mathHtml = st.tex ? `<div class="step-math">${renderTeX(st.tex, boundVars)}</div>` : '';
-      const noteHtml = note ? `<div class="step-note">${escapeHtml(note)}</div>` : '';
-      return `<div class="step-card"><div class="step-num">${idx + 1}</div><div class="step-body"><div class="step-title">${escapeHtml(title)}</div>${mathHtml}${noteHtml}</div></div>`;
+      const noteHtml = (noteZh || noteEn) ? `<div class="step-note" data-zh="${escapeHtml(noteZh)}" data-en="${escapeHtml(noteEn)}">${escapeHtml(note)}</div>` : '';
+      return `<div class="step-card"><div class="step-num">${idx + 1}</div><div class="step-body"><div class="step-title" data-zh="${escapeHtml(titleZh)}" data-en="${escapeHtml(titleEn)}">${escapeHtml(title)}</div>${mathHtml}${noteHtml}</div></div>`;
     }).join('');
     return `<div class="steps-box">${cards}</div>`;
   }
 
   function renderCellOutputObject(id, cellEl, outEl, res, isReactiveUpdate, baseLayout, tc, wrapperId, plotId) {
-    const parsedBadge = res.parsedFrom ? `<div class="out-parsed">${escapeHtml(t('parsedPrefix'))}: <code>${escapeHtml(res.parsedFrom)}</code></div>` : '';
+    const parsedBadge = res.parsedFrom ? `<div class="out-parsed"><span class="out-parsed-lbl">${escapeHtml(t('parsedPrefix'))}</span>: <code>${escapeHtml(res.parsedFrom)}</code></div>` : '';
 
     if (res.kind === 'slider') {
-      outEl.innerHTML = parsedBadge + `<div class="out-raw">${escapeHtml(t('sliderBound', res.name, res.val))}</div>`;
+      outEl.innerHTML = parsedBadge + `<div class="out-raw out-slider-msg" data-name="${escapeHtml(res.name)}" data-val="${escapeHtml(res.val)}">${escapeHtml(t('sliderBound', res.name, res.val))}</div>`;
       return true;
     }
 
     if (res.kind === 'assigned') {
       cellEl.dataset.tex = res.tex || '';
       const texHtml = res.tex ? `<div class="out-tex">${renderTeX(res.tex)}</div>` : '';
-      outEl.innerHTML = parsedBadge + texHtml + `<div class="out-raw" style="color:var(--muted)">${escapeHtml(res.raw || t('varSaved'))}</div>`;
+      const msgKey = (res.raw === I18N.zh.fnSaved || res.raw === I18N.en.fnSaved) ? 'fnSaved' : (!res.raw ? 'varSaved' : '');
+      const cls = msgKey ? `out-raw out-assigned-msg" data-msg-key="${msgKey}` : 'out-raw';
+      outEl.innerHTML = parsedBadge + texHtml + `<div class="${cls}" style="color:var(--muted)">${escapeHtml(res.raw || t('varSaved'))}</div>`;
       return false;
     }
 
@@ -10862,7 +12026,7 @@
       const logHtml = (res.logs && res.logs.length) ? `<pre class="out-script-log">${escapeHtml(res.logs.join('\n'))}</pre>` : '';
       const last = res.last;
       if (!last || last.empty) {
-        outEl.innerHTML = parsedBadge + logHtml || `<div class="out-raw" style="color:var(--muted)">${escapeHtml(t('varSaved'))}</div>`;
+        outEl.innerHTML = parsedBadge + logHtml || `<div class="out-raw out-assigned-msg" data-msg-key="varSaved" style="color:var(--muted)">${escapeHtml(t('varSaved'))}</div>`;
         return false;
       }
       if (['ode_plot', 'fourier_plot', 'stat_plot', 'regression', 'scatter', 'plot2d', 'implicit', 'implicit3d', 'vector2d', 'vector3d', 'solid3d', 'parametric', 'polar', 'plot3d', 'table_out', 'steps_out', 'steps_plot'].includes(last.kind)) {
@@ -11111,7 +12275,7 @@
       }
     } catch (err) {
       cellEl.classList.add('has-output');
-      outEl.innerHTML = `<div class="out-error">${escapeHtml(t('errorPrefix'))}: ${escapeHtml(err.message)}</div>`;
+      outEl.innerHTML = `<div class="out-error"><span class="out-err-lbl">${escapeHtml(t('errorPrefix'))}</span>: ${escapeHtml(err.message)}</div>`;
       delete plotRegistry[id];
       if (!isReactiveUpdate) saveState();
     }
@@ -11193,6 +12357,25 @@
     document.querySelectorAll('.btn-cell-add').forEach(b => { b.title = t('addTip'); });
     document.querySelectorAll('.btn-cell-del').forEach(b => { b.title = t('delTip'); });
     document.querySelectorAll('.fullscreen-exit-hint').forEach(el => { el.textContent = t('fsExit'); });
+    document.querySelectorAll('.kpi-label[data-zh]').forEach(el => {
+      el.textContent = langMode === 'zh' ? el.dataset.zh : (el.dataset.en || el.dataset.zh);
+    });
+    document.querySelectorAll('.step-title[data-zh], .step-note[data-zh]').forEach(el => {
+      el.textContent = langMode === 'zh' ? el.dataset.zh : (el.dataset.en || el.dataset.zh);
+    });
+    document.querySelectorAll('.out-parsed-lbl').forEach(el => { el.textContent = t('parsedPrefix'); });
+    document.querySelectorAll('.out-err-lbl').forEach(el => { el.textContent = t('errorPrefix'); });
+    document.querySelectorAll('.ms-csv-btn').forEach(el => { el.textContent = t('copyCsv'); });
+    document.querySelectorAll('.out-slider-msg').forEach(el => {
+      el.textContent = t('sliderBound', el.dataset.name || '', el.dataset.val || '');
+    });
+    document.querySelectorAll('.out-assigned-msg[data-msg-key]').forEach(el => {
+      el.textContent = t(el.dataset.msgKey);
+    });
+    document.querySelectorAll('.plot-ctrl-btn[data-tip-key]').forEach(el => {
+      el.title = t(el.dataset.tipKey);
+    });
+    if (activeInput && typeof updateCellHint === 'function') updateCellHint(activeInput);
 
     cells.forEach(c => {
       if (c.type === 'table') {
