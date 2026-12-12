@@ -618,7 +618,9 @@
 
     .plot-canvas .main-svg,
     .plot-canvas .nsewdrag,
-    .plot-canvas canvas {
+    .plot-canvas canvas,
+    .plot-canvas *,
+    .dragcover {
       touch-action: none !important;
     }
 
@@ -830,6 +832,7 @@
     <div class="kb-tab active" data-tab="calculus" onclick="switchTab('calculus')">微积分</div>
     <div class="kb-tab" data-tab="algebra" onclick="switchTab('algebra')">代数 &amp; 绘图</div>
     <div class="kb-tab" data-tab="prob" onclick="switchTab('prob')">统计 &amp; 概率</div>
+    <div class="kb-tab" data-tab="discrete" onclick="switchTab('discrete')">离散数学</div>
     <div class="kb-tab" data-tab="regression" onclick="switchTab('regression')">图表 &amp; 拟合</div>
     <div class="kb-tab" data-tab="funcs" onclick="switchTab('funcs')">基础函数</div>
     <div class="kb-tab" data-tab="trig" onclick="switchTab('trig')">三角 &amp; 双曲</div>
@@ -902,6 +905,7 @@
       tab_calculus: '微积分',
       tab_algebra: '代数 & 绘图',
       tab_prob: '统计 & 概率',
+      tab_discrete: '离散数学',
       tab_regression: '图表 & 拟合',
       tab_funcs: '基础函数',
       tab_trig: '三角 & 双曲',
@@ -961,6 +965,7 @@
       tab_calculus: 'Calculus',
       tab_algebra: 'Algebra & Graph',
       tab_prob: 'Stats & Prob',
+      tab_discrete: 'Discrete',
       tab_regression: 'Charts & Fit',
       tab_funcs: 'Functions',
       tab_trig: 'Trig & Hyp',
@@ -1031,7 +1036,12 @@
       { id: 'slopeField', label: 'slopeField', descZh: '微分斜率场', descEn: 'Slope Field', pre: 'slopeField(', suf: ')', hintZh: "slopeField(x - y, x, -3, 3, y, -3, 3, [0, 1])  斜率场与特解", hintEn: 'slopeField(x - y, x, -3, 3, y, -3, 3, [0, 1])' },
       { id: 'eulerMethod', label: 'eulerMethod', descZh: '欧拉数值法', descEn: 'Euler Method', pre: 'eulerMethod(', suf: ')', hintZh: 'eulerMethod(x + y, 0, 1, 0.2, 5)', hintEn: 'eulerMethod(x + y, 0, 1, 0.2, 5)' },
       { id: 'arcLength', label: 'arcLength', descZh: '曲线弧长', descEn: 'Arc Length', pre: 'arcLength(', suf: ')', hintZh: 'arcLength(x^(3/2), x, 0, 4)', hintEn: 'arcLength(x^(3/2), x, 0, 4)' },
-      { id: 'doubleInt', tex: '\\iint_D f\\,\\mathrm{d}A', descZh: '二重积分', descEn: 'Double Int', pre: 'doubleInt(', suf: ')', hintZh: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  数值二重积分与 3D 曲面', hintEn: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  2D quadrature & surface' },
+      { id: 'doubleInt', tex: '\\iint_D f\\,\\mathrm{d}A', descZh: '二重积分', descEn: 'Double Int', pre: 'doubleInt(', suf: ')', hintZh: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  支持变限如 y: [0, 1-x] 与 3D 曲面', hintEn: 'doubleInt(x*y, x, 0, 1, y, 0, 2)  Supports variable bounds & 3D surface' },
+      { id: 'tripleInt', tex: '\\iiint_V f\\,\\mathrm{d}V', descZh: '三重积分', descEn: 'Triple Int', pre: 'tripleInt(', suf: ')', hintZh: 'tripleInt(x*y*z, x, 0, 1, y, 0, 2, z, 0, 3)  支持变限四面体如 1-x, 1-x-y', hintEn: 'tripleInt(f, x, x1, x2, y, y1, y2, z, z1, z2)  Supports variable bounds' },
+      { id: 'lineInt', tex: '\\int_C \\mathbf{F}\\cdot\\mathrm{d}\\mathbf{r}', descZh: '曲线积分', descEn: 'Line Integral', pre: 'lineInt(', suf: ')', hintZh: 'lineInt([-y, x], [cos(t), sin(t)], t, 0, 2*pi)  一型标量/二型向量做功', hintEn: 'lineInt(F_or_f, rVec, t, a, b)  Scalar ds & vector work dr' },
+      { id: 'surfaceInt', tex: '\\iint_S \\mathbf{F}\\cdot\\mathrm{d}\\mathbf{S}', descZh: '曲面积分', descEn: 'Surface Int', pre: 'surfaceInt(', suf: ')', hintZh: 'surfaceInt(1, [sin(u)*cos(v), sin(u)*sin(v), cos(u)], u, 0, pi, v, 0, 2*pi)', hintEn: 'surfaceInt(F_or_f, rUV_or_z, u, u1, u2, v, v1, v2)  Scalar dS & flux dS' },
+      { id: 'jacobian', tex: 'J(\\mathbf{F})', descZh: '雅可比矩阵', descEn: 'Jacobian', pre: 'jacobian(', suf: ')', hintZh: 'jacobian([r*cos(theta), r*sin(theta)], [r, theta] [, pt])', hintEn: 'jacobian([u^2 - v^2, 2*u*v], [u, v] [, pt])' },
+      { id: 'fourierSer', tex: '\\sum a_n\\cos', descZh: '傅里叶级数', descEn: 'Fourier Ser', pre: 'fourierSeries(', suf: ')', hintZh: 'fourierSeries(x, pi, 5)  在 [-L, L] 展开傅里叶级数并绘逼近图', hintEn: 'fourierSeries(f, L [, N=6])  Periodic [-L, L] series & plot' },
       { id: 'solidRev', label: 'solidRev', descZh: '旋转体体积', descEn: 'Solid of Rev', pre: 'solidRev(', suf: ')', hintZh: 'solidRev(sqrt(x), x, 0, 4 [, g])  体积与 3D 模型', hintEn: 'solidRev(sqrt(x), x, 0, 4 [, g])  Volume & 3D solid' },
       { id: 'tangentLine', label: 'tangentLine', descZh: '切线与法线', descEn: 'Tangent Line', pre: 'tangentLine(', suf: ')', hintZh: 'tangentLine(f, x, x0)  例: tangentLine(x^3 - x, x, 1)', hintEn: 'tangentLine(f, x, x0)  e.g. tangentLine(x^3 - x, x, 1)' },
       { id: 'extrema', label: 'extrema', descZh: '极值与拐点', descEn: 'Extrema', pre: 'extrema(', suf: ')', hintZh: 'extrema(f [, x, a, b])  例: extrema(x^3 - 3*x, x, -3, 3)', hintEn: 'extrema(f [, x, a, b])  e.g. extrema(x^3 - 3*x, x, -3, 3)' },
@@ -1131,6 +1141,18 @@
       { id: 'chi2test', label: 'chi2Test', descZh: '卡方检验', descEn: 'Chi2 Test', pre: 'chi2Test(', suf: ')', hintZh: 'chi2Test(obs, exp) 或 chi2Test(matrix)', hintEn: 'chi2Test(obs, exp) or chi2Test(matrix)' },
       { id: 'proptest', label: 'propTest', descZh: '比例检验', descEn: 'Prop Test', pre: 'propTest(', suf: ')', hintZh: 'propTest(x, n, p0)  例: propTest(60, 100, 0.5)', hintEn: 'propTest(x, n, p0)  e.g. propTest(60, 100, 0.5)' },
       { id: 'anova', label: 'anova', descZh: '方差分析', descEn: 'ANOVA', pre: 'anova(', suf: ')', hintZh: 'anova(g1, g2, g3) 单因素方差分析', hintEn: 'anova(g1, g2, g3) one-way ANOVA' }
+    ],
+    discrete: [
+      { id: 'dijkstra', label: 'dijkstra', descZh: '最短路径', descEn: 'Dijkstra', pre: 'dijkstra(', suf: ')', hintZh: 'dijkstra([["A","B",4],["A","C",2],["B","C",1],["B","D",5],["C","D",8]], "A", "D")', hintEn: 'dijkstra(edges_or_mat, start [, end, "directed"])  Shortest path' },
+      { id: 'mst', label: 'mst', descZh: '最小生成树', descEn: 'Min Span Tree', pre: 'mst(', suf: ')', hintZh: 'mst([["A","B",4],["A","C",2],["B","C",1],["B","D",5],["C","D",8]], "kruskal")', hintEn: 'mst(edges_or_mat [, "kruskal"|"prim", start])  Minimum spanning tree' },
+      { id: 'routeInsp', label: 'routeInsp', descZh: '中国邮递员', descEn: 'Route Inspect', pre: 'routeInspect(', suf: ')', hintZh: 'routeInspect([["A","B",3],["B","C",4],["C","D",2],["D","A",5],["A","C",6],["B","D",7]])', hintEn: 'routeInspect(edges_or_mat)  Chinese Postman odd-vertex pairing' },
+      { id: 'critPath', label: 'critPath', descZh: '关键路径 CPA', descEn: 'Critical Path', pre: 'criticalPath(', suf: ')', hintZh: 'criticalPath([["A",4,[]],["B",3,["A"]],["C",5,["A"]],["D",2,["B","C"]]])', hintEn: 'criticalPath([[id, dur, preds], ...])  ES/EF/LS/LF, float & Gantt chart' },
+      { id: 'simplex', label: 'simplex', descZh: '单纯形表法', descEn: 'Simplex Tab', pre: 'simplex(', suf: ')', hintZh: 'simplex([3, 2], [[2, 1], [2, 3], [3, 1]], [18, 42, 24], "max")', hintEn: 'simplex(c, A, b [, "max"|"min"])  Multi-var Simplex tableau solver' },
+      { id: 'maxFlow', label: 'maxFlow', descZh: '最大流最小割', descEn: 'Max Flow Cut', pre: 'maxFlow(', suf: ')', hintZh: 'maxFlow([["S","A",10],["S","B",8],["A","B",5],["A","T",6],["B","T",10]], "S", "T")', hintEn: 'maxFlow(directedEdges_or_mat, source, sink)  Edmonds-Karp & Min-Cut' },
+      { id: 'binPack', label: 'binPack', descZh: '装箱算法', descEn: 'Bin Packing', pre: 'binPack(', suf: ')', hintZh: 'binPack([4, 8, 5, 1, 7, 6, 3], 10, "ffd")  "ff"|"ffd"|"bfd"', hintEn: 'binPack(items, binCap [, "ffd"|"ff"|"bfd"])  Heuristic bin packing' },
+      { id: 'sortAlgo', label: 'sortAlgo', descZh: '排序算法追踪', descEn: 'Sort Trace', pre: 'sortAlgo(', suf: ')', hintZh: 'sortAlgo([29, 10, 14, 37, 13], "quick")  "quick"|"bubble"|"shuttle"|"merge"', hintEn: 'sortAlgo(list [, "quick"|"bubble"|"shuttle"|"merge"])  Pass-by-pass trace' },
+      { id: 'assignProb', label: 'assignPrb', descZh: '指派问题', descEn: 'Assignment', pre: 'assignProb(', suf: ')', hintZh: 'assignProb([[9,2,7,8],[6,4,3,7],[5,8,1,8],[7,6,9,4]], "min")', hintEn: 'assignProb(costMatrix [, "min"|"max"])  Hungarian optimal matching' },
+      { id: 'truthTable', label: 'truthTbl', descZh: '布尔真值表', descEn: 'Truth Table', pre: 'truthTable(', suf: ')', hintZh: 'truthTable("(p and q) -> (p or r)")  支持 not/and/or/xor/->/<->', hintEn: 'truthTable("(p and q) -> (p or r)")  Boolean truth table & DNF' }
     ],
     regression: [
       { id: 'table', label: 'table', descZh: '函数值表', descEn: 'Fn Table', pre: 'table(', suf: ')', hintZh: 'table([x^2, sin(x)], x, 0, 2, 0.5)', hintEn: 'table([x^2, sin(x)], x, 0, 2, 0.5)' },
@@ -1311,7 +1333,8 @@
     'det', 'inv', 'eigs', 'transpose', 'trace', 'norm', 'dot', 'cross', 'unitV', 'vecAngle', 'vecProj', 'vecAnalyze', 'luDecomp', 'qrDecomp',
     'Re', 'Im', 'Arg', 'arg', 'Mod', 'Res', 'residue', 'conj', 're', 'im',
     'diff', 'integrate', 'defint', 'limit', 'sum', 'prod', 'product', 'taylor', 'ode', 'laplace', 'fourier', 'ifourier', 'fft', 'ifft',
-    'slopeField', 'eulerMethod', 'arcLength', 'doubleInt', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'divCurl', 'rref', 'markov',
+    'slopeField', 'eulerMethod', 'arcLength', 'doubleInt', 'tripleInt', 'lineInt', 'surfaceInt', 'jacobian', 'fourierSeries', 'solidRev', 'tangentLine', 'extrema', 'riemann', 'sequence', 'gradient', 'divCurl', 'rref', 'markov',
+    'dijkstra', 'mst', 'routeInspect', 'chinesePostman', 'criticalPath', 'cpa', 'simplex', 'maxFlow', 'binPack', 'sortAlgo', 'assignProb', 'hungarian', 'truthTable',
     'solve', 'csolve', 'argand', 'polarForm', 'complex', 'ineq', 'inequality', 'nsolve', 'completeSquare', 'conic', 'linProg', 'propFrac', 'factor', 'expand', 'simplify', 'partfrac',
     'plot', 'plot3d', 'parametric', 'implicit', 'implicit3d', 'vectorField', 'polar', 'scatter', 'slider',
     'table', 'boxplot', 'histogram', 'cumFreq', 'ogive', 'qqplot', 'barChart', 'pieChart',
@@ -5110,7 +5133,7 @@
     return { out, rad: a };
   }
 
-  function rationalApproxExact(val, maxDen = 1000) {
+  function rationalApproxExact(val, maxDen = 1000, tolScale = 1e-10) {
     if (typeof val !== 'number' || !isFinite(val)) return null;
     if (Math.abs(val) < 1e-11) return { p: 0, q: 1 };
     const sign = val < 0 ? -1 : 1;
@@ -5123,7 +5146,7 @@
       if (k2 > maxDen) break;
       h0 = h1; h1 = h2;
       k0 = k1; k1 = k2;
-      if (Math.abs(x - h1 / k1) < 1e-10 * Math.max(1, x)) {
+      if (Math.abs(x - h1 / k1) < tolScale * Math.max(1, x)) {
         const g = gcdInt(h1, k1);
         return { p: sign * (h1 / g), q: k1 / g };
       }
@@ -5152,17 +5175,17 @@
     return { raw: formatNum(val, 8), tex: formatTeXNum(val, 7), simple: true };
   }
 
-  function snapExactRadical(val, maxDen = 300) {
+  function snapExactRadical(val, maxDen = 300, tolScale = 1e-10) {
     if (typeof val !== 'number' || !isFinite(val)) return { raw: String(val), tex: '\\mathrm{undefined}', simple: true, exact: false };
     if (Math.abs(val) < 1e-11) return { raw: '0', tex: '0', simple: true, exact: true };
-    const r = rationalApproxExact(val, maxDen);
+    const r = rationalApproxExact(val, maxDen, tolScale);
     if (r) {
       return Object.assign(formatRatRawTeX(r.p, r.q), { exact: true });
     }
     const sq = val * val;
     if (sq > 1e-10 && sq < 1e8) {
-      const r2 = rationalApproxExact(sq, 500);
-      if (r2 && r2.p > 0 && r2.p <= 2000 && r2.q <= 500 && Math.abs(Math.abs(val) - Math.sqrt(r2.p / r2.q)) < 1e-9 * Math.max(1, Math.abs(val))) {
+      const r2 = rationalApproxExact(sq, 500, tolScale);
+      if (r2 && r2.p > 0 && r2.p <= 2000 && r2.q <= 500 && Math.abs(Math.abs(val) - Math.sqrt(r2.p / r2.q)) < Math.max(1e-9, tolScale) * Math.max(1, Math.abs(val))) {
         const prod = r2.p * r2.q;
         if (prod <= 1e7) {
           const { out, rad } = simplifyRadicalInt(prod);
@@ -5186,20 +5209,20 @@
   function snapDefIntExact(numVal) {
     if (typeof numVal !== 'number' || !isFinite(numVal)) return null;
     if (Math.abs(numVal) < 1e-11) return { raw: '0', tex: '0' };
-    const rat = rationalApproxExact(numVal, 24);
-    if (rat && Math.abs(numVal - rat.p / rat.q) < 1e-10 * Math.max(1, Math.abs(numVal))) {
+    const rat = rationalApproxExact(numVal, 24, 1e-8);
+    if (rat && Math.abs(numVal - rat.p / rat.q) < 1e-8 * Math.max(1, Math.abs(numVal))) {
       return formatRatRawTeX(rat.p, rat.q);
     }
     const kPi = numVal / Math.PI;
-    const fPi = snapExactRadical(kPi, 24);
+    const fPi = snapExactRadical(kPi, 24, 1e-8);
     if (fPi.exact) {
       let fVal = NaN;
       try { fVal = Number(evalRadMath(fPi.raw)); } catch (e) {}
-      if (isFinite(fVal) && Math.abs(numVal - fVal * Math.PI) < 1e-9 * Math.max(1, Math.abs(numVal))) {
+      if (isFinite(fVal) && Math.abs(numVal - fVal * Math.PI) < 1e-8 * Math.max(1, Math.abs(numVal))) {
         const sgn = kPi < 0 ? '-' : '';
         const absK = Math.abs(kPi);
         const sq = absK * absK;
-        const r2 = rationalApproxExact(sq, 144);
+        const r2 = rationalApproxExact(sq, 144, 1e-8);
         if (r2 && r2.p > 0 && r2.q <= 144) {
           const { out, rad } = simplifyRadicalInt(r2.p * r2.q);
           const g = gcdInt(out, r2.q) || 1;
@@ -7256,7 +7279,7 @@
       try { return polishTeX(nerdamer(casStr).toTeX(), bSet); } catch (e) { return String(casStr); }
     };
 
-    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|rref|markov|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|interp|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|blackbody|bindingE|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|vanDerWaals|empirical|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|solow|gini)\(/i;
+    const directSubjectRe = /^(csolve|argand|polarForm|complex|residue|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|interp|physConst|unitConvert|convert|kinematics|projectile|ohms|circuit|rlc|idealGas|lens|relativity|photon|shm|pendulum|gravity|orbit|rcCircuit|snell|doppler|interference|thermoCycle|photoelectric|collision|lorentz|bernoulli|bohr|coulomb|standingWave|blackbody|bindingE|element|molarMass|balance|stoich|limitingReagent|pH|titration|buffer|dilution|iceTable|gibbs|arrhenius|nernst|halfLife|calorimetry|electronConfig|ksp|colligative|rateLaw|michaelisMenten|vanDerWaals|empirical|equilibrium|elasticity|profitMax|cobbDouglas|ppf|comparativeAdv|tariff|adas|islm|moneyMult|gdpDeflator|nashEq|phillips|tvm|amortTable|compound|npv|irr|loan|bondPrice|capm|blackScholes|solow|gini)\(/i;
     if (directSubjectRe.test(inner)) {
       return evalSingleExpr(-1, inner, false, true);
     }
@@ -10650,33 +10673,413 @@
     return { kind: 'steps_plot', tex, raw: `CAPM: E(R)=${formatNum(er * 100, 5)}% (${formatNum(er, 6)})${sharpe !== null ? `, Sharpe=${formatNum(sharpe, 5)}` : ''}`, kpis, steps, traces, xLabel: 'Beta (β)', yLabel: 'Expected Return (%)', numeric: er };
   }
 
+  const GL16_X = [-0.9894009349916499,-0.9445750230732326,-0.8656312023878318,-0.755404408355003,-0.6178762444026438,-0.4580167776572274,-0.2816035507792589,-0.0950125098376374,0.0950125098376374,0.2816035507792589,0.4580167776572274,0.6178762444026438,0.755404408355003,0.8656312023878318,0.9445750230732326,0.9894009349916499];
+  const GL16_W = [0.0271524594117541,0.0622535239386479,0.0951585116824928,0.1246289712555339,0.1495959888165767,0.1691565193950025,0.1826034150449236,0.1894506104550685,0.1894506104550685,0.1826034150449236,0.1691565193950025,0.1495959888165767,0.1246289712555339,0.0951585116824928,0.0622535239386479,0.0271524594117541];
+  const GL12_X = [-0.9815606342467192,-0.9041172563704749,-0.7699026741943047,-0.5873179542866175,-0.3678314989981802,-0.1252334085114689,0.1252334085114689,0.3678314989981802,0.5873179542866175,0.7699026741943047,0.9041172563704749,0.9815606342467192];
+  const GL12_W = [0.0471753363865118,0.1069393259953184,0.1600783285433462,0.2031674267230659,0.2334925365383548,0.2491470458134028,0.2491470458134028,0.2334925365383548,0.2031674267230659,0.1600783285433462,0.1069393259953184,0.0471753363865118];
+
+  function snapMultiIntExact(val, exprStr = '') {
+    if (!isFinite(val)) return null;
+    const d1 = snapDefIntExact(val);
+    if (d1) return d1;
+    const r = snapExactRadical(val, 240);
+    if (r.exact) return r;
+    const tv = exprStr ? tryExactValue(exprStr, val) : null;
+    return (tv && !tv.exactOnly) ? tv : null;
+  }
+
   function computeDoubleInt(args) {
     if (args.length < 7) throw new Error('用法: doubleInt(f, x, x1, x2, y, y1, y2)  例: doubleInt(x*y, x, 0, 1, y, 0, 2)');
     const fExpr = args[0], xV = args[1].trim(), x1 = Number(evaluateMath(args[2])), x2 = Number(evaluateMath(args[3]));
-    const yV = args[4].trim(), y1 = Number(evaluateMath(args[5])), y2 = Number(evaluateMath(args[6]));
-    if (!isFinite(x1) || !isFinite(x2) || !isFinite(y1) || !isFinite(y2)) throw new Error('积分上下限必须为有限实数');
+    const yV = args[4].trim();
+    if (!isFinite(x1) || !isFinite(x2)) throw new Error('外层积分上下限必须为有限实数');
     const sc = getScope();
     const comp = math.compile(normalizeMathExpr(fExpr));
+    const yLoComp = math.compile(normalizeMathExpr(args[5]));
+    const yHiComp = math.compile(normalizeMathExpr(args[6]));
+    const evalB = (c, xv) => { const r = Number(c.evaluate(Object.assign({}, sc, { [xV]: xv }))); return isFinite(r) ? r : 0; };
     const evalXY = (xv, yv) => { try { const r = comp.evaluate(Object.assign({}, sc, { [xV]: xv, [yV]: yv })); return (typeof r === 'number' && isFinite(r)) ? r : 0; } catch (e) { return 0; } };
-    const gl16Nodes = [-0.9894009349916499,-0.9445750230732326,-0.8656312023878318,-0.755404408355003,-0.6178762444026438,-0.4580167776572274,-0.2816035507792589,-0.0950125098376374,0.0950125098376374,0.2816035507792589,0.4580167776572274,0.6178762444026438,0.755404408355003,0.8656312023878318,0.9445750230732326,0.9894009349916499];
-    const gl16W = [0.0271524594117541,0.0622535239386479,0.0951585116824928,0.1246289712555339,0.1495959888165767,0.1691565193950025,0.1826034150449236,0.1894506104550685,0.1894506104550685,0.1826034150449236,0.1691565193950025,0.1495959888165767,0.1246289712555339,0.0951585116824928,0.0622535239386479,0.0271524594117541];
-    const xm = 0.5 * (x1 + x2), xh = 0.5 * (x2 - x1), ym = 0.5 * (y1 + y2), yh = 0.5 * (y2 - y1);
+    const xm = 0.5 * (x1 + x2), xh = 0.5 * (x2 - x1);
     let val = 0;
     for (let i = 0; i < 16; i++) {
-      const xv = xm + xh * gl16Nodes[i];
+      const xv = xm + xh * GL16_X[i];
+      const y1v = evalB(yLoComp, xv), y2v = evalB(yHiComp, xv);
+      const ym = 0.5 * (y1v + y2v), yh = 0.5 * (y2v - y1v);
       let iy = 0;
-      for (let j = 0; j < 16; j++) iy += gl16W[j] * evalXY(xv, ym + yh * gl16Nodes[j]);
-      val += gl16W[i] * iy;
+      for (let j = 0; j < 16; j++) iy += GL16_W[j] * evalXY(xv, ym + yh * GL16_X[j]);
+      val += GL16_W[i] * iy * yh;
     }
-    val *= xh * yh;
-    const exact = tryExactValue(fExpr, val);
+    val *= xh;
+    const exact = snapMultiIntExact(val, fExpr);
     const nx = Array.from({ length: 28 }, (_, i) => x1 + ((x2 - x1) * i) / 27);
-    const ny = Array.from({ length: 28 }, (_, j) => y1 + ((y2 - y1) * j) / 27);
-    const zMat = ny.map(yv => nx.map(xv => evalXY(xv, yv)));
+    const yLoArr = nx.map(xv => evalB(yLoComp, xv)), yHiArr = nx.map(xv => evalB(yHiComp, xv));
+    const yGMin = Math.min(...yLoArr, ...yHiArr), yGMax = Math.max(...yLoArr, ...yHiArr);
+    const spanY = Math.max(1e-9, yGMax - yGMin);
+    const ny = Array.from({ length: 28 }, (_, j) => yGMin + (spanY * j) / 27);
+    const zMat = ny.map(yv => nx.map((xv, i) => {
+      const lo = Math.min(yLoArr[i], yHiArr[i]) - 1e-9, hi = Math.max(yLoArr[i], yHiArr[i]) + 1e-9;
+      return (yv >= lo && yv <= hi) ? evalXY(xv, yv) : null;
+    }));
     const trace = { type: 'surface', x: nx, y: ny, z: zMat, colorscale: 'Viridis', showscale: true };
-    const valTeX = (exact && !exact.exactOnly) ? `${exact.tex} \\approx ${formatTeXNum(val, 9)}` : formatTeXNum(val, 10);
-    const steps = [mkStep('在矩形域上应用 16×16 高斯-勒让德二维求积计算二重积分并绘制被积曲面', '16×16 2D Gauss-Legendre Double Integral & Surface', `\\int_{${y1}}^{${y2}} \\int_{${x1}}^{${x2}} f\\,\\mathrm{d}${xV}\\mathrm{d}${yV} = ${valTeX}`)];
-    return { kind: 'steps_plot', plotType: 'solid3d', tex: `I = ${valTeX}`, raw: exact && !exact.exactOnly ? `${exact.raw} (≈ ${formatNum(val, 10)})` : formatNum(val, 10), steps, traces: [trace], numeric: val };
+    const valTeX = exact ? `${exact.tex} \\approx ${formatTeXNum(val, 9)}` : formatTeXNum(val, 10);
+    const rawStr = exact ? `${exact.raw}  (≈ ${formatNum(val, 10)})` : formatNum(val, 10);
+    const steps = [mkStep('在平面区域上应用 16×16 高斯-勒让德二维求积计算二重积分并绘制被积曲面', '16×16 2D Gauss-Legendre Double Integral & Surface', `\\int_{${x1}}^{${x2}} \\int_{${polishTeX(args[5])}}^{${polishTeX(args[6])}} f\\,\\mathrm{d}${yV}\\,\\mathrm{d}${xV} = ${valTeX}`)];
+    return { kind: 'steps_plot', plotType: 'solid3d', tex: `I = ${valTeX}`, raw: rawStr, steps, traces: [trace], numeric: val };
+  }
+
+  function computeTripleInt(args) {
+    if (args.length < 10) throw new Error('用法: tripleInt(f, x, x1, x2, y, y1, y2, z, z1, z2)');
+    const fExpr = args[0], xV = args[1].trim(), x1 = Number(evaluateMath(args[2])), x2 = Number(evaluateMath(args[3]));
+    const yV = args[4].trim(), zV = args[7].trim();
+    if (!isFinite(x1) || !isFinite(x2)) throw new Error('外层积分上下限必须为有限实数');
+    const sc = getScope();
+    const fComp = math.compile(normalizeMathExpr(fExpr));
+    const yLoC = math.compile(normalizeMathExpr(args[5])), yHiC = math.compile(normalizeMathExpr(args[6]));
+    const zLoC = math.compile(normalizeMathExpr(args[8])), zHiC = math.compile(normalizeMathExpr(args[9]));
+    const ev = (c, o) => { try { const r = c.evaluate(Object.assign({}, sc, o)); return (typeof r === 'number' && isFinite(r)) ? r : 0; } catch (e) { return 0; } };
+    const xm = 0.5 * (x1 + x2), xh = 0.5 * (x2 - x1);
+    let val = 0;
+    for (let i = 0; i < 12; i++) {
+      const xv = xm + xh * GL12_X[i];
+      const y1v = ev(yLoC, { [xV]: xv }), y2v = ev(yHiC, { [xV]: xv });
+      const ym = 0.5 * (y1v + y2v), yh = 0.5 * (y2v - y1v);
+      let iy = 0;
+      for (let j = 0; j < 12; j++) {
+        const yv = ym + yh * GL12_X[j];
+        const z1v = ev(zLoC, { [xV]: xv, [yV]: yv }), z2v = ev(zHiC, { [xV]: xv, [yV]: yv });
+        const zm = 0.5 * (z1v + z2v), zh = 0.5 * (z2v - z1v);
+        let iz = 0;
+        for (let k = 0; k < 12; k++) {
+          iz += GL12_W[k] * ev(fComp, { [xV]: xv, [yV]: yv, [zV]: zm + zh * GL12_X[k] });
+        }
+        iy += GL12_W[j] * iz * zh;
+      }
+      val += GL12_W[i] * iy * yh;
+    }
+    val *= xh;
+    const exact = snapMultiIntExact(val, fExpr);
+    const sx = [], sy = [], sz = [], sf = [];
+    for (let i = 0; i < 8; i++) {
+      const xv = x1 + ((x2 - x1) * (i + 0.5)) / 8;
+      const y1v = ev(yLoC, { [xV]: xv }), y2v = ev(yHiC, { [xV]: xv });
+      for (let j = 0; j < 8; j++) {
+        const yv = y1v + ((y2v - y1v) * (j + 0.5)) / 8;
+        const z1v = ev(zLoC, { [xV]: xv, [yV]: yv }), z2v = ev(zHiC, { [xV]: xv, [yV]: yv });
+        for (let k = 0; k < 8; k++) {
+          const zv = z1v + ((z2v - z1v) * (k + 0.5)) / 8;
+          sx.push(xv); sy.push(yv); sz.push(zv);
+          sf.push(ev(fComp, { [xV]: xv, [yV]: yv, [zV]: zv }));
+        }
+      }
+    }
+    const trace = { type: 'scatter3d', mode: 'markers', x: sx, y: sy, z: sz, name: 'f(x,y,z)', marker: { size: 4.2, color: sf, colorscale: 'Viridis', opacity: 0.78, colorbar: { title: 'f' } } };
+    const valTeX = exact ? `${exact.tex} \\approx ${formatTeXNum(val, 9)}` : formatTeXNum(val, 10);
+    const rawStr = exact ? `${exact.raw}  (≈ ${formatNum(val, 10)})` : formatNum(val, 10);
+    const kpis = [
+      { labelZh: '三重积分结果', labelEn: 'Triple Integral I', val: exact ? `${exact.raw} (≈ ${formatNum(val, 8)})` : formatNum(val, 9) },
+      { labelZh: '数值精度网格', labelEn: 'Quadrature Grid', val: '12 × 12 × 12 GL' }
+    ];
+    const steps = [mkStep('在空间体积域上应用 12×12×12 高斯-勒让德三维求积并采样绘制被积场分布', '12×12×12 3D Gauss-Legendre Triple Integral', `\\int_{${x1}}^{${x2}}\\!\\int_{${polishTeX(args[5])}}^{${polishTeX(args[6])}}\\!\\int_{${polishTeX(args[8])}}^{${polishTeX(args[9])}} f\\,\\mathrm{d}${zV}\\,\\mathrm{d}${yV}\\,\\mathrm{d}${xV} = ${valTeX}`)];
+    return { kind: 'steps_plot', plotType: 'solid3d', tex: `I = ${valTeX}`, raw: rawStr, kpis, steps, traces: [trace], numeric: val };
+  }
+
+  function computeLineInt(args) {
+    if (args.length < 5) throw new Error('用法: lineInt(F_or_f, [x(t), y(t)(, z(t))], t, a, b)');
+    const fRaw = args[0].trim(), rRaw = args[1].trim(), tV = args[2].trim();
+    const a = Number(evaluateMath(args[3])), b = Number(evaluateMath(args[4]));
+    if (!isFinite(a) || !isFinite(b)) throw new Error('曲线参数起止值必须为有限实数');
+    if (!/^\[.*\]$/.test(rRaw)) throw new Error('第二个参数须为参数曲线列表 [x(t), y(t)] 或 [x(t), y(t), z(t)]');
+    const rList = splitArgs(rRaw.slice(1, -1)).map(s => s.trim()).filter(Boolean);
+    const dim = rList.length;
+    if (dim !== 2 && dim !== 3) throw new Error('参数曲线须包含 2 个或 3 个分量');
+    const sc = getScope();
+    const rComps = rList.map(s => math.compile(normalizeMathExpr(s)));
+    const evR = tv => rComps.map(c => { const v = Number(c.evaluate(Object.assign({}, sc, { [tV]: tv }))); return isFinite(v) ? v : 0; });
+    const h = 2e-4 * Math.max(1, Math.abs(b - a));
+    const evRp = tv => {
+      const p2 = evR(tv + 2 * h), p1 = evR(tv + h), m1 = evR(tv - h), m2 = evR(tv - 2 * h);
+      return p1.map((_, i) => (-p2[i] + 8 * p1[i] - 8 * m1[i] + m2[i]) / (12 * h));
+    };
+    const isVec = /^\[.*\]$/.test(fRaw);
+    let integrandFn;
+    if (isVec) {
+      const fList = splitArgs(fRaw.slice(1, -1)).map(s => s.trim()).filter(Boolean);
+      if (fList.length !== dim) throw new Error(`二型曲线积分向量场维度 (${fList.length}) 必须与曲线维度 (${dim}) 一致`);
+      const fComps = fList.map(s => math.compile(normalizeMathExpr(s)));
+      integrandFn = tv => {
+        const pt = evR(tv), dr = evRp(tv);
+        const env = Object.assign({}, sc, { x: pt[0], y: pt[1], [tV]: tv });
+        if (dim === 3) env.z = pt[2];
+        return fComps.reduce((sum, fc, i) => {
+          const fv = Number(fc.evaluate(env));
+          return sum + (isFinite(fv) ? fv * dr[i] : 0);
+        }, 0);
+      };
+    } else {
+      const fComp = math.compile(normalizeMathExpr(fRaw));
+      integrandFn = tv => {
+        const pt = evR(tv), dr = evRp(tv);
+        const env = Object.assign({}, sc, { x: pt[0], y: pt[1], [tV]: tv });
+        if (dim === 3) env.z = pt[2];
+        const fv = Number(fComp.evaluate(env));
+        return isFinite(fv) ? fv * Math.hypot(...dr) : 0;
+      };
+    }
+    let val = 0;
+    const panels = 4, step = (b - a) / panels;
+    for (let p = 0; p < panels; p++) {
+      const t0 = a + p * step, t1 = t0 + step, tm = 0.5 * (t0 + t1), th = 0.5 * (t1 - t0);
+      let s = 0;
+      for (let i = 0; i < 16; i++) s += GL16_W[i] * integrandFn(tm + th * GL16_X[i]);
+      val += s * th;
+    }
+    const exact = snapMultiIntExact(val, isVec ? '' : fRaw);
+    const pts = Array.from({ length: 120 }, (_, i) => evR(a + ((b - a) * i) / 119));
+    const traces = dim === 3
+      ? [
+          { type: 'scatter3d', mode: 'lines', x: pts.map(p => p[0]), y: pts.map(p => p[1]), z: pts.map(p => p[2]), name: 'Path C', line: { color: '#2f81f7', width: 5 } },
+          { type: 'scatter3d', mode: 'markers', x: [pts[0][0], pts[pts.length - 1][0]], y: [pts[0][1], pts[pts.length - 1][1]], z: [pts[0][2], pts[pts.length - 1][2]], name: 'Start / End', marker: { size: 5, color: ['#3fb950', '#f85149'] } }
+        ]
+      : [
+          { type: 'scatter', mode: 'lines', x: pts.map(p => p[0]), y: pts.map(p => p[1]), name: 'Path C', line: { color: '#2f81f7', width: 2.8 } },
+          { type: 'scatter', mode: 'markers', x: [pts[0][0], pts[pts.length - 1][0]], y: [pts[0][1], pts[pts.length - 1][1]], name: 'Start / End', marker: { size: 9, color: ['#3fb950', '#f85149'] } }
+        ];
+    const kindLblZh = isVec ? '第二型曲线积分（做功/环量）' : '第一型曲线积分（对弧长）';
+    const kindLblEn = isVec ? 'Type II Vector Line Int' : 'Type I Scalar ds Int';
+    const kpis = [
+      { labelZh: kindLblZh, labelEn: kindLblEn, val: exact ? `${exact.raw} (≈ ${formatNum(val, 8)})` : formatNum(val, 9) },
+      { labelZh: '空间维度', labelEn: 'Dimension', val: `${dim}D Curve` }
+    ];
+    const symFormula = isVec ? '\\int_C \\mathbf{F}\\cdot\\mathrm{d}\\mathbf{r}' : '\\int_C f\\,\\mathrm{d}s';
+    const valTeX = exact ? `${exact.tex} \\approx ${formatTeXNum(val, 9)}` : formatTeXNum(val, 10);
+    const rawStr = exact ? `${exact.raw}  (≈ ${formatNum(val, 10)})` : formatNum(val, 10);
+    const steps = [mkStep(`参数化路径并计算${kindLblZh}（4×16 复合高斯求积）`, `Parametrize curve C and integrate (${kindLblEn})`, `${symFormula} = ${valTeX}`)];
+    return {
+      kind: 'steps_plot',
+      plotType: dim === 3 ? 'solid3d' : undefined,
+      tex: `${symFormula} = ${valTeX}`,
+      raw: rawStr, kpis, steps, traces,
+      xLabel: 'x', yLabel: 'y',
+      layoutExtra: dim === 2 ? { xaxis: { scaleanchor: 'y' } } : undefined,
+      numeric: val
+    };
+  }
+
+  function computeSurfaceInt(args) {
+    if (args.length < 8) throw new Error('用法: surfaceInt(F_or_f, [X, Y, Z]|zExpr, u, u1, u2, v, v1, v2)');
+    const fRaw = args[0].trim(), surfRaw = args[1].trim(), uV = args[2].trim();
+    const u1 = Number(evaluateMath(args[3])), u2 = Number(evaluateMath(args[4])), vV = args[5].trim();
+    if (!isFinite(u1) || !isFinite(u2)) throw new Error('外层参数范围 u1, u2 必须为有限实数');
+    const sc = getScope();
+    const vLoC = math.compile(normalizeMathExpr(args[6])), vHiC = math.compile(normalizeMathExpr(args[7]));
+    const evB = (c, uv) => { const r = Number(c.evaluate(Object.assign({}, sc, { [uV]: uv }))); return isFinite(r) ? r : 0; };
+    const rList = /^\[.*\]$/.test(surfRaw)
+      ? splitArgs(surfRaw.slice(1, -1)).map(s => s.trim()).filter(Boolean)
+      : [uV, vV, surfRaw];
+    if (rList.length !== 3) throw new Error('曲面须为 z(u,v) 表达式或三维参数列表 [X(u,v), Y(u,v), Z(u,v)]');
+    const rComps = rList.map(s => math.compile(normalizeMathExpr(s)));
+    const evS = (uv, vv) => rComps.map(c => { const r = Number(c.evaluate(Object.assign({}, sc, { [uV]: uv, [vV]: vv }))); return isFinite(r) ? r : 0; });
+    const hu = 2e-4 * Math.max(1, Math.abs(u2 - u1));
+    const hv = 2e-4;
+    const isVec = /^\[.*\]$/.test(fRaw);
+    const diffU = (uv, vv) => {
+      const p2 = evS(uv + 2 * hu, vv), p1 = evS(uv + hu, vv), m1 = evS(uv - hu, vv), m2 = evS(uv - 2 * hu, vv);
+      return p1.map((_, i) => (-p2[i] + 8 * p1[i] - 8 * m1[i] + m2[i]) / (12 * hu));
+    };
+    const diffV = (uv, vv) => {
+      const p2 = evS(uv, vv + 2 * hv), p1 = evS(uv, vv + hv), m1 = evS(uv, vv - hv), m2 = evS(uv, vv - 2 * hv);
+      return p1.map((_, i) => (-p2[i] + 8 * p1[i] - 8 * m1[i] + m2[i]) / (12 * hv));
+    };
+    let evalPt;
+    if (isVec) {
+      const fList = splitArgs(fRaw.slice(1, -1)).map(s => s.trim()).filter(Boolean);
+      if (fList.length !== 3) throw new Error('通量曲面积分向量场 F 须为三维向量 [P, Q, R]');
+      const fComps = fList.map(s => math.compile(normalizeMathExpr(s)));
+      evalPt = (uv, vv) => {
+        const pt = evS(uv, vv);
+        const ru = diffU(uv, vv), rv = diffV(uv, vv);
+        const nVec = [ru[1] * rv[2] - ru[2] * rv[1], ru[2] * rv[0] - ru[0] * rv[2], ru[0] * rv[1] - ru[1] * rv[0]];
+        const env = Object.assign({}, sc, { x: pt[0], y: pt[1], z: pt[2], [uV]: uv, [vV]: vv });
+        return fComps.reduce((s, fc, i) => {
+          const fv = Number(fc.evaluate(env));
+          return s + (isFinite(fv) ? fv * nVec[i] : 0);
+        }, 0);
+      };
+    } else {
+      const fComp = math.compile(normalizeMathExpr(fRaw));
+      evalPt = (uv, vv) => {
+        const pt = evS(uv, vv);
+        const ru = diffU(uv, vv), rv = diffV(uv, vv);
+        const dS = Math.hypot(ru[1] * rv[2] - ru[2] * rv[1], ru[2] * rv[0] - ru[0] * rv[2], ru[0] * rv[1] - ru[1] * rv[0]);
+        const fv = Number(fComp.evaluate(Object.assign({}, sc, { x: pt[0], y: pt[1], z: pt[2], [uV]: uv, [vV]: vv })));
+        return isFinite(fv) ? fv * dS : 0;
+      };
+    }
+    const um = 0.5 * (u1 + u2), uh = 0.5 * (u2 - u1);
+    let val = 0;
+    for (let i = 0; i < 16; i++) {
+      const uv = um + uh * GL16_X[i];
+      const v1v = evB(vLoC, uv), v2v = evB(vHiC, uv);
+      const vm = 0.5 * (v1v + v2v), vh = 0.5 * (v2v - v1v);
+      let iv = 0;
+      for (let j = 0; j < 16; j++) iv += GL16_W[j] * evalPt(uv, vm + vh * GL16_X[j]);
+      val += GL16_W[i] * iv * vh;
+    }
+    val *= uh;
+    const exact = snapMultiIntExact(val, isVec ? '' : fRaw);
+    const nU = 26, nV = 26;
+    const xM = [], yM = [], zM = [];
+    for (let i = 0; i < nU; i++) {
+      const uv = u1 + ((u2 - u1) * i) / (nU - 1);
+      const v1v = evB(vLoC, uv), v2v = evB(vHiC, uv);
+      const xr = [], yr = [], zr = [];
+      for (let j = 0; j < nV; j++) {
+        const vv = v1v + ((v2v - v1v) * j) / (nV - 1);
+        const p = evS(uv, vv);
+        xr.push(p[0]); yr.push(p[1]); zr.push(p[2]);
+      }
+      xM.push(xr); yM.push(yr); zM.push(zr);
+    }
+    const trace = { type: 'surface', x: xM, y: yM, z: zM, colorscale: 'Viridis', showscale: true };
+    const kZh = isVec ? '第二型曲面积分（通量 r_u × r_v）' : '第一型曲面积分（对面积 dS）';
+    const kEn = isVec ? 'Type II Flux (r_u × r_v)' : 'Type I Area dS Int';
+    const symFormula = isVec ? '\\iint_S \\mathbf{F}\\cdot\\mathrm{d}\\mathbf{S}' : '\\iint_S f\\,\\mathrm{d}S';
+    const valTeX = exact ? `${exact.tex} \\approx ${formatTeXNum(val, 9)}` : formatTeXNum(val, 10);
+    const rawStr = exact ? `${exact.raw}  (≈ ${formatNum(val, 10)})` : formatNum(val, 10);
+    const kpis = [{ labelZh: kZh, labelEn: kEn, val: exact ? `${exact.raw} (≈ ${formatNum(val, 8)})` : formatNum(val, 9) }];
+    const steps = [mkStep(`计算参数曲面的切向量外积法向元素并用 16×16 高斯求积求得${kZh}`, `Evaluate surface tangent cross product & 16×16 quadrature (${kEn})`, `${symFormula} = ${valTeX}`)];
+    return { kind: 'steps_plot', plotType: 'solid3d', tex: `${symFormula} = ${valTeX}`, raw: rawStr, kpis, steps, traces: [trace], numeric: val };
+  }
+
+  function computeJacobian(args) {
+    if (args.length < 1) throw new Error('用法: jacobian([f1, f2, ...], [x1, x2, ...] [, pt])');
+    const fRaw = args[0].trim();
+    if (!/^\[.*\]$/.test(fRaw)) throw new Error('第一个参数须为变换向量 [f1, f2, ...]');
+    const fList = splitArgs(fRaw.slice(1, -1)).map(s => s.trim()).filter(Boolean);
+    const vars = (args[1] && /^\[.*\]$/.test(args[1].trim()))
+      ? splitArgs(args[1].trim().slice(1, -1)).map(s => s.trim()).filter(Boolean)
+      : (fList.length === 2 ? ['x', 'y'] : ['x', 'y', 'z']);
+    const bSet = new Set(vars);
+    const fCAS = fList.map(c => substituteCASVars(normalizeCASExpr(c), bSet));
+    const jacCAS = fCAS.map(fi => vars.map(vj => nerdamer(`diff(${fi}, ${vj})`).toString()));
+    const jacTeX = `J = \\begin{bmatrix}${jacCAS.map(row => row.map(c => polishTeX(nerdamer(c).toTeX(), bSet)).join(' & ')).join(' \\\\ ')}\\end{bmatrix}`;
+    let detCAS = null, detTeX = '';
+    if (fCAS.length === vars.length && (vars.length === 2 || vars.length === 3)) {
+      let rawDet = '';
+      if (vars.length === 2) {
+        rawDet = `(${jacCAS[0][0]})*(${jacCAS[1][1]}) - (${jacCAS[0][1]})*(${jacCAS[1][0]})`;
+      } else {
+        const m = jacCAS;
+        rawDet = `(${m[0][0]})*((${m[1][1]})*(${m[2][2]})-(${m[1][2]})*(${m[2][1]})) - (${m[0][1]})*((${m[1][0]})*(${m[2][2]})-(${m[1][2]})*(${m[2][0]})) + (${m[0][2]})*((${m[1][0]})*(${m[2][1]})-(${m[1][1]})*(${m[2][0]}))`;
+      }
+      try { detCAS = nerdamer(`simplify(${rawDet})`).toString(); } catch (e) { detCAS = rawDet; }
+      detTeX = `\\det(J) = ${polishTeX(nerdamer(detCAS).toTeX(), bSet)}`;
+    }
+    const kpis = [{ labelZh: '雅可比矩阵维度', labelEn: 'Matrix Shape', val: `${fCAS.length} × ${vars.length}` }];
+    let numeric;
+    if (args[2]) {
+      const pt = toNums(evaluateMath(args[2]));
+      if (pt.length === vars.length) {
+        const sc = Object.assign({}, getScope());
+        vars.forEach((v, i) => { sc[v] = pt[i]; });
+        if (detCAS) {
+          numeric = Number(math.compile(normalizeMathExpr(detCAS)).evaluate(sc));
+          kpis.push({ labelZh: '定点行列式 det(J)', labelEn: 'Det at Point', val: formatNum(numeric, 7) });
+        }
+      }
+    }
+    const steps = [mkStep('对各输出分量逐一求一阶偏导构建雅可比矩阵', 'Compute first-order partial derivatives to build Jacobian J', jacTeX)];
+    if (detTeX) {
+      steps.push(mkStep('计算方阵雅可比行列式（坐标变换体积/面积伸缩因子）', 'Compute Jacobian Determinant (scaling factor)', detTeX));
+    }
+    const rawOut = detCAS ? `det(J) = ${detCAS} | J = [${jacCAS.map(r => `[${r.join(', ')}]`).join(', ')}]` : `J = [${jacCAS.map(r => `[${r.join(', ')}]`).join(', ')}]`;
+    return { kind: 'steps_out', tex: detTeX ? `${jacTeX},\\qquad ${detTeX}` : jacTeX, raw: rawOut, kpis, steps, numeric };
+  }
+
+  function computeFourierSeries(args) {
+    if (args.length < 1) throw new Error('用法: fourierSeries(f, L [, N=6])  例: fourierSeries(x, pi, 5)');
+    const fExpr = args[0].trim();
+    const L = args[1] !== undefined && args[1].trim() !== '' ? Number(evaluateMath(args[1])) : Math.PI;
+    const N = args[2] !== undefined && args[2].trim() !== '' ? Math.max(1, Math.min(12, Math.round(Number(evaluateMath(args[2]))))) : 6;
+    if (!(L > 0)) throw new Error('半周期 L 必须 > 0');
+    const vName = /\bx\b/.test(fExpr) ? 'x' : (/\bt\b/.test(fExpr) ? 't' : 'x');
+    const sc = getScope();
+    const fComp = math.compile(normalizeMathExpr(fExpr));
+    const evalF = xv => { try { const y = fComp.evaluate(Object.assign({}, sc, { [vName]: xv })); return (typeof y === 'number' && isFinite(y)) ? y : 0; } catch (e) { return 0; } };
+    const quadInt = fn => {
+      let tot = 0;
+      const panels = 4, step = (2 * L) / panels;
+      for (let p = 0; p < panels; p++) {
+        const t0 = -L + p * step, t1 = t0 + step, tm = 0.5 * (t0 + t1), th = 0.5 * (t1 - t0);
+        let s = 0;
+        for (let i = 0; i < 16; i++) s += GL16_W[i] * fn(tm + th * GL16_X[i]);
+        tot += s * th;
+      }
+      return tot / L;
+    };
+    const a0 = quadInt(evalF);
+    const a = [a0], b = [0];
+    for (let n = 1; n <= N; n++) {
+      const k = (n * Math.PI) / L;
+      const an = quadInt(x => evalF(x) * Math.cos(k * x));
+      const bn = quadInt(x => evalF(x) * Math.sin(k * x));
+      a.push(Math.abs(an) < 1e-10 ? 0 : an);
+      b.push(Math.abs(bn) < 1e-10 ? 0 : bn);
+    }
+    const headers = ['n', 'a_n (cos)', 'b_n (sin)', 'Amplitude c_n'];
+    const rows = [['0', formatNum(a0 / 2, 6), '—', formatNum(Math.abs(a0 / 2), 6)]];
+    for (let n = 1; n <= N; n++) {
+      rows.push([String(n), formatNum(a[n], 6), formatNum(b[n], 6), formatNum(Math.hypot(a[n], b[n]), 6)]);
+    }
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const evalSN = x => {
+      let y = a[0] / 2;
+      for (let n = 1; n <= N; n++) {
+        const k = (n * Math.PI) / L;
+        y += a[n] * Math.cos(k * x) + b[n] * Math.sin(k * x);
+      }
+      return y;
+    };
+    const wrapPeriodic = x => {
+      const p = 2 * L;
+      let u = ((x + L) % p + p) % p - L;
+      return evalF(u);
+    };
+    const xs = Array.from({ length: 240 }, (_, i) => -2 * L + (4 * L * i) / 239);
+    const traces = [
+      { type: 'scatter', mode: 'lines', x: xs, y: xs.map(wrapPeriodic), name: 'Periodic f(x)', line: { color: '#3fb950', width: 2, dash: 'dash' } },
+      { type: 'scatter', mode: 'lines', x: xs, y: xs.map(evalSN), name: `Fourier S_${N}(x)`, line: { color: '#2f81f7', width: 2.5 } }
+    ];
+    const termsR = [], termsT = [];
+    const lTeX = Math.abs(L - Math.PI) < 1e-9 ? '\\pi' : snapExactRadical(L, 24).tex;
+    const isPi = Math.abs(L - Math.PI) < 1e-9;
+    if (Math.abs(a0 / 2) > 1e-9) {
+      const f0 = snapExactRadical(a0 / 2, 24);
+      termsR.push(f0.raw); termsT.push(f0.tex);
+    }
+    for (let n = 1; n <= N; n++) {
+      const angR = isPi ? (n === 1 ? vName : `${n}*${vName}`) : `${n}*pi*${vName}/${formatNum(L, 4)}`;
+      const angT = isPi ? (n === 1 ? vName : `${n}${vName}`) : `\\frac{${n}\\pi ${vName}}{${lTeX}}`;
+      if (Math.abs(a[n]) > 1e-9) {
+        const fc = snapScalar(a[n]);
+        termsR.push(`(${fc.raw})*cos(${angR})`);
+        termsT.push(`${fc.tex}\\cos(${angT})`);
+      }
+      if (Math.abs(b[n]) > 1e-9) {
+        const fc = snapScalar(b[n]);
+        termsR.push(`(${fc.raw})*sin(${angR})`);
+        termsT.push(`${fc.tex}\\sin(${angT})`);
+      }
+    }
+    const rawSer = termsR.join(' + ').replace(/\s\+\s\(-([^()]+)\)/g, ' - ($1)') || '0';
+    const texSer = `S_{${N}}(${vName}) = ${termsT.join(' + ').replace(/\+\s*-/g, '- ') || '0'}`;
+    const kpis = [
+      { labelZh: '直流分量 a0/2', labelEn: 'DC Term a0/2', val: formatNum(a0 / 2, 6) },
+      { labelZh: '半周期 L', labelEn: 'Half-Period L', val: formatNum(L, 6) },
+      { labelZh: '谐波阶数 N', labelEn: 'Harmonics N', val: String(N) }
+    ];
+    const steps = [mkStep(`在 [-L, L] 区间计算第 0~${N} 阶傅里叶正余弦系数并绘制周期延拓逼近图`, `Compute Fourier coefficients (N=${N}) on [-L, L] & periodic plot`, texSer)];
+    return { kind: 'steps_plot', tex: texSer, raw: `Fourier(N=${N}, L=${formatNum(L, 4)}): ${rawSer}`, kpis, headers, rows, csv, steps, traces, xLabel: vName, yLabel: 'y', numeric: a0 / 2 };
   }
 
   function computeQR(args) {
@@ -11357,6 +11760,905 @@
     return { kind: 'steps_plot', tex, raw: `Solow: k*=${formatNum(kStar, 6)}, y*=${formatNum(yStar, 6)}, c*=${formatNum(cStar, 6)}, k_gold=${formatNum(kGold, 6)}`, kpis, steps, traces, xLabel: 'Capital per worker k', yLabel: 'Output / Investment', numeric: kStar };
   }
 
+  function parseFlexibleList(rawStr) {
+    const parseNode = s => {
+      const t = String(s || '').trim();
+      if (!t) return '';
+      if (t.startsWith('[') && t.endsWith(']')) {
+        const inner = t.slice(1, -1).trim();
+        if (!inner) return [];
+        return splitArgs(inner).map(parseNode);
+      }
+      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+        return t.slice(1, -1);
+      }
+      if (/^(?:null|none|inf|infinity)$/i.test(t)) return /inf/i.test(t) ? Infinity : null;
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(t)) return Number(t);
+      if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(t)) {
+        const sc = getScope();
+        if (Object.prototype.hasOwnProperty.call(sc, t) && typeof sc[t] === 'number') return sc[t];
+        return t;
+      }
+      try {
+        const val = evaluateMath(t);
+        if (val && typeof val.toArray === 'function') return val.toArray();
+        return val;
+      } catch (e) {
+        return t;
+      }
+    };
+    const res = parseNode(rawStr);
+    if (!Array.isArray(res)) throw new Error('图或活动输入须为列表形式 [...]');
+    return res;
+  }
+
+  function parseGraphInput(rawArg, directed = false) {
+    const parsed = parseFlexibleList(rawArg);
+    if (!parsed.length) throw new Error('图数据不能为空');
+    const isMat = Array.isArray(parsed[0])
+      && parsed.length >= 2
+      && parsed.every(r => Array.isArray(r) && r.length === parsed.length && r.every(x => typeof x === 'number' || x === null || x === Infinity));
+    const nodes = [], idxOf = new Map(), edges = [];
+    const ensureNode = lbl => {
+      const k = String(lbl);
+      if (!idxOf.has(k)) { idxOf.set(k, nodes.length); nodes.push(k); }
+      return idxOf.get(k);
+    };
+    if (isMat) {
+      const n = parsed.length;
+      for (let i = 0; i < n; i++) ensureNode(n <= 26 ? String.fromCharCode(65 + i) : `V${i + 1}`);
+      for (let i = 0; i < n; i++) {
+        for (let j = directed ? 0 : i + 1; j < n; j++) {
+          if (i === j) continue;
+          const w = directed ? parsed[i][j] : (typeof parsed[i][j] === 'number' && parsed[i][j] > 0 && isFinite(parsed[i][j]) ? parsed[i][j] : parsed[j][i]);
+          if (typeof w === 'number' && isFinite(w) && w > 0) edges.push({ u: i, v: j, w });
+        }
+      }
+    } else {
+      for (const item of parsed) {
+        if (!Array.isArray(item) || item.length < 3) throw new Error('边列表每项须为 [起点, 终点, 权重]');
+        const u = ensureNode(item[0]), v = ensureNode(item[1]), w = Number(item[2]);
+        if (!isFinite(w) || w < 0) throw new Error(`无效边权 ${item[2]}（需为非负实数）`);
+        edges.push({ u, v, w });
+      }
+    }
+    if (nodes.length < 2) throw new Error('图至少需包含 2 个顶点');
+    const adj = Array.from({ length: nodes.length }, () => []);
+    edges.forEach((e, eid) => {
+      adj[e.u].push({ to: e.v, w: e.w, eid });
+      if (!directed) adj[e.v].push({ to: e.u, w: e.w, eid });
+    });
+    return { nodes, edges, adj, directed };
+  }
+
+  function resolveGraphNode(nodes, rawToken) {
+    const key = String(rawToken || '').trim().replace(/^(['"])(.*)\1$/, '$2');
+    const i1 = nodes.indexOf(key);
+    if (i1 !== -1) return i1;
+    const i2 = nodes.findIndex(n => n.toLowerCase() === key.toLowerCase());
+    if (i2 !== -1) return i2;
+    const idx = Number(key);
+    if (Number.isInteger(idx) && idx >= 0 && idx < nodes.length) return idx;
+    throw new Error(`未找到顶点 "${key}"（可用: ${nodes.join(', ')}）`);
+  }
+
+  function buildGraphTraces(nodes, edges, hlSet = new Set(), directed = false, hlLabel = 'Highlighted', hlColor = '#3fb950', customEdgeLabels = null) {
+    const n = nodes.length;
+    const pos = nodes.map((_, i) => {
+      const th = Math.PI / 2 - (2 * Math.PI * i) / n;
+      return [Math.cos(th), Math.sin(th)];
+    });
+    const baseX = [], baseY = [], hlX = [], hlY = [], lblX = [], lblY = [], lblTxt = [], dirX = [], dirY = [];
+    const seenPairs = new Set();
+    edges.forEach((e, eid) => {
+      const [x1, y1] = pos[e.u], [x2, y2] = pos[e.v];
+      const key = `${e.u}->${e.v}`;
+      const revExists = directed && edges.some(o => o.u === e.v && o.v === e.u);
+      const isHL = hlSet.has(eid) || hlSet.has(key) || (!directed && hlSet.has(`${e.v}->${e.u}`));
+      const targetArrX = isHL ? hlX : baseX, targetArrY = isHL ? hlY : baseY;
+      targetArrX.push(x1, x2, null);
+      targetArrY.push(y1, y2, null);
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const offset = (revExists || seenPairs.has(`${e.u}-${e.v}`)) ? 0.09 : 0.045;
+      seenPairs.add(`${e.u}-${e.v}`);
+      lblX.push(0.5 * (x1 + x2) + nx * offset);
+      lblY.push(0.5 * (y1 + y2) + ny * offset);
+      lblTxt.push(customEdgeLabels ? customEdgeLabels(e, eid) : formatNum(e.w, 4));
+      if (directed) {
+        dirX.push(x1 + 0.78 * dx);
+        dirY.push(y1 + 0.78 * dy);
+      }
+    });
+    const traces = [];
+    if (baseX.length) traces.push({ type: 'scatter', mode: 'lines', x: baseX, y: baseY, name: 'Edges', line: { color: '#6e7681', width: 1.8 }, hoverinfo: 'skip' });
+    if (hlX.length) traces.push({ type: 'scatter', mode: 'lines', x: hlX, y: hlY, name: hlLabel, line: { color: hlColor, width: 4 }, hoverinfo: 'skip' });
+    if (directed && dirX.length) traces.push({ type: 'scatter', mode: 'markers', x: dirX, y: dirY, name: 'Direction →', marker: { size: 7, color: '#d29922', symbol: 'diamond' }, hoverinfo: 'skip' });
+    traces.push({ type: 'scatter', mode: 'text', x: lblX, y: lblY, text: lblTxt, showlegend: false, textfont: { size: 11, color: '#ffa657' }, hoverinfo: 'skip' });
+    traces.push({
+      type: 'scatter', mode: 'markers+text', x: pos.map(p => p[0]), y: pos.map(p => p[1]),
+      text: nodes, textposition: 'middle center', name: 'Vertices',
+      textfont: { size: 13, color: '#ffffff' },
+      marker: { size: 28, color: '#1f6feb', line: { color: '#79c0ff', width: 2 } }
+    });
+    traces.push({ type: 'scatter', mode: 'markers', x: [-1.3, 1.3], y: [-1.3, 1.3], opacity: 0, showlegend: false, hoverinfo: 'skip' });
+    return { traces, layoutExtra: { xaxis: { scaleanchor: 'y', showgrid: false, zeroline: false, showticklabels: false }, yaxis: { showgrid: false, zeroline: false, showticklabels: false } } };
+  }
+
+  function computeDijkstra(args) {
+    if (args.length < 2) throw new Error('用法: dijkstra(edges_or_mat, start [, end, "directed"])');
+    const directed = args.slice(2).some(a => /directed|有向/i.test(a));
+    const g = parseGraphInput(args[0], directed);
+    const n = g.nodes.length;
+    const sIdx = resolveGraphNode(g.nodes, args[1]);
+    const hasEnd = args[2] !== undefined && args[2].trim() !== '' && !/directed|有向|undirected/i.test(args[2]);
+    const eIdx = hasEnd ? resolveGraphNode(g.nodes, args[2]) : -1;
+
+    const dist = Array(n).fill(Infinity), prev = Array(n).fill(-1), prevEid = Array(n).fill(-1);
+    const done = Array(n).fill(false), order = Array(n).fill(0), hist = Array.from({ length: n }, () => []);
+    dist[sIdx] = 0; hist[sIdx].push('0');
+    let stepOrd = 0;
+    for (let it = 0; it < n; it++) {
+      let u = -1, bestD = Infinity;
+      for (let i = 0; i < n; i++) { if (!done[i] && dist[i] < bestD) { bestD = dist[i]; u = i; } }
+      if (u === -1) break;
+      done[u] = true;
+      order[u] = ++stepOrd;
+      for (const ed of g.adj[u]) {
+        if (done[ed.to]) continue;
+        const nd = dist[u] + ed.w;
+        if (nd < dist[ed.to] - 1e-11) {
+          dist[ed.to] = nd;
+          prev[ed.to] = u;
+          prevEid[ed.to] = ed.eid;
+          hist[ed.to].push(formatNum(nd, 5));
+        }
+      }
+    }
+
+    const hlSet = new Set();
+    let pathNodes = [], finalDist = Infinity;
+    if (eIdx !== -1) {
+      finalDist = dist[eIdx];
+      if (!isFinite(finalDist)) throw new Error(`顶点 ${g.nodes[sIdx]} 无法到达 ${g.nodes[eIdx]}`);
+      let cur = eIdx;
+      while (cur !== -1) {
+        pathNodes.unshift(g.nodes[cur]);
+        if (prevEid[cur] !== -1) hlSet.add(prevEid[cur]);
+        cur = prev[cur];
+      }
+    } else {
+      prevEid.forEach(eid => { if (eid !== -1) hlSet.add(eid); });
+      finalDist = Math.max(...dist.filter(isFinite));
+    }
+
+    const { traces, layoutExtra } = buildGraphTraces(g.nodes, g.edges, hlSet, directed, eIdx !== -1 ? 'Shortest Path' : 'SP Tree', '#3fb950');
+    const headers = ['Vertex', 'Order', 'Final Dist', 'Working Values', 'Prev'];
+    const rows = g.nodes.map((nm, i) => [
+      nm, order[i] ? String(order[i]) : '—', isFinite(dist[i]) ? formatNum(dist[i], 6) : '∞',
+      hist[i].join(', ') || '∞', prev[i] !== -1 ? g.nodes[prev[i]] : '—'
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const pathStr = pathNodes.length ? pathNodes.join(' → ') : `Tree from ${g.nodes[sIdx]}`;
+    const kpis = [
+      { labelZh: eIdx !== -1 ? '最短路径长度' : '最长可达距离', labelEn: eIdx !== -1 ? 'Shortest Dist' : 'Max SP Dist', val: formatNum(finalDist, 6) },
+      { labelZh: '路径轨迹', labelEn: 'Path / Tree', val: pathStr }
+    ];
+    const tex = eIdx !== -1
+      ? `d(${g.nodes[sIdx]},\\,${g.nodes[eIdx]}) = ${formatTeXNum(finalDist, 6)},\\qquad \\text{Path: }${pathNodes.join('\\to ')}`
+      : `\\text{Dijkstra from }${g.nodes[sIdx]}\\;(\\max d = ${formatTeXNum(finalDist, 6)})`;
+    const steps = [mkStep(`以 ${g.nodes[sIdx]} 为源点按永久标号顺序逐步更新各顶点工作值并回溯最短路径`, `Label vertices in order of minimum distance from ${g.nodes[sIdx]}`, tex)];
+    return { kind: 'steps_plot', tex, raw: `${pathStr} (dist = ${formatNum(finalDist, 7)})`, kpis, headers, rows, csv, steps, traces, layoutExtra, numeric: finalDist };
+  }
+
+  function computeMST(args) {
+    if (!args.length) throw new Error('用法: mst(edges_or_mat [, "kruskal"|"prim", start])');
+    const g = parseGraphInput(args[0], false);
+    const n = g.nodes.length;
+    const mode = (args[1] || 'kruskal').trim().replace(/^(['"])(.*)\1$/, '$2').toLowerCase();
+    const isPrim = /prim/i.test(mode);
+    const hlSet = new Set();
+    const headers = ['Step', 'Edge', 'Weight', 'Status'];
+    const rows = [];
+    let totalW = 0, edgeCount = 0;
+
+    if (!isPrim) {
+      const parent = Array.from({ length: n }, (_, i) => i);
+      const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+      const sorted = g.edges.map((e, eid) => ({ ...e, eid })).sort((a, b) => a.w - b.w);
+      let sNo = 0;
+      for (const e of sorted) {
+        const ru = find(e.u), rv = find(e.v);
+        const eLbl = `${g.nodes[e.u]} - ${g.nodes[e.v]}`;
+        if (ru !== rv) {
+          parent[ru] = rv;
+          hlSet.add(e.eid);
+          totalW += e.w;
+          edgeCount++;
+          rows.push([String(++sNo), eLbl, formatNum(e.w, 6), 'Accepted ✓']);
+          if (edgeCount === n - 1) break;
+        } else {
+          rows.push([String(++sNo), eLbl, formatNum(e.w, 6), 'Rejected (Cycle)']);
+        }
+      }
+    } else {
+      const sIdx = args[2] ? resolveGraphNode(g.nodes, args[2]) : 0;
+      const inTree = Array(n).fill(false);
+      inTree[sIdx] = true;
+      for (let step = 1; step < n; step++) {
+        let best = null;
+        g.edges.forEach((e, eid) => {
+          const c1 = inTree[e.u] && !inTree[e.v], c2 = inTree[e.v] && !inTree[e.u];
+          if ((c1 || c2) && (!best || e.w < best.w)) best = { ...e, eid, nxt: c1 ? e.v : e.u, frm: c1 ? e.u : e.v };
+        });
+        if (!best) break;
+        inTree[best.nxt] = true;
+        hlSet.add(best.eid);
+        totalW += best.w;
+        edgeCount++;
+        rows.push([String(step), `${g.nodes[best.frm]} - ${g.nodes[best.nxt]}`, formatNum(best.w, 6), 'Added ✓']);
+      }
+    }
+    if (edgeCount < n - 1) throw new Error('图不连通，无法构造覆盖所有顶点的最小生成树');
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const { traces, layoutExtra } = buildGraphTraces(g.nodes, g.edges, hlSet, false, isPrim ? 'Prim MST' : 'Kruskal MST', '#2f81f7');
+    const algName = isPrim ? "Prim's" : "Kruskal's";
+    const kpis = [
+      { labelZh: '最小生成树总权值', labelEn: 'MST Total Weight', val: formatNum(totalW, 6) },
+      { labelZh: '采用算法 / 边数', labelEn: 'Algorithm / Edges', val: `${algName} (${edgeCount} edges)` }
+    ];
+    const tex = `W_{\\mathrm{MST}} = ${formatTeXNum(totalW, 6)}\\quad (|E| = ${edgeCount})`;
+    const steps = [mkStep(`执行 ${algName} 最小生成树算法筛选 ${edgeCount} 条无环极小连接边`, `Run ${algName} algorithm to select ${edgeCount} MST edges`, tex)];
+    return { kind: 'steps_plot', tex, raw: `${algName} MST total weight = ${formatNum(totalW, 7)}`, kpis, headers, rows, csv, steps, traces, layoutExtra, numeric: totalW };
+  }
+
+  function computeRouteInspect(args) {
+    if (!args.length) throw new Error('用法: routeInspect(edges_or_mat)  中国邮递员/路线检查问题');
+    const g = parseGraphInput(args[0], false);
+    const n = g.nodes.length;
+    const baseW = g.edges.reduce((s, e) => s + e.w, 0);
+    const deg = Array(n).fill(0);
+    g.edges.forEach(e => { deg[e.u]++; deg[e.v]++; });
+    const odds = [];
+    deg.forEach((d, i) => { if (d % 2 === 1) odds.push(i); });
+
+    const dist = Array.from({ length: n }, () => Array(n).fill(Infinity));
+    const nextN = Array.from({ length: n }, () => Array(n).fill(-1));
+    const edgeBetween = Array.from({ length: n }, () => Array(n).fill(-1));
+    for (let i = 0; i < n; i++) { dist[i][i] = 0; nextN[i][i] = i; }
+    g.edges.forEach((e, eid) => {
+      if (e.w < dist[e.u][e.v]) {
+        dist[e.u][e.v] = dist[e.v][e.u] = e.w;
+        nextN[e.u][e.v] = e.v; nextN[e.v][e.u] = e.u;
+        edgeBetween[e.u][e.v] = edgeBetween[e.v][e.u] = eid;
+      }
+    });
+    for (let k = 0; k < n; k++) {
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (dist[i][k] + dist[k][j] < dist[i][j]) {
+            dist[i][j] = dist[i][k] + dist[k][j];
+            nextN[i][j] = nextN[i][k];
+          }
+        }
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      if (!isFinite(dist[0][i])) throw new Error('图不连通，无法进行中国邮递员闭环遍历');
+    }
+    if (odds.length > 8) throw new Error(`奇度顶点数 (${odds.length}) 过多（当前支持 ≤ 8 个奇度顶点配对）`);
+
+    const pairings = [];
+    const genPairings = (rem, acc) => {
+      if (!rem.length) {
+        let sum = 0;
+        const desc = [], eids = [];
+        for (const [u, v] of acc) {
+          sum += dist[u][v];
+          desc.push(`${g.nodes[u]}-${g.nodes[v]}(${formatNum(dist[u][v], 4)})`);
+          let c = u;
+          while (c !== v && c !== -1) {
+            const nx = nextN[c][v];
+            if (edgeBetween[c][nx] !== -1) eids.push(edgeBetween[c][nx]);
+            c = nx;
+          }
+        }
+        pairings.push({ sum, desc: desc.join(' + '), eids });
+        return;
+      }
+      const first = rem[0];
+      for (let i = 1; i < rem.length; i++) {
+        const rest = rem.slice(1, i).concat(rem.slice(i + 1));
+        genPairings(rest, [...acc, [first, rem[i]]]);
+      }
+    };
+    let bestExtra = 0, bestPairingStr = 'None (All vertices even)', hlSet = new Set();
+    const headers = ['Pairing', 'Repeated Weight Sum'];
+    const rows = [];
+    if (odds.length > 0) {
+      genPairings(odds, []);
+      pairings.sort((a, b) => a.sum - b.sum);
+      bestExtra = pairings[0].sum;
+      bestPairingStr = pairings[0].desc;
+      pairings[0].eids.forEach(eid => hlSet.add(eid));
+      pairings.forEach((p, idx) => rows.push([p.desc + (idx === 0 ? ' ★' : ''), formatNum(p.sum, 6)]));
+    } else {
+      rows.push(['All even degrees (Eulerian circuit)', '0']);
+    }
+    const totalLen = baseW + bestExtra;
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const { traces, layoutExtra } = buildGraphTraces(g.nodes, g.edges, hlSet, false, 'Repeated Edges', '#f85149');
+    const kpis = [
+      { labelZh: '最优总路程', labelEn: 'Min Tour Length', val: formatNum(totalLen, 6) },
+      { labelZh: '原图总边权 W', labelEn: 'Base Weight Sum', val: formatNum(baseW, 6) },
+      { labelZh: '最短重复配对权', labelEn: 'Added Weight', val: formatNum(bestExtra, 6) },
+      { labelZh: '奇度顶点集', labelEn: 'Odd Vertices', val: odds.length ? odds.map(i => g.nodes[i]).join(', ') : 'None (0)' }
+    ];
+    const tex = `L_{\\min} = ${formatTeXNum(baseW, 6)} + ${formatTeXNum(bestExtra, 6)} = ${formatTeXNum(totalLen, 6)}`;
+    const steps = [mkStep(`识别 ${odds.length} 个奇度顶点并枚举配对方案，选定重复最短路：${bestPairingStr}`, `Pair ${odds.length} odd-degree vertices; optimal pairing: ${bestPairingStr}`, tex)];
+    return { kind: 'steps_plot', tex, raw: `RouteInspect total=${formatNum(totalLen, 7)} (base=${formatNum(baseW, 6)} + extra=${formatNum(bestExtra, 6)}, pairing: ${bestPairingStr})`, kpis, headers, rows, csv, steps, traces, layoutExtra, numeric: totalLen };
+  }
+
+  function computeCriticalPath(args) {
+    if (!args.length) throw new Error('用法: criticalPath([["A", 4, []], ["B", 3, ["A"]], ...])');
+    const list = parseFlexibleList(args[0]);
+    if (!list.length) throw new Error('活动列表不能为空');
+    const acts = [], idMap = new Map();
+    list.forEach((item, idx) => {
+      if (!Array.isArray(item) || item.length < 2) throw new Error('每项活动须为 [名称, 工期, 前置活动列表]');
+      const name = String(item[0]).trim();
+      const dur = Number(item[1]);
+      if (!name || !(dur >= 0) || !isFinite(dur)) throw new Error(`活动 ${name || idx + 1} 工期无效`);
+      let preds = [];
+      if (item.length >= 3 && item[2] !== null && item[2] !== '') {
+        if (Array.isArray(item[2])) preds = item[2].map(x => String(x).trim()).filter(x => x && x !== '-');
+        else preds = String(item[2]).split(/[,;\s]+/).map(x => x.trim()).filter(x => x && x !== '-');
+      }
+      if (idMap.has(name)) throw new Error(`存在重复活动名 "${name}"`);
+      idMap.set(name, acts.length);
+      acts.push({ id: acts.length, name, dur, predNames: preds, preds: [], succs: [] });
+    });
+    const indeg = Array(acts.length).fill(0);
+    acts.forEach(a => {
+      a.predNames.forEach(pn => {
+        if (!idMap.has(pn)) throw new Error(`活动 ${a.name} 引用了未定义的前置活动 "${pn}"`);
+        const pid = idMap.get(pn);
+        if (!a.preds.includes(pid)) { a.preds.push(pid); acts[pid].succs.push(a.id); indeg[a.id]++; }
+      });
+    });
+    const q = [], topo = [];
+    indeg.forEach((d, i) => { if (d === 0) q.push(i); });
+    while (q.length) {
+      const u = q.shift();
+      topo.push(u);
+      acts[u].succs.forEach(v => { if (--indeg[v] === 0) q.push(v); });
+    }
+    if (topo.length !== acts.length) throw new Error('活动依赖关系存在有向环，无法确定关键路径');
+
+    topo.forEach(u => {
+      const a = acts[u];
+      a.es = a.preds.length ? Math.max(...a.preds.map(p => acts[p].ef)) : 0;
+      a.ef = a.es + a.dur;
+    });
+    const totalDur = Math.max(...acts.map(a => a.ef));
+    topo.slice().reverse().forEach(u => {
+      const a = acts[u];
+      a.lf = a.succs.length ? Math.min(...a.succs.map(s => acts[s].ls)) : totalDur;
+      a.ls = a.lf - a.dur;
+      a.tFloat = a.lf - a.ef;
+      a.fFloat = (a.succs.length ? Math.min(...a.succs.map(s => acts[s].es)) : totalDur) - a.ef;
+      a.crit = Math.abs(a.tFloat) < 1e-9;
+    });
+
+    const critPaths = [];
+    const dfsCrit = (u, chain) => {
+      const cur = acts[u];
+      const nexts = cur.succs.filter(s => acts[s].crit && Math.abs(cur.ef - acts[s].es) < 1e-9);
+      if (!cur.succs.length && Math.abs(cur.ef - totalDur) < 1e-9) { critPaths.push(chain.join(' → ')); return; }
+      nexts.forEach(s => dfsCrit(s, [...chain, acts[s].name]));
+    };
+    acts.filter(a => !a.preds.length && a.crit).forEach(a => dfsCrit(a.id, [a.name]));
+
+    const headers = ['Act', 'Dur', 'ES', 'EF', 'LS', 'LF', 'Float', 'Crit'];
+    const rows = acts.map(a => [a.name, formatNum(a.dur, 4), formatNum(a.es, 4), formatNum(a.ef, 4), formatNum(a.ls, 4), formatNum(a.lf, 4), formatNum(a.tFloat, 4), a.crit ? '★' : '']);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const disp = acts.slice().reverse();
+    const traces = [
+      {
+        type: 'bar', orientation: 'h',
+        y: disp.map(a => a.name), base: disp.map(a => a.es), x: disp.map(a => a.dur),
+        name: 'Duration (Red = Critical)',
+        marker: { color: disp.map(a => a.crit ? '#f85149' : '#2f81f7') }
+      },
+      {
+        type: 'bar', orientation: 'h',
+        y: disp.map(a => a.name), base: disp.map(a => a.ef), x: disp.map(a => Math.max(0, a.tFloat)),
+        name: 'Total Float',
+        marker: { color: 'rgba(139, 148, 158, 0.35)' }
+      }
+    ];
+    const cpStr = critPaths.join(' ; ') || acts.filter(a => a.crit).map(a => a.name).join(' → ');
+    const kpis = [
+      { labelZh: '最短总工期 T', labelEn: 'Project Duration', val: formatNum(totalDur, 6) },
+      { labelZh: '关键路径', labelEn: 'Critical Path(s)', val: cpStr }
+    ];
+    const tex = `T_{\\min} = ${formatTeXNum(totalDur, 6)},\\qquad \\text{Critical: } ${cpStr.replace(/→/g, '\\to ')}`;
+    const steps = [mkStep('按拓扑序正推最早时间 ES/EF，再由终点工期逆推最晚时间 LS/LF 并识别零机动关键活动', 'Forward pass (ES/EF), backward pass (LS/LF) & zero-float critical path', tex)];
+    return {
+      kind: 'steps_plot', tex,
+      raw: `Min Duration = ${formatNum(totalDur, 6)} | Critical Path: ${cpStr}`,
+      kpis, headers, rows, csv, steps, traces,
+      xLabel: 'Time', yLabel: 'Activity',
+      layoutExtra: { barmode: 'overlay' }, numeric: totalDur
+    };
+  }
+
+  function computeSimplex(args) {
+    if (args.length < 3) throw new Error('用法: simplex(cVec, A, b [, "max"|"min"])  求解标准型 c·x s.t. Ax ≤ b, x ≥ 0');
+    const cRaw = toNums(evaluateMath(args[0]));
+    const A = toMatrix2D(evaluateMath(args[1]));
+    const b = toNums(evaluateMath(args[2]));
+    const m = A.length, n = cRaw.length;
+    if (!m || A[0].length !== n || b.length !== m) throw new Error('维度不匹配：要求 rows(A) = len(b) 且 cols(A) = len(c)');
+    if (b.some(v => v < -1e-11)) throw new Error('当前标准单纯形表要求所有 RHS 常数 b_i ≥ 0');
+    const isMin = args[3] && /min/i.test(args[3]);
+    const c = isMin ? cRaw.map(x => -x) : cRaw.slice();
+
+    const cols = n + m + 1;
+    const tab = Array.from({ length: m + 1 }, () => Array(cols).fill(0));
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) tab[i][j] = A[i][j];
+      tab[i][n + i] = 1;
+      tab[i][cols - 1] = b[i];
+    }
+    for (let j = 0; j < n; j++) tab[m][j] = -c[j];
+    const basis = Array.from({ length: m }, (_, i) => n + i);
+    const vNames = [...Array.from({ length: n }, (_, j) => `x${j + 1}`), ...Array.from({ length: m }, (_, i) => `s${i + 1}`)];
+
+    let iter = 0;
+    while (iter < 40) {
+      let ent = -1, minObj = -1e-10;
+      for (let j = 0; j < n + m; j++) {
+        if (tab[m][j] < minObj) { minObj = tab[m][j]; ent = j; }
+      }
+      if (ent === -1) break;
+      let leave = -1, minRat = Infinity;
+      for (let i = 0; i < m; i++) {
+        if (tab[i][ent] > 1e-10) {
+          const rat = tab[i][cols - 1] / tab[i][ent];
+          if (rat < minRat - 1e-12) { minRat = rat; leave = i; }
+        }
+      }
+      if (leave === -1) throw new Error('线性规划无界（选定入基列无可阻挡约束）');
+      const piv = tab[leave][ent];
+      for (let j = 0; j < cols; j++) tab[leave][j] /= piv;
+      for (let i = 0; i <= m; i++) {
+        if (i === leave || Math.abs(tab[i][ent]) < 1e-14) continue;
+        const f = tab[i][ent];
+        for (let j = 0; j < cols; j++) tab[i][j] -= f * tab[leave][j];
+      }
+      basis[leave] = ent;
+      iter++;
+    }
+
+    const xOpt = Array(n).fill(0);
+    for (let i = 0; i < m; i++) {
+      if (basis[i] < n) xOpt[basis[i]] = Math.max(0, tab[i][cols - 1]);
+    }
+    const zVal = isMin ? -tab[m][cols - 1] : tab[m][cols - 1];
+    const headers = ['Basic', ...vNames, 'RHS'];
+    const rows = tab.map((row, i) => [
+      i < m ? vNames[basis[i]] : 'Z',
+      ...row.map(v => snapScalar(Math.abs(v) < 1e-11 ? 0 : v).raw)
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const solTeX = `Z^* = ${snapScalar(zVal).tex},\\quad \\mathbf{x}^* = \\left[${xOpt.map(v => snapScalar(v).tex).join(',\\; ')}\\right]`;
+    const kpis = [
+      { labelZh: isMin ? '最优极小值 Z*' : '最优极大值 Z*', labelEn: isMin ? 'Min Z*' : 'Max Z*', val: `${snapScalar(zVal).raw} (≈ ${formatNum(zVal, 6)})` },
+      { labelZh: '最优解向量 x*', labelEn: 'Optimal x*', val: `[${xOpt.map(v => snapScalar(v).raw).join(', ')}]` },
+      { labelZh: '单纯形主元迭代', labelEn: 'Pivots', val: String(iter) }
+    ];
+    const steps = [mkStep(`构建初始松弛单纯形表，经 ${iter} 次入基/出基主元消去达到全部检验数非负最优解`, `Run ${iter} Simplex pivot iterations until all reduced costs are non-negative`, solTeX)];
+    return { kind: 'steps_out', tex: solTeX, raw: `Simplex (${iter} pivots): Z*=${snapScalar(zVal).raw}, x=[${xOpt.map(v => snapScalar(v).raw).join(', ')}]`, kpis, headers, rows, csv, steps, numeric: zVal };
+  }
+
+  function computeMaxFlow(args) {
+    if (args.length < 3) throw new Error('用法: maxFlow(directedEdges_or_mat, source, sink)');
+    const g = parseGraphInput(args[0], true);
+    const n = g.nodes.length;
+    const s = resolveGraphNode(g.nodes, args[1]), t = resolveGraphNode(g.nodes, args[2]);
+    if (s === t) throw new Error('源点与汇点不能相同');
+    const cap = Array.from({ length: n }, () => Array(n).fill(0));
+    const flow = Array.from({ length: n }, () => Array(n).fill(0));
+    g.edges.forEach(e => { cap[e.u][e.v] += e.w; });
+
+    const augLogs = [];
+    let totalFlow = 0;
+    while (true) {
+      const parent = Array(n).fill(-1);
+      parent[s] = s;
+      const q = [s];
+      while (q.length && parent[t] === -1) {
+        const u = q.shift();
+        for (let v = 0; v < n; v++) {
+          if (parent[v] === -1 && cap[u][v] - flow[u][v] > 1e-11) { parent[v] = u; q.push(v); }
+        }
+      }
+      if (parent[t] === -1) break;
+      let bn = Infinity, pStr = [];
+      for (let v = t; v !== s; v = parent[v]) {
+        const u = parent[v];
+        bn = Math.min(bn, cap[u][v] - flow[u][v]);
+        pStr.unshift(g.nodes[v]);
+      }
+      pStr.unshift(g.nodes[s]);
+      for (let v = t; v !== s; v = parent[v]) {
+        const u = parent[v];
+        flow[u][v] += bn;
+        flow[v][u] -= bn;
+      }
+      totalFlow += bn;
+      augLogs.push(`${pStr.join('→')} (+${formatNum(bn, 4)})`);
+    }
+
+    const reach = Array(n).fill(false);
+    reach[s] = true;
+    const rq = [s];
+    while (rq.length) {
+      const u = rq.shift();
+      for (let v = 0; v < n; v++) {
+        if (!reach[v] && cap[u][v] - flow[u][v] > 1e-11) { reach[v] = true; rq.push(v); }
+      }
+    }
+    const hlSet = new Set(), cutEdges = [];
+    g.edges.forEach((e, eid) => {
+      if (reach[e.u] && !reach[e.v]) {
+        hlSet.add(eid);
+        cutEdges.push(`${g.nodes[e.u]}→${g.nodes[e.v]}(${formatNum(e.w, 4)})`);
+      }
+    });
+    const headers = ['Edge', 'Flow', 'Capacity', 'Min-Cut'];
+    const rows = g.edges.map((e, eid) => {
+      const fVal = Math.max(0, Math.min(e.w, flow[e.u][e.v]));
+      return [`${g.nodes[e.u]} → ${g.nodes[e.v]}`, formatNum(fVal, 5), formatNum(e.w, 5), hlSet.has(eid) ? 'Cut Edge ★' : (fVal >= e.w - 1e-9 ? 'Saturated' : '')];
+    });
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const { traces, layoutExtra } = buildGraphTraces(g.nodes, g.edges, hlSet, true, 'Min-Cut Edges', '#f85149', e => `${formatNum(Math.max(0, flow[e.u][e.v]), 3)}/${formatNum(e.w, 3)}`);
+    const cutS = g.nodes.filter((_, i) => reach[i]).join(','), cutT = g.nodes.filter((_, i) => !reach[i]).join(',');
+    const kpis = [
+      { labelZh: '最大流 = 最小割', labelEn: 'Max Flow = Min Cut', val: formatNum(totalFlow, 6) },
+      { labelZh: '最小割划分 (S | T)', labelEn: 'Min-Cut (S | T)', val: `{${cutS}} | {${cutT}}` },
+      { labelZh: '增广次数', labelEn: 'Augmentations', val: String(augLogs.length) }
+    ];
+    const tex = `F_{\\max} = C_{\\min} = ${formatTeXNum(totalFlow, 6)},\\qquad S=\\{${cutS}\\},\\; T=\\{${cutT}\\}`;
+    const steps = [mkStep(`Edmonds-Karp 增广路算法寻找残余网络通路并定位最小割集 [${cutEdges.join(', ')}]`, `Edmonds-Karp augmenting paths & Min-Cut [${cutEdges.join(', ')}]`, tex, augLogs.slice(0, 6).join(' | '), augLogs.slice(0, 6).join(' | '))];
+    return { kind: 'steps_plot', tex, raw: `MaxFlow(${g.nodes[s]}->${g.nodes[t]}) = ${formatNum(totalFlow, 7)} | Cut: ${cutEdges.join(', ')}`, kpis, headers, rows, csv, steps, traces, layoutExtra, numeric: totalFlow };
+  }
+
+  function computeBinPack(args) {
+    if (args.length < 2) throw new Error('用法: binPack(items, binCap [, "ffd"|"ff"|"bfd"])');
+    const items = toNums(evaluateMath(args[0]));
+    const cap = Number(evaluateMath(args[1]));
+    const algo = (args[2] || 'ffd').trim().replace(/^(['"])(.*)\1$/, '$2').toLowerCase();
+    if (!items.length || !(cap > 0) || items.some(w => !(w > 0) || w > cap)) {
+      throw new Error('所有物品重量须 > 0 且 ≤ 箱容量 C');
+    }
+    const runPack = mode => {
+      const seq = /ff$/i.test(mode) ? items.slice() : items.slice().sort((a, b) => b - a);
+      const bins = [];
+      for (const w of seq) {
+        let pick = -1;
+        if (mode === 'bfd') {
+          let bestRem = Infinity;
+          bins.forEach((b, idx) => { const r = cap - b.sum - w; if (r >= -1e-11 && r < bestRem) { bestRem = r; pick = idx; } });
+        } else {
+          pick = bins.findIndex(b => b.sum + w <= cap + 1e-11);
+        }
+        if (pick !== -1) { bins[pick].items.push(w); bins[pick].sum += w; }
+        else bins.push({ items: [w], sum: w });
+      }
+      return bins;
+    };
+    const chosenMode = algo === 'ff' ? 'ff' : (algo === 'bfd' ? 'bfd' : 'ffd');
+    const bins = runPack(chosenMode);
+    const sumW = items.reduce((s, w) => s + w, 0);
+    const lb = Math.ceil((sumW - 1e-11) / cap);
+    const utilPct = (sumW / (bins.length * cap)) * 100;
+    const headers = ['Bin #', 'Items', 'Used', 'Waste'];
+    const rows = bins.map((b, i) => [`Bin ${i + 1}`, b.items.map(x => formatNum(x, 4)).join(', '), formatNum(b.sum, 5), formatNum(cap - b.sum, 5)]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const xBins = bins.map((_, i) => `Bin ${i + 1}`);
+    const traces = [
+      { type: 'bar', x: xBins, y: bins.map(b => b.sum), name: 'Packed Weight', marker: { color: '#2f81f7' } },
+      { type: 'bar', x: xBins, y: bins.map(b => Math.max(0, cap - b.sum)), name: 'Remaining Space', marker: { color: 'rgba(139, 148, 158, 0.25)' } },
+      { type: 'scatter', mode: 'lines', x: xBins, y: xBins.map(() => cap), name: `Capacity (${formatNum(cap, 4)})`, line: { color: '#f85149', width: 2, dash: 'dash' } }
+    ];
+    const lblMap = { ff: 'First-Fit', ffd: 'First-Fit Decreasing', bfd: 'Best-Fit Decreasing' };
+    const kpis = [
+      { labelZh: `使用箱数 (${chosenMode.toUpperCase()})`, labelEn: `Bins (${chosenMode.toUpperCase()})`, val: `${bins.length} bins` },
+      { labelZh: '理论下界 ⌈Σw/C⌉', labelEn: 'Lower Bound', val: `${lb} bins (${formatNum(sumW, 5)} / ${formatNum(cap, 4)})` },
+      { labelZh: '空间利用率', labelEn: 'Utilization', val: `${formatNum(utilPct, 4)}%` }
+    ];
+    const tex = `\\text{Bins}_{\\mathrm{${chosenMode.toUpperCase()}}} = ${bins.length},\\quad \\text{LB} = \\left\\lceil \\frac{${formatTeXNum(sumW, 5)}}{${formatTeXNum(cap, 4)}} \\right\\rceil = ${lb}`;
+    const steps = [mkStep(`应用 ${lblMap[chosenMode]} 启发式规则依次装入 ${items.length} 个物品并统计各箱余量`, `Run ${lblMap[chosenMode]} heuristic across ${items.length} items`, tex)];
+    return { kind: 'steps_plot', tex, raw: `${chosenMode.toUpperCase()}: ${bins.length} bins (LB=${lb}, util=${formatNum(utilPct, 2)}%)`, kpis, headers, rows, csv, steps, traces, xLabel: 'Bin', yLabel: 'Weight', layoutExtra: { barmode: 'stack' }, numeric: bins.length };
+  }
+
+  function computeSortAlgo(args) {
+    if (!args.length) throw new Error('用法: sortAlgo(list [, "quick"|"bubble"|"shuttle"|"merge"])');
+    const arr0 = toNums(evaluateMath(args[0]));
+    if (!arr0.length) throw new Error('待排序数组不能为空');
+    const algo = (args[1] || 'quick').trim().replace(/^(['"])(.*)\1$/, '$2').toLowerCase();
+    const arr = arr0.slice();
+    let comps = 0, swaps = 0;
+    const rows = [['Init', `[${arr.map(x => formatNum(x, 4)).join(', ')}]`, 'Initial list']];
+
+    if (/bubble/.test(algo)) {
+      for (let p = 0; p < arr.length - 1; p++) {
+        let changed = false;
+        for (let j = 0; j < arr.length - 1 - p; j++) {
+          comps++;
+          if (arr[j] > arr[j + 1]) { [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]]; swaps++; changed = true; }
+        }
+        if (rows.length < 40) rows.push([`Pass ${p + 1}`, `[${arr.map(x => formatNum(x, 4)).join(', ')}]`, changed ? 'Swapped adjacent pairs' : 'No swaps (Done)']);
+        if (!changed) break;
+      }
+    } else if (/shuttle|insert/.test(algo)) {
+      for (let p = 1; p < arr.length; p++) {
+        let j = p;
+        while (j > 0) {
+          comps++;
+          if (arr[j - 1] > arr[j]) { [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]]; swaps++; j--; }
+          else break;
+        }
+        if (rows.length < 40) rows.push([`Pass ${p}`, `[${arr.map(x => formatNum(x, 4)).join(', ')}]`, `Inserted ${formatNum(arr[j], 4)}`]);
+      }
+    } else if (/merge/.test(algo)) {
+      for (let w = 1; w < arr.length; w *= 2) {
+        for (let l = 0; l < arr.length; l += 2 * w) {
+          const mid = Math.min(l + w, arr.length), r = Math.min(l + 2 * w, arr.length);
+          const merged = [];
+          let i = l, j = mid;
+          while (i < mid && j < r) { comps++; merged.push(arr[i] <= arr[j] ? arr[i++] : arr[j++]); }
+          while (i < mid) merged.push(arr[i++]);
+          while (j < r) merged.push(arr[j++]);
+          for (let k = 0; k < merged.length; k++) arr[l + k] = merged[k];
+        }
+        if (rows.length < 40) rows.push([`Width ${w * 2}`, `[${arr.map(x => formatNum(x, 4)).join(', ')}]`, `Merged size-${w} sublists`]);
+      }
+    } else {
+      const qPass = (lo, hi, depth) => {
+        if (lo >= hi) return;
+        const pIdx = Math.floor((lo + hi) / 2), piv = arr[pIdx];
+        const left = [], mid = [], right = [];
+        for (let i = lo; i <= hi; i++) {
+          if (i !== pIdx) comps++;
+          if (arr[i] < piv) left.push(arr[i]);
+          else if (arr[i] > piv) right.push(arr[i]);
+          else mid.push(arr[i]);
+        }
+        const comb = [...left, ...mid, ...right];
+        for (let k = 0; k < comb.length; k++) { if (arr[lo + k] !== comb[k]) swaps++; arr[lo + k] = comb[k]; }
+        if (rows.length < 40) rows.push([`Depth ${depth}`, `[${arr.map(x => formatNum(x, 4)).join(', ')}]`, `Pivot = ${formatNum(piv, 4)} on [${lo}..${hi}]`]);
+        qPass(lo, lo + left.length - 1, depth + 1);
+        qPass(lo + left.length + mid.length, hi, depth + 1);
+      };
+      qPass(0, arr.length - 1, 1);
+    }
+
+    const headers = ['Pass', 'List State', 'Note'];
+    const csv = [headers.join(','), ...rows.map(r => r.map(c => `"${c}"`).join(','))].join('\n');
+    const algLabel = /bubble/.test(algo) ? 'Bubble' : (/shuttle|insert/.test(algo) ? 'Shuttle' : (/merge/.test(algo) ? 'Merge' : 'Quick'));
+    const traces = [{ type: 'bar', x: arr.map((_, i) => `#${i + 1}`), y: arr, name: `Sorted (${algLabel})`, marker: { color: '#3fb950' } }];
+    const kpis = [
+      { labelZh: '排序结果', labelEn: 'Sorted List', val: `[${arr.map(x => formatNum(x, 4)).join(', ')}]` },
+      { labelZh: '元素比较次数', labelEn: 'Comparisons', val: String(comps) },
+      { labelZh: '交换 / 移动', labelEn: 'Swaps / Moves', val: String(swaps) }
+    ];
+    const tex = `\\text{Sorted}_{\\mathrm{${algLabel}}}: \\left[${arr.map(x => formatTeXNum(x, 4)).join(',\\; ')}\\right]\\quad (\\text{comps}=${comps})`;
+    const steps = [mkStep(`执行${algLabel}排序算法逐步追踪每轮状态与总比较次数`, `Trace ${algLabel} sort passes and total comparison count`, tex)];
+    return { kind: 'steps_plot', tex, raw: `${algLabel}Sort: [${arr.join(', ')}] (comparisons=${comps}, swaps=${swaps})`, kpis, headers, rows, csv, steps, traces, xLabel: 'Index', yLabel: 'Value', numeric: comps };
+  }
+
+  function computeAssignProb(args) {
+    if (!args.length) throw new Error('用法: assignProb(costMatrix [, "min"|"max"])');
+    const rawM = toMatrix2D(evaluateMath(args[0]));
+    const r0 = rawM.length, c0 = rawM[0].length;
+    const dim = Math.max(r0, c0);
+    const isMax = args[1] && /max/i.test(args[1]);
+    let maxVal = 0;
+    rawM.forEach(row => row.forEach(v => { if (v > maxVal) maxVal = v; }));
+    const cost = Array.from({ length: dim }, (_, i) => Array.from({ length: dim }, (_, j) => {
+      const v = (i < r0 && j < c0) ? rawM[i][j] : 0;
+      return isMax ? (maxVal - v) : v;
+    }));
+    const INF = 1e18;
+    const u = Array(dim + 1).fill(0), v = Array(dim + 1).fill(0), p = Array(dim + 1).fill(0), way = Array(dim + 1).fill(0);
+    for (let i = 1; i <= dim; i++) {
+      p[0] = i;
+      let j0 = 0;
+      const minv = Array(dim + 1).fill(INF), used = Array(dim + 1).fill(false);
+      do {
+        used[j0] = true;
+        const i0 = p[j0];
+        let delta = INF, j1 = 0;
+        for (let j = 1; j <= dim; j++) {
+          if (used[j]) continue;
+          const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+          if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+          if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+        }
+        for (let j = 0; j <= dim; j++) {
+          if (used[j]) { u[p[j]] += delta; v[j] -= delta; }
+          else minv[j] -= delta;
+        }
+        j0 = j1;
+      } while (p[j0] !== 0);
+      do {
+        const j1 = way[j0];
+        p[j0] = p[j1];
+        j0 = j1;
+      } while (j0 !== 0);
+    }
+    const assign = Array(dim).fill(0);
+    for (let j = 1; j <= dim; j++) assign[p[j] - 1] = j - 1;
+    let totalCost = 0;
+    const pairs = [], rows = [];
+    for (let i = 0; i < r0; i++) {
+      const j = assign[i];
+      if (j < c0) {
+        const cv = rawM[i][j];
+        totalCost += cv;
+        const taskLbl = c0 <= 26 ? String.fromCharCode(65 + j) : `T${j + 1}`;
+        pairs.push(`${i + 1}→${taskLbl}(${formatNum(cv, 4)})`);
+        rows.push([`Worker ${i + 1}`, `Task ${taskLbl}`, formatNum(cv, 6)]);
+      }
+    }
+    const headers = ['Worker', 'Assigned Task', isMax ? 'Profit' : 'Cost'];
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const xLbls = Array.from({ length: c0 }, (_, j) => c0 <= 26 ? `T-${String.fromCharCode(65 + j)}` : `T-${j + 1}`);
+    const yLbls = Array.from({ length: r0 }, (_, i) => `W-${i + 1}`);
+    const traces = [
+      { type: 'heatmap', x: xLbls, y: yLbls, z: rawM, colorscale: 'Viridis', showscale: true },
+      {
+        type: 'scatter', mode: 'markers',
+        x: pairs.map((_, i) => xLbls[assign[i]]).filter((_, i) => assign[i] < c0),
+        y: pairs.map((_, i) => yLbls[i]).filter((_, i) => assign[i] < c0),
+        name: 'Optimal Match', marker: { size: 15, color: '#f85149', symbol: 'star', line: { color: '#fff', width: 1.5 } }
+      }
+    ];
+    const kpis = [
+      { labelZh: isMax ? '最大总收益' : '最小总代价', labelEn: isMax ? 'Max Total Profit' : 'Min Total Cost', val: formatNum(totalCost, 6) },
+      { labelZh: '最优指派匹配', labelEn: 'Assignments', val: pairs.join(', ') }
+    ];
+    const tex = `C^* = ${formatTeXNum(totalCost, 6)},\\qquad ${pairs.map(s => `\\text{${s}}`).join(',\\; ')}`;
+    const steps = [mkStep(`应用匈牙利算法进行行列归约与独立零指派求得全局最优匹配`, 'Apply Hungarian algorithm (row/column reduction) for optimal assignment', tex)];
+    return { kind: 'steps_plot', tex, raw: `Hungarian (${isMax ? 'Max' : 'Min'}) total=${formatNum(totalCost, 7)} | ${pairs.join(', ')}`, kpis, headers, rows, csv, steps, traces, numeric: totalCost };
+  }
+
+  function computeTruthTable(args) {
+    if (!args.length) throw new Error('用法: truthTable("(p and q) -> r")  支持 not/and/or/xor/->/<->');
+    const rawExpr = args[0].trim().replace(/^(['"])(.*)\1$/, '$2');
+    const s = rawExpr.replace(/∧/g, ' & ').replace(/∨/g, ' | ').replace(/¬/g, ' ! ').replace(/⊕/g, ' ^ ').replace(/↔/g, ' <-> ').replace(/→/g, ' -> ');
+    const toks = [];
+    let i = 0;
+    while (i < s.length) {
+      if (/\s/.test(s[i])) { i++; continue; }
+      if (s.startsWith('<->', i) || s.startsWith('<=>', i)) { toks.push({ t: 'IFF' }); i += 3; continue; }
+      if (s.startsWith('->', i) || s.startsWith('=>', i)) { toks.push({ t: 'IMP' }); i += 2; continue; }
+      if (s.startsWith('&&', i)) { toks.push({ t: 'AND' }); i += 2; continue; }
+      if (s.startsWith('||', i)) { toks.push({ t: 'OR' }); i += 2; continue; }
+      const ch = s[i];
+      if (ch === '(') { toks.push({ t: 'LP' }); i++; continue; }
+      if (ch === ')') { toks.push({ t: 'RP' }); i++; continue; }
+      if (ch === '!' || ch === '~') { toks.push({ t: 'NOT' }); i++; continue; }
+      if (ch === '&') { toks.push({ t: 'AND' }); i++; continue; }
+      if (ch === '|') { toks.push({ t: 'OR' }); i++; continue; }
+      if (ch === '^') { toks.push({ t: 'XOR' }); i++; continue; }
+      if (/[a-zA-Z_]/.test(ch)) {
+        let j = i;
+        while (j < s.length && /[a-zA-Z0-9_]/.test(s[j])) j++;
+        const w = s.slice(i, j), lw = w.toLowerCase();
+        if (lw === 'not') toks.push({ t: 'NOT' });
+        else if (lw === 'and') toks.push({ t: 'AND' });
+        else if (lw === 'or') toks.push({ t: 'OR' });
+        else if (lw === 'xor') toks.push({ t: 'XOR' });
+        else if (lw === 'nand') toks.push({ t: 'NAND' });
+        else if (lw === 'nor') toks.push({ t: 'NOR' });
+        else if (lw === 'xnor') toks.push({ t: 'XNOR' });
+        else if (lw === 'implies') toks.push({ t: 'IMP' });
+        else if (lw === 'iff') toks.push({ t: 'IFF' });
+        else if (lw === 'true' || w === 'T' || w === '1') toks.push({ t: 'CONST', v: true });
+        else if (lw === 'false' || w === 'F' || w === '0') toks.push({ t: 'CONST', v: false });
+        else toks.push({ t: 'VAR', v: w });
+        i = j; continue;
+      }
+      if (ch === '0' || ch === '1') { toks.push({ t: 'CONST', v: ch === '1' }); i++; continue; }
+      throw new Error(`布尔表达式中存在不支持的符号 "${ch}"`);
+    }
+    let pos = 0;
+    const peek = () => toks[pos] || null;
+    const eat = t => { if (peek() && peek().t === t) return toks[pos++]; return null; };
+    const pAtom = () => {
+      if (eat('NOT')) { const c = pAtom(); return env => !c(env); }
+      if (eat('LP')) { const e = pIff(); if (!eat('RP')) throw new Error('括号不匹配'); return e; }
+      const tok = peek();
+      if (!tok) throw new Error('布尔表达式不完整');
+      if (tok.t === 'CONST') { pos++; return () => tok.v; }
+      if (tok.t === 'VAR') { pos++; return env => Boolean(env[tok.v]); }
+      throw new Error('布尔语法错误');
+    };
+    const pAnd = () => {
+      let l = pAtom();
+      while (peek() && (peek().t === 'AND' || peek().t === 'NAND')) {
+        const op = toks[pos++].t, r = pAtom(), prev = l;
+        l = op === 'AND' ? (env => prev(env) && r(env)) : (env => !(prev(env) && r(env)));
+      }
+      return l;
+    };
+    const pXor = () => {
+      let l = pAnd();
+      while (peek() && (peek().t === 'XOR' || peek().t === 'XNOR')) {
+        const op = toks[pos++].t, r = pAnd(), prev = l;
+        l = op === 'XOR' ? (env => prev(env) !== r(env)) : (env => prev(env) === r(env));
+      }
+      return l;
+    };
+    const pOr = () => {
+      let l = pXor();
+      while (peek() && (peek().t === 'OR' || peek().t === 'NOR')) {
+        const op = toks[pos++].t, r = pXor(), prev = l;
+        l = op === 'OR' ? (env => prev(env) || r(env)) : (env => !(prev(env) || r(env)));
+      }
+      return l;
+    };
+    const pImp = () => {
+      const l = pOr();
+      if (eat('IMP')) { const r = pImp(); return env => (!l(env)) || r(env); }
+      return l;
+    };
+    const pIff = () => {
+      let l = pImp();
+      while (eat('IFF')) { const r = pImp(), prev = l; l = env => prev(env) === r(env); }
+      return l;
+    };
+    const evalFn = pIff();
+    if (pos !== toks.length) throw new Error('布尔表达式末尾存在多余符号');
+    const vars = [...new Set(toks.filter(x => x.t === 'VAR').map(x => x.v))].sort();
+    if (vars.length > 5) throw new Error('真值表变量个数最多支持 5 个（≤ 32 行）');
+
+    const totalRows = 1 << vars.length;
+    const headers = [...vars, rawExpr];
+    const rows = [], trueMinterms = [];
+    let trueCnt = 0;
+    for (let mask = totalRows - 1; mask >= 0; mask--) {
+      const env = {};
+      const row = vars.map((vn, idx) => {
+        const bit = Boolean((mask >> (vars.length - 1 - idx)) & 1);
+        env[vn] = bit;
+        return bit ? 'T' : 'F';
+      });
+      const out = evalFn(env);
+      if (out) {
+        trueCnt++;
+        trueMinterms.push(vars.map(vn => env[vn] ? vn : `\\neg ${vn}`).join(' \\land ') || '\\top');
+      }
+      row.push(out ? 'T' : 'F');
+      rows.push(row);
+    }
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const clsZh = trueCnt === totalRows ? '永真式 (重言式)' : (trueCnt === 0 ? '矛盾式 (永假式)' : '可满足式 (偶真式)');
+    const clsEn = trueCnt === totalRows ? 'Tautology' : (trueCnt === 0 ? 'Contradiction' : 'Contingency');
+    const dnfTeX = !trueCnt ? '\\bot' : (trueCnt === totalRows ? '\\top' : trueMinterms.slice(0, 6).map(m => `(${m})`).join(' \\lor ') + (trueMinterms.length > 6 ? ' \\lor \\cdots' : ''));
+    const kpis = [
+      { labelZh: '逻辑分类', labelEn: 'Classification', val: clsEn },
+      { labelZh: '真值行计数', labelEn: 'True Rows', val: `${trueCnt} / ${totalRows}` }
+    ];
+    const tex = `\\text{${clsEn}}\\quad (${trueCnt}/${totalRows}),\\qquad \\text{DNF: } ${dnfTeX}`;
+    const steps = [mkStep(`遍历 ${totalRows} 组布尔变量指派计算真值表并判定公式为${clsZh}`, `Evaluate ${totalRows} truth assignments (${clsEn})`, tex)];
+    return { kind: 'steps_out', tex, raw: `TruthTable [${clsEn}] True: ${trueCnt}/${totalRows}`, kpis, headers, rows, csv, steps, numeric: trueCnt };
+  }
+
   function solve3x3(A, b) {
     const M = A.map((row, i) => [...row, b[i]]);
     for (let col = 0; col < 3; col++) {
@@ -11884,10 +13186,241 @@
     Plotly.relayout(plotId, { 'xaxis.autorange': true, 'yaxis.autorange': true });
   }
 
+  const registeredPinchPlots = new Map();
+  let globalPinchBound = false;
+  const gPinch = {
+    active: false, source: null, target: null, dist0: 0,
+    xr0: null, yr0: null, fx: 0.5, fy: 0.5, eye0: null,
+    preSnap: null, raf: null, ptrs: new Map()
+  };
+
+  function capturePreSnap(entry) {
+    if (!entry || !entry.plotContainer || !entry.plotContainer._fullLayout) return null;
+    const fl = entry.plotContainer._fullLayout;
+    if (entry.is3D) {
+      const eye = (fl.scene && fl.scene.camera && fl.scene.camera.eye) || { x: 1.25, y: 1.25, z: 1.25 };
+      return { eye: { x: Number(eye.x) || 1.25, y: Number(eye.y) || 1.25, z: Number(eye.z) || 1.25 } };
+    }
+    if (!fl.xaxis || !fl.yaxis) return null;
+    const xr = fl.xaxis.range, yr = fl.yaxis.range;
+    if (!Array.isArray(xr) || !Array.isArray(yr) || xr.length < 2 || yr.length < 2) return null;
+    return { xr: [Number(xr[0]), Number(xr[1])], yr: [Number(yr[0]), Number(yr[1])] };
+  }
+
+  function getPlotFocal(plotContainer, clientX, clientY) {
+    const rect = plotContainer.getBoundingClientRect();
+    const sz = plotContainer._fullLayout && plotContainer._fullLayout._size;
+    const left = sz ? (rect.left + sz.l) : rect.left;
+    const top = sz ? (rect.top + sz.t) : rect.top;
+    const w = sz && sz.w > 0 ? sz.w : rect.width;
+    const h = sz && sz.h > 0 ? sz.h : rect.height;
+    const fx = w > 0 ? Math.min(1, Math.max(0, (clientX - left) / w)) : 0.5;
+    const fy = h > 0 ? Math.min(1, Math.max(0, 1 - (clientY - top) / h)) : 0.5;
+    return { fx, fy };
+  }
+
+  function findPlotAtClientXY(x, y) {
+    for (const [pid, entry] of registeredPinchPlots.entries()) {
+      if (!entry.plotContainer || !entry.plotContainer.isConnected) {
+        registeredPinchPlots.delete(pid);
+        continue;
+      }
+      const r = entry.plotContainer.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  function cancelPlotlyDragCover() {
+    const covers = document.querySelectorAll('.dragcover');
+    if (covers.length) {
+      covers.forEach(dc => {
+        try { dc.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window })); } catch (e) {}
+        if (dc.parentNode) dc.parentNode.removeChild(dc);
+      });
+    }
+    try { window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window })); } catch (e) {}
+  }
+
+  function startGlobalPinch(entry, p1x, p1y, p2x, p2y, source) {
+    if (!entry || !entry.plotContainer || !entry.plotContainer._fullLayout) return false;
+    const dist = Math.hypot(p2x - p1x, p2y - p1y);
+    if (dist <= 4) return false;
+    const snap = gPinch.preSnap || capturePreSnap(entry);
+    if (!snap) return false;
+    if (entry.is3D) {
+      gPinch.active = true;
+      gPinch.source = source;
+      gPinch.target = entry;
+      gPinch.dist0 = dist;
+      gPinch.eye0 = snap.eye || { x: 1.25, y: 1.25, z: 1.25 };
+      return true;
+    }
+    const focal = getPlotFocal(entry.plotContainer, 0.5 * (p1x + p2x), 0.5 * (p1y + p2y));
+    gPinch.active = true;
+    gPinch.source = source;
+    gPinch.target = entry;
+    gPinch.dist0 = dist;
+    gPinch.xr0 = snap.xr.slice();
+    gPinch.yr0 = snap.yr.slice();
+    gPinch.fx = focal.fx;
+    gPinch.fy = focal.fy;
+    return true;
+  }
+
+  function updateGlobalPinch(p1x, p1y, p2x, p2y) {
+    if (!gPinch.active || !gPinch.target) return;
+    const entry = gPinch.target;
+    const pc = entry.plotContainer;
+    const dist = Math.hypot(p2x - p1x, p2y - p1y);
+    const scale = gPinch.dist0 / Math.max(10, dist);
+    if (entry.is3D) {
+      const s3 = Math.max(0.25, Math.min(4.0, scale));
+      const nextEye = { x: gPinch.eye0.x * s3, y: gPinch.eye0.y * s3, z: gPinch.eye0.z * s3 };
+      if (gPinch.raf) cancelAnimationFrame(gPinch.raf);
+      gPinch.raf = requestAnimationFrame(() => {
+        if (typeof Plotly !== 'undefined' && pc._fullLayout) {
+          Plotly.relayout(entry.plotId, { 'scene.camera.eye': nextEye });
+        }
+      });
+      return;
+    }
+    const spanX = (gPinch.xr0[1] - gPinch.xr0[0]) * scale;
+    const spanY = (gPinch.yr0[1] - gPinch.yr0[0]) * scale;
+    const curFocal = getPlotFocal(pc, 0.5 * (p1x + p2x), 0.5 * (p1y + p2y));
+    const anchorX = gPinch.xr0[0] + gPinch.fx * (gPinch.xr0[1] - gPinch.xr0[0]);
+    const anchorY = gPinch.yr0[0] + gPinch.fy * (gPinch.yr0[1] - gPinch.yr0[0]);
+    const nextX = [anchorX - curFocal.fx * spanX, anchorX + (1 - curFocal.fx) * spanX];
+    const nextY = [anchorY - curFocal.fy * spanY, anchorY + (1 - curFocal.fy) * spanY];
+    if (gPinch.raf) cancelAnimationFrame(gPinch.raf);
+    gPinch.raf = requestAnimationFrame(() => {
+      if (typeof Plotly === 'undefined' || !pc._fullLayout) return;
+      const yFixed = Boolean(pc._fullLayout.yaxis && pc._fullLayout.yaxis.fixedrange);
+      Plotly.relayout(entry.plotId, yFixed ? { 'xaxis.range': nextX } : { 'xaxis.range': nextX, 'yaxis.range': nextY });
+    });
+  }
+
+  function ensureGlobalPlotPinchManager() {
+    if (globalPinchBound) return;
+    globalPinchBound = true;
+
+    window.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      if (e.target && e.target.closest && e.target.closest('.plot-ctrl-btn')) return;
+      const hit = findPlotAtClientXY(e.clientX, e.clientY) || (gPinch.ptrs.size === 1 ? gPinch.target : null);
+      if (!hit) return;
+      if (gPinch.ptrs.size === 0) {
+        gPinch.target = hit;
+        gPinch.preSnap = capturePreSnap(hit);
+      } else if (gPinch.ptrs.size >= 2 && !gPinch.active) {
+        gPinch.ptrs.clear();
+        gPinch.target = hit;
+        gPinch.preSnap = capturePreSnap(hit);
+      }
+      gPinch.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (gPinch.ptrs.size === 2 && gPinch.source !== 'touch') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const pts = [...gPinch.ptrs.values()];
+        startGlobalPinch(gPinch.target, pts[0].x, pts[0].y, pts[1].x, pts[1].y, 'pointer');
+      }
+    }, { capture: true, passive: false });
+
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'touch' || !gPinch.ptrs.has(e.pointerId)) return;
+      gPinch.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (gPinch.active && gPinch.source === 'pointer' && gPinch.ptrs.size >= 2) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const pts = [...gPinch.ptrs.values()];
+        updateGlobalPinch(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
+      }
+    }, { capture: true, passive: false });
+
+    window.addEventListener('mousemove', e => {
+      if (gPinch.active) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, { capture: true, passive: false });
+
+    const endPtr = e => {
+      if (e.pointerType !== 'touch') return;
+      gPinch.ptrs.delete(e.pointerId);
+      if (gPinch.ptrs.size < 2 && gPinch.source === 'pointer') {
+        gPinch.active = false;
+        gPinch.source = null;
+        cancelPlotlyDragCover();
+      }
+      if (gPinch.ptrs.size === 0 && gPinch.source !== 'touch') {
+        gPinch.target = null;
+        gPinch.preSnap = null;
+      }
+    };
+    window.addEventListener('pointerup', endPtr, { capture: true });
+    window.addEventListener('pointercancel', endPtr, { capture: true });
+
+    window.addEventListener('touchstart', e => {
+      if (e.touches.length < 2) {
+        if (e.touches.length === 1) {
+          const hit1 = findPlotAtClientXY(e.touches[0].clientX, e.touches[0].clientY);
+          if (hit1 && !gPinch.preSnap) gPinch.preSnap = capturePreSnap(hit1);
+        }
+        return;
+      }
+      const t0 = e.touches[0], t1 = e.touches[1];
+      const hit = gPinch.target || findPlotAtClientXY(0.5 * (t0.clientX + t1.clientX), 0.5 * (t0.clientY + t1.clientY)) || findPlotAtClientXY(t0.clientX, t0.clientY);
+      if (!hit) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!gPinch.active) {
+        startGlobalPinch(hit, t0.clientX, t0.clientY, t1.clientX, t1.clientY, 'touch');
+      }
+    }, { capture: true, passive: false });
+
+    window.addEventListener('touchmove', e => {
+      if (e.touches.length < 2) return;
+      const t0 = e.touches[0], t1 = e.touches[1];
+      const hit = gPinch.target || findPlotAtClientXY(0.5 * (t0.clientX + t1.clientX), 0.5 * (t0.clientY + t1.clientY));
+      if (!hit && !gPinch.active) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (gPinch.active && gPinch.source === 'touch') {
+        updateGlobalPinch(t0.clientX, t0.clientY, t1.clientX, t1.clientY);
+      }
+    }, { capture: true, passive: false });
+
+    const endTouch = e => {
+      if ((!e.touches || e.touches.length < 2) && gPinch.source === 'touch') {
+        gPinch.active = false;
+        gPinch.source = null;
+        cancelPlotlyDragCover();
+      }
+      if (!e.touches || e.touches.length === 0) {
+        gPinch.target = null;
+        gPinch.preSnap = null;
+      }
+    };
+    window.addEventListener('touchend', endTouch, { capture: true });
+    window.addEventListener('touchcancel', endTouch, { capture: true });
+    window.addEventListener('blur', () => {
+      gPinch.active = false;
+      gPinch.source = null;
+      gPinch.target = null;
+      gPinch.preSnap = null;
+      gPinch.ptrs.clear();
+    });
+  }
+
   function bindPlotInteractions(cellId, wrapperId, plotId, plotType, parsedArgs, colors) {
     const wrapper = document.getElementById(wrapperId);
     const plotContainer = document.getElementById(plotId);
     if (!wrapper || !plotContainer) return;
+    const is3D = ['3d', 'plot3d', 'implicit3d', 'vector3d', 'solid3d'].includes(plotType);
+    registeredPinchPlots.set(plotId, { plotId, plotContainer, is3D });
+    ensureGlobalPlotPinchManager();
     if (plotContainer.dataset.msBound === '1') return;
     plotContainer.dataset.msBound = '1';
 
@@ -11919,20 +13452,7 @@
       });
     }
 
-    const is3D = ['3d', 'plot3d', 'implicit3d', 'vector3d', 'solid3d'].includes(plotType);
     if (!is3D) {
-      const getFocalFrac = (clientX, clientY) => {
-        const rect = plotContainer.getBoundingClientRect();
-        const sz = plotContainer._fullLayout && plotContainer._fullLayout._size;
-        const left = sz ? (rect.left + sz.l) : rect.left;
-        const top = sz ? (rect.top + sz.t) : rect.top;
-        const w = sz && sz.w > 0 ? sz.w : rect.width;
-        const h = sz && sz.h > 0 ? sz.h : rect.height;
-        const fx = w > 0 ? Math.min(1, Math.max(0, (clientX - left) / w)) : 0.5;
-        const fy = h > 0 ? Math.min(1, Math.max(0, 1 - (clientY - top) / h)) : 0.5;
-        return { fx, fy, w, h };
-      };
-
       let zoomRaf = null;
       const scheduleRangeRelayout = (nextX, nextY) => {
         if (zoomRaf) cancelAnimationFrame(zoomRaf);
@@ -11957,111 +13477,13 @@
         const dY = e.deltaMode === 1 ? e.deltaY * 32 : (e.deltaMode === 2 ? e.deltaY * 320 : e.deltaY);
         const clamped = Math.max(-160, Math.min(160, dY));
         const factor = e.ctrlKey ? Math.exp(clamped * 0.011) : Math.exp(clamped * 0.0022);
-        const { fx, fy } = getFocalFrac(e.clientX, e.clientY);
+        const { fx, fy } = getPlotFocal(plotContainer, e.clientX, e.clientY);
         const spanX = (x1 - x0) * factor;
         const spanY = (y1 - y0) * factor;
         const ax = x0 + fx * (x1 - x0);
         const ay = y0 + fy * (y1 - y0);
         scheduleRangeRelayout([ax - fx * spanX, ax + (1 - fx) * spanX], [ay - fy * spanY, ay + (1 - fy) * spanY]);
       }, { passive: false, capture: true });
-
-      const pinch = { active: false, source: null, dist0: 0, xr0: null, yr0: null, fx: 0.5, fy: 0.5, w: 1, h: 1 };
-      const initTwoPointPinch = (p1x, p1y, p2x, p2y) => {
-        if (!plotContainer._fullLayout || !plotContainer._fullLayout.xaxis || !plotContainer._fullLayout.yaxis) return false;
-        const xr = plotContainer._fullLayout.xaxis.range;
-        const yr = plotContainer._fullLayout.yaxis.range;
-        const dist = Math.hypot(p2x - p1x, p2y - p1y);
-        if (dist <= 4 || !Array.isArray(xr) || !Array.isArray(yr) || xr.length < 2 || yr.length < 2) return false;
-        const midX = 0.5 * (p1x + p2x), midY = 0.5 * (p1y + p2y);
-        const focal = getFocalFrac(midX, midY);
-        pinch.active = true;
-        pinch.dist0 = dist;
-        pinch.xr0 = [Number(xr[0]), Number(xr[1])];
-        pinch.yr0 = [Number(yr[0]), Number(yr[1])];
-        pinch.fx = focal.fx;
-        pinch.fy = focal.fy;
-        pinch.w = focal.w || 1;
-        pinch.h = focal.h || 1;
-        return true;
-      };
-      const applyTwoPointPinch = (p1x, p1y, p2x, p2y) => {
-        if (!pinch.active) return;
-        const dist = Math.hypot(p2x - p1x, p2y - p1y);
-        const scale = pinch.dist0 / Math.max(10, dist);
-        const spanX = (pinch.xr0[1] - pinch.xr0[0]) * scale;
-        const spanY = (pinch.yr0[1] - pinch.yr0[0]) * scale;
-        const midX = 0.5 * (p1x + p2x), midY = 0.5 * (p1y + p2y);
-        const curFocal = getFocalFrac(midX, midY);
-        const anchorX = pinch.xr0[0] + pinch.fx * (pinch.xr0[1] - pinch.xr0[0]);
-        const anchorY = pinch.yr0[0] + pinch.fy * (pinch.yr0[1] - pinch.yr0[0]);
-        const nextX = [anchorX - curFocal.fx * spanX, anchorX + (1 - curFocal.fx) * spanX];
-        const nextY = [anchorY - curFocal.fy * spanY, anchorY + (1 - curFocal.fy) * spanY];
-        scheduleRangeRelayout(nextX, nextY);
-      };
-
-      plotContainer.addEventListener('touchstart', e => {
-        if (e.touches.length === 2) {
-          e.preventDefault();
-          e.stopPropagation();
-          pinch.source = 'touch';
-          initTwoPointPinch(e.touches[0].clientX, e.touches[0].clientY, e.touches[1].clientX, e.touches[1].clientY);
-        } else if (pinch.source === 'touch') {
-          pinch.active = false;
-          pinch.source = null;
-        }
-      }, { passive: false, capture: true });
-
-      plotContainer.addEventListener('touchmove', e => {
-        if (!pinch.active || pinch.source !== 'touch' || e.touches.length !== 2) {
-          if (pinch.source === 'touch' && e.touches.length < 2) {
-            pinch.active = false;
-            pinch.source = null;
-          }
-          return;
-        }
-        e.preventDefault();
-        e.stopPropagation();
-        applyTwoPointPinch(e.touches[0].clientX, e.touches[0].clientY, e.touches[1].clientX, e.touches[1].clientY);
-      }, { passive: false, capture: true });
-
-      const stopPinch = e => {
-        if ((!e.touches || e.touches.length < 2) && pinch.source === 'touch') {
-          pinch.active = false;
-          pinch.source = null;
-        }
-      };
-      plotContainer.addEventListener('touchend', stopPinch, { passive: true, capture: true });
-      plotContainer.addEventListener('touchcancel', stopPinch, { passive: true, capture: true });
-
-      const activeTouchPtrs = new Map();
-      plotContainer.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'touch') return;
-        activeTouchPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (activeTouchPtrs.size === 2 && pinch.source !== 'touch') {
-          const pts = [...activeTouchPtrs.values()];
-          pinch.source = 'pointer';
-          initTwoPointPinch(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
-        }
-      }, { capture: true });
-      plotContainer.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'touch' || !activeTouchPtrs.has(e.pointerId)) return;
-        activeTouchPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (activeTouchPtrs.size === 2 && pinch.active && pinch.source === 'pointer') {
-          e.preventDefault();
-          const pts = [...activeTouchPtrs.values()];
-          applyTwoPointPinch(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
-        }
-      }, { passive: false, capture: true });
-      const removePtr = e => {
-        if (e.pointerType !== 'touch') return;
-        activeTouchPtrs.delete(e.pointerId);
-        if (activeTouchPtrs.size < 2 && pinch.source === 'pointer') {
-          pinch.active = false;
-          pinch.source = null;
-        }
-      };
-      window.addEventListener('pointerup', removePtr, { capture: true });
-      window.addEventListener('pointercancel', removePtr, { capture: true });
     }
   }
 
@@ -12680,7 +14102,7 @@
       }
     }
 
-    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|rref|markov|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|interp)\((.*)\)$/i);
+    const mathExtMatch = expr.match(/^(csolve|argand|polarForm|complex|ineq|inequality|slopeField|eulerMethod|arcLength|doubleInt|tripleInt|lineInt|surfaceInt|jacobian|fourierSeries|solidRev|tangentLine|extrema|riemann|sequence|gradient|divCurl|completeSquare|conic|linProg|propFrac|vecAnalyze|luDecomp|qrDecomp|rref|markov|dijkstra|mst|routeInspect|chinesePostman|criticalPath|cpa|simplex|maxFlow|binPack|sortAlgo|assignProb|hungarian|truthTable|baseN|baseConvert|toBase|bitOp|primeFactor|extGcd|dms|distPlot|entropy|hardyWeinberg|interp)\((.*)\)$/i);
     if (mathExtMatch) {
       const cmd = mathExtMatch[1].toLowerCase();
       const rawInner = mathExtMatch[2];
@@ -12694,6 +14116,21 @@
       else if (cmd === 'eulermethod') out = computeEulerMethod(args);
       else if (cmd === 'arclength') out = computeArcLength(args);
       else if (cmd === 'doubleint') out = computeDoubleInt(args);
+      else if (cmd === 'tripleint') out = computeTripleInt(args);
+      else if (cmd === 'lineint') out = computeLineInt(args);
+      else if (cmd === 'surfaceint') out = computeSurfaceInt(args);
+      else if (cmd === 'jacobian') out = computeJacobian(args);
+      else if (cmd === 'fourierseries') out = computeFourierSeries(args);
+      else if (cmd === 'dijkstra') out = computeDijkstra(args);
+      else if (cmd === 'mst') out = computeMST(args);
+      else if (cmd === 'routeinspect' || cmd === 'chinesepostman') out = computeRouteInspect(args);
+      else if (cmd === 'criticalpath' || cmd === 'cpa') out = computeCriticalPath(args);
+      else if (cmd === 'simplex') out = computeSimplex(args);
+      else if (cmd === 'maxflow') out = computeMaxFlow(args);
+      else if (cmd === 'binpack') out = computeBinPack(args);
+      else if (cmd === 'sortalgo') out = computeSortAlgo(args);
+      else if (cmd === 'assignprob' || cmd === 'hungarian') out = computeAssignProb(args);
+      else if (cmd === 'truthtable') out = computeTruthTable(args);
       else if (cmd === 'solidrev') out = computeSolidRev(args);
       else if (cmd === 'tangentline') out = computeTangentLine(args);
       else if (cmd === 'extrema') out = computeExtrema(args);
