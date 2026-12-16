@@ -1,5 +1,0 @@
-const CACHE='mastudio-shell-74f3bfb560';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./assets/app.34f8d2c823.css','./assets/app.74f3bfb560.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname.endsWith('index.html')||u.pathname.endsWith('/')){e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));return r;}).catch(()=>caches.match('./index.html')||caches.match('./')));return;}if(u.origin===location.origin||u.hostname==='cdn.jsdelivr.net'){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;})));}});
