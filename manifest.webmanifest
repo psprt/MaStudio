@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "MaStudio v2.0 — 计算台 · 笔记本 · 演草本",
+  "short_name": "MaStudio",
+  "description": "跨学科符号计算 CAS、交互绘图、可计算笔记本与自由演草本工作台",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#0b1218",
+  "theme_color": "#0e171f",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
