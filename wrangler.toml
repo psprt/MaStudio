@@ -4,10 +4,10 @@ pages_build_output_dir = "."
 
 # Bind your Cloudflare D1 database in Pages Dashboard -> Settings -> Functions -> D1 bindings
 # (or uncomment database_id below after running: npx wrangler d1 create mastudio-db)
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "mastudio-db"
-# database_id = "<YOUR_D1_DATABASE_ID>"
+[[d1_databases]]
+binding = "DB"
+database_name = "mastudio-db"
+database_id = "f09585a7-997b-49e9-8825-12bce1245790"
 
 # Optional: Bind Cloudflare R2 bucket for custom avatar images
 # [[r2_buckets]]
