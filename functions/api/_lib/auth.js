@@ -137,7 +137,6 @@ export function sanitizeUser(row) {
   try { prefs = JSON.parse(row.prefs_json || '{}') || prefs; } catch (_) {}
   return {
     id: row.id,
-    username: row.username,
     email: row.email,
     role: row.role || 'math',
     bio: row.bio || '',

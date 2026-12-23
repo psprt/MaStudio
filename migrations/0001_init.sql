@@ -1,8 +1,8 @@
 -- MaStudio Cloud Auth & Workspace Sync (Cloudflare D1 / SQLite)
--- Email is the unique account identifier; username allows duplicates (display name unified).
+-- Email is the sole unique account identifier; username column retained only for legacy compatibility.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  username TEXT NOT NULL,
+  username TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   role TEXT NOT NULL DEFAULT 'math',
   bio TEXT NOT NULL DEFAULT '',
