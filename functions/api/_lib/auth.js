@@ -18,7 +18,9 @@ export function jsonResponse(data, status = 200, extraHeaders = {}) {
 }
 
 export function isValidUsername(u) {
-  return typeof u === 'string' && /^[a-z0-9_.-]{3,24}$/.test(u);
+  if (typeof u !== 'string') return false;
+  const s = u.trim();
+  return s.length >= 1 && s.length <= 32;
 }
 
 export function isValidEmail(e) {
@@ -137,7 +139,6 @@ export function sanitizeUser(row) {
     id: row.id,
     username: row.username,
     email: row.email,
-    displayName: row.display_name,
     role: row.role || 'math',
     bio: row.bio || '',
     avatar,

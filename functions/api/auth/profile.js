@@ -12,7 +12,6 @@ export async function onRequestPut({ request, env }) {
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
 
   const cur = auth.user;
-  let displayName = cur.display_name;
   let username = cur.username;
   let email = cur.email;
   let role = cur.role;
@@ -21,18 +20,10 @@ export async function onRequestPut({ request, env }) {
   let avatarR2Key = cur.avatar_r2_key;
   let prefsJson = cur.prefs_json;
 
-  if (body.displayName !== undefined) {
-    const nm = String(body.displayName || '').trim().slice(0, 40);
-    if (!nm) return jsonResponse({ error: 'Display name cannot be empty' }, 400);
-    displayName = nm;
-  }
+  // Duplicate usernames are allowed; only email must remain unique.
   if (body.username !== undefined) {
-    const un = String(body.username || '').trim().toLowerCase();
-    if (!isValidUsername(un)) return jsonResponse({ error: 'Invalid username' }, 400);
-    if (un !== cur.username) {
-      const taken = await env.DB.prepare('SELECT id FROM users WHERE username = ? AND id != ?').bind(un, cur.id).first();
-      if (taken) return jsonResponse({ error: 'Username already taken' }, 409);
-    }
+    const un = String(body.username || '').trim().slice(0, 32);
+    if (!isValidUsername(un)) return jsonResponse({ error: 'Username is required (1-32 chars)' }, 400);
     username = un;
   }
   if (body.email !== undefined) {
@@ -76,8 +67,8 @@ export async function onRequestPut({ request, env }) {
 
   const now = Date.now();
   await env.DB.prepare(
-    `UPDATE users SET display_name = ?, username = ?, email = ?, role = ?, bio = ?, avatar_json = ?, avatar_r2_key = ?, prefs_json = ?, updated_at = ? WHERE id = ?`
-  ).bind(displayName, username, email, role, bio, avatarJson, avatarR2Key, prefsJson, now, cur.id).run();
+    `UPDATE users SET username = ?, email = ?, role = ?, bio = ?, avatar_json = ?, avatar_r2_key = ?, prefs_json = ?, updated_at = ? WHERE id = ?`
+  ).bind(username, email, role, bio, avatarJson, avatarR2Key, prefsJson, now, cur.id).run();
 
   const updated = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(cur.id).first();
   return jsonResponse({ user: sanitizeUser(updated) }, 200);

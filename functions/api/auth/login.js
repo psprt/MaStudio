@@ -8,15 +8,15 @@ export async function onRequestPost({ request, env }) {
   const body = await readJsonBody(request);
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
 
-  const identifier = String(body.identifier || '').trim().toLowerCase();
+  const email = String(body.email || body.identifier || '').trim().toLowerCase();
   const password = String(body.password || '');
   const remember = body.remember !== false;
 
-  if (!identifier || !password) return jsonResponse({ error: 'Account and password are required' }, 400);
+  if (!email || !password) return jsonResponse({ error: 'Email and password are required' }, 400);
 
   const user = await env.DB.prepare(
-    'SELECT * FROM users WHERE email = ? OR username = ? LIMIT 1'
-  ).bind(identifier, identifier).first();
+    'SELECT * FROM users WHERE email = ? LIMIT 1'
+  ).bind(email).first();
   if (!user) return jsonResponse({ error: 'Account not found or incorrect password' }, 401);
 
   const checkHash = await pbkdf2Hash(password, user.pw_salt);
