@@ -1,6 +1,6 @@
 import {
   jsonResponse, readJsonBody, getAuthenticatedUser, sanitizeUser,
-  isValidEmail, decodeDataUrlImage
+  isValidUsername, decodeDataUrlImage
 } from '../_lib/auth.js';
 
 export async function onRequestPut({ request, env }) {
@@ -12,23 +12,25 @@ export async function onRequestPut({ request, env }) {
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
 
   const cur = auth.user;
-  let email = cur.email;
-  let username = cur.username || (email.split('@')[0] || '');
+  let username = cur.username;
   let role = cur.role;
   let bio = cur.bio;
   let avatarJson = cur.avatar_json;
   let avatarR2Key = cur.avatar_r2_key;
   let prefsJson = cur.prefs_json;
 
-  if (body.email !== undefined) {
-    const em = String(body.email || '').trim().toLowerCase();
-    if (!isValidEmail(em)) return jsonResponse({ error: 'Invalid email address' }, 400);
-    if (em !== cur.email) {
-      const taken = await env.DB.prepare('SELECT id FROM users WHERE email = ? AND id != ?').bind(em, cur.id).first();
-      if (taken) return jsonResponse({ error: 'Email already in use' }, 409);
+  if (body.username !== undefined) {
+    const nextName = String(body.username || '').trim();
+    if (!isValidUsername(nextName)) {
+      return jsonResponse({ error: 'Username must be 2–24 characters (letters, digits, CJK, . _ -)' }, 400);
     }
-    email = em;
-    username = em.split('@')[0] || '';
+    if (nextName.toLowerCase() !== String(cur.username || '').toLowerCase()) {
+      const taken = await env.DB.prepare(
+        'SELECT id FROM users WHERE username = ? COLLATE NOCASE AND id != ? LIMIT 1'
+      ).bind(nextName, cur.id).first();
+      if (taken) return jsonResponse({ error: 'Username is already taken' }, 409);
+    }
+    username = nextName;
   }
   if (body.role !== undefined) role = String(body.role || 'math').slice(0, 32);
   if (body.bio !== undefined) bio = String(body.bio || '').slice(0, 200);
@@ -62,8 +64,8 @@ export async function onRequestPut({ request, env }) {
 
   const now = Date.now();
   await env.DB.prepare(
-    `UPDATE users SET username = ?, email = ?, role = ?, bio = ?, avatar_json = ?, avatar_r2_key = ?, prefs_json = ?, updated_at = ? WHERE id = ?`
-  ).bind(username, email, role, bio, avatarJson, avatarR2Key, prefsJson, now, cur.id).run();
+    `UPDATE users SET username = ?, role = ?, bio = ?, avatar_json = ?, avatar_r2_key = ?, prefs_json = ?, updated_at = ? WHERE id = ?`
+  ).bind(username, role, bio, avatarJson, avatarR2Key, prefsJson, now, cur.id).run();
 
   const updated = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(cur.id).first();
   return jsonResponse({ user: sanitizeUser(updated) }, 200);

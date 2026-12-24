@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env }) {
   if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   const res = await env.DB.prepare(
-    `SELECT id, owner_id, owner_email, title, mode, access_mode, version, is_active, created_at, updated_at
+    `SELECT id, owner_id, owner_username, title, mode, access_mode, version, is_active, created_at, updated_at
      FROM collab_rooms WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 40`
   ).bind(auth.user.id).all();
 
@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env }) {
     title: r.title,
     mode: r.mode,
     accessMode: r.access_mode,
-    ownerEmail: r.owner_email,
+    ownerUsername: r.owner_username,
     version: r.version,
     isActive: Boolean(r.is_active),
     createdAt: r.created_at,
@@ -52,19 +52,19 @@ export async function onRequestPost({ request, env }) {
 
   const payloadJson = JSON.stringify(body.payload ?? null);
   if (payloadJson.length > MAX_PAYLOAD_BYTES) {
-    return jsonResponse({ error: 'Content too large (max 1.5 MB)' }, 413);
+    return jsonResponse({ error: 'Content too large (max 2.5 MB)' }, 413);
   }
 
-  const roomId = randomHex(6); // 12-char compact share/room ID
+  const roomId = randomHex(6);
   const title = String(body.title || `MaStudio ${mode}`).trim().slice(0, 80) || `MaStudio ${mode}`;
   const ownerId = auth ? auth.user.id : null;
-  const ownerEmail = auth ? auth.user.email : 'guest';
+  const ownerUsername = auth ? auth.user.username : 'guest';
   const now = Date.now();
 
   await env.DB.prepare(
-    `INSERT INTO collab_rooms (id, owner_id, owner_email, title, mode, access_mode, payload_json, version, is_active, created_at, updated_at)
+    `INSERT INTO collab_rooms (id, owner_id, owner_username, title, mode, access_mode, payload_json, version, is_active, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)`
-  ).bind(roomId, ownerId, ownerEmail, title, mode, accessMode, payloadJson, now, now).run();
+  ).bind(roomId, ownerId, ownerUsername, title, mode, accessMode, payloadJson, now, now).run();
 
   const origin = new URL(request.url).origin;
   const url = `${origin}/?${accessMode === 'view' ? 'share' : 'room'}=${roomId}`;
@@ -75,7 +75,7 @@ export async function onRequestPost({ request, env }) {
       title,
       mode,
       accessMode,
-      ownerEmail,
+      ownerUsername,
       isOwner: Boolean(auth),
       version: 1,
       isActive: true,

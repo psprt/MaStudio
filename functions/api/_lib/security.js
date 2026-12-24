@@ -1,4 +1,4 @@
-/* D1 Rate Limiter, Cloudflare Turnstile & Transactional Email helpers */
+/* D1 Rate Limiter & Cloudflare Turnstile helpers */
 
 import { sha256Hex } from './auth.js';
 
@@ -80,43 +80,4 @@ export async function verifyTurnstile(env, request, token) {
   } catch (_) {
     return { ok: false, error: 'Verification service unavailable' };
   }
-}
-
-export function generateSixDigitCode() {
-  const buf = new Uint32Array(1);
-  crypto.getRandomValues(buf);
-  return String(100000 + (buf[0] % 900000));
-}
-
-export async function sendTransactionalEmail(env, { to, subject, html, text }) {
-  if (!env) return { sent: false, reason: 'no_env' };
-  const from = env.EMAIL_FROM || 'MaStudio <onboarding@resend.dev>';
-  if (env.RESEND_API_KEY) {
-    try {
-      const resp = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ from, to: [to], subject, html, text })
-      });
-      return { sent: resp.ok, status: resp.status };
-    } catch (e) {
-      return { sent: false, reason: String(e && e.message ? e.message : e) };
-    }
-  }
-  if (env.EMAIL_WEBHOOK_URL) {
-    try {
-      const resp = await fetch(env.EMAIL_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to, subject, html, text })
-      });
-      return { sent: resp.ok, status: resp.status };
-    } catch (e) {
-      return { sent: false, reason: String(e && e.message ? e.message : e) };
-    }
-  }
-  return { sent: false, reason: 'unconfigured' };
 }

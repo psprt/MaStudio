@@ -6,12 +6,12 @@ export async function onRequestGet({ request, env }) {
   if (!auth) return jsonResponse({ incoming: [], outgoing: [] }, 200);
 
   const inRes = await env.DB.prepare(
-    `SELECT id, room_id, room_title, mode, inviter_email, invitee_email, permission, note, status, created_at
-     FROM collab_invites WHERE invitee_email = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 30`
-  ).bind(auth.user.email.toLowerCase()).all();
+    `SELECT id, room_id, room_title, mode, inviter_username, invitee_username, permission, note, status, created_at
+     FROM collab_invites WHERE invitee_username = ? COLLATE NOCASE AND status = 'pending' ORDER BY created_at DESC LIMIT 30`
+  ).bind(auth.user.username).all();
 
   const outRes = await env.DB.prepare(
-    `SELECT id, room_id, room_title, mode, inviter_email, invitee_email, permission, note, status, created_at
+    `SELECT id, room_id, room_title, mode, inviter_username, invitee_username, permission, note, status, created_at
      FROM collab_invites WHERE inviter_id = ? ORDER BY created_at DESC LIMIT 30`
   ).bind(auth.user.id).all();
 
@@ -20,8 +20,8 @@ export async function onRequestGet({ request, env }) {
     roomId: r.room_id,
     roomTitle: r.room_title,
     mode: r.mode,
-    inviterEmail: r.inviter_email,
-    inviteeEmail: r.invitee_email,
+    inviterUsername: r.inviter_username,
+    inviteeUsername: r.invitee_username,
     permission: r.permission,
     note: r.note,
     status: r.status,

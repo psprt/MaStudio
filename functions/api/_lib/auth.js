@@ -20,11 +20,7 @@ export function jsonResponse(data, status = 200, extraHeaders = {}) {
 export function isValidUsername(u) {
   if (typeof u !== 'string') return false;
   const s = u.trim();
-  return s.length >= 1 && s.length <= 32;
-}
-
-export function isValidEmail(e) {
-  return typeof e === 'string' && e.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  return /^[\w\u4e00-\u9fff.-]{2,24}$/.test(s);
 }
 
 export function toHex(bytes) {
@@ -137,8 +133,7 @@ export function sanitizeUser(row) {
   try { prefs = JSON.parse(row.prefs_json || '{}') || prefs; } catch (_) {}
   return {
     id: row.id,
-    email: row.email,
-    emailVerified: Boolean(row.email_verified),
+    username: row.username,
     role: row.role || 'math',
     bio: row.bio || '',
     avatar,

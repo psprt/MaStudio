@@ -28,6 +28,26 @@ function decodeJwtPayload(token) {
   }
 }
 
+function sanitizeBaseUsername(raw, provider) {
+  const cleaned = String(raw || '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^\w\u4e00-\u9fff.-]/g, '')
+    .slice(0, 18);
+  return cleaned.length >= 2 ? cleaned : `${provider}_user`;
+}
+
+async function allocateUniqueUsername(env, base) {
+  const taken = await env.DB.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE LIMIT 1').bind(base).first();
+  if (!taken) return base;
+  for (let i = 0; i < 6; i++) {
+    const cand = `${base.slice(0, 19)}_${randomHex(2)}`;
+    const dup = await env.DB.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE LIMIT 1').bind(cand).first();
+    if (!dup) return cand;
+  }
+  return `u_${randomHex(4)}`;
+}
+
 async function handleOAuthCallback(request, env, params, bodyForm = null) {
   const provider = String((params && params.provider) || '').toLowerCase();
   const url = new URL(request.url);
@@ -45,7 +65,7 @@ async function handleOAuthCallback(request, env, params, bodyForm = null) {
   }
 
   let providerUserId = '';
-  let email = '';
+  let displayName = '';
 
   try {
     if (provider === 'google') {
@@ -67,7 +87,58 @@ async function handleOAuthCallback(request, env, params, bodyForm = null) {
       });
       const uData = await uResp.json();
       providerUserId = String((uData && uData.sub) || '');
-      email = String((uData && uData.email) || '').trim().toLowerCase();
+      displayName = String((uData && (uData.name || uData.given_name)) || '');
+    } else if (provider === 'apple') {
+      const tokResp = await fetch('https://appleid.apple.com/auth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: redirectUri,
+          client_id: env.APPLE_CLIENT_ID || '',
+          client_secret: env.APPLE_CLIENT_SECRET || ''
+        })
+      });
+      const tokData = await tokResp.json();
+      const claims = decodeJwtPayload(tokData && tokData.id_token);
+      if (!claims || !claims.sub) return redirectErr(origin, request, 'token_failed', provider);
+      providerUserId = String(claims.sub);
+      const rawUser = bodyForm ? bodyForm.get('user') : null;
+      if (rawUser) {
+        try {
+          const parsed = JSON.parse(String(rawUser));
+          const n = parsed && parsed.name;
+          if (n) displayName = `${n.firstName || ''}${n.lastName || ''}`;
+        } catch (_) {}
+      }
+      if (!displayName) displayName = `apple_${providerUserId.slice(-6)}`;
+    } else if (provider === 'microsoft') {
+      const tokResp = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: env.MICROSOFT_CLIENT_ID || '',
+          client_secret: env.MICROSOFT_CLIENT_SECRET || '',
+          code,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+          scope: 'openid profile User.Read'
+        })
+      });
+      const tokData = await tokResp.json();
+      if (!tokData || (!tokData.id_token && !tokData.access_token)) return redirectErr(origin, request, 'token_failed', provider);
+      const claims = decodeJwtPayload(tokData.id_token);
+      providerUserId = String((claims && (claims.oid || claims.sub)) || '');
+      displayName = String((claims && claims.name) || '');
+      if ((!providerUserId || !displayName) && tokData.access_token) {
+        const gResp = await fetch('https://graph.microsoft.com/v1.0/me', {
+          headers: { Authorization: `Bearer ${tokData.access_token}` }
+        });
+        const gData = await gResp.json();
+        if (!providerUserId) providerUserId = String((gData && gData.id) || '');
+        if (!displayName) displayName = String((gData && (gData.displayName || gData.givenName)) || '');
+      }
     } else if (provider === 'github') {
       const tokResp = await fetch('https://github.com/login/oauth/access_token', {
         method: 'POST',
@@ -86,60 +157,7 @@ async function handleOAuthCallback(request, env, params, bodyForm = null) {
       });
       const uData = await uResp.json();
       providerUserId = String((uData && uData.id) || '');
-      email = String((uData && uData.email) || '').trim().toLowerCase();
-      if (!email) {
-        const eResp = await fetch('https://api.github.com/user/emails', {
-          headers: { Authorization: `Bearer ${tokData.access_token}`, 'User-Agent': 'MaStudio-Auth' }
-        });
-        const emails = await eResp.json();
-        if (Array.isArray(emails)) {
-          const primary = emails.find(x => x.primary && x.verified) || emails.find(x => x.verified) || emails[0];
-          email = primary && primary.email ? String(primary.email).trim().toLowerCase() : '';
-        }
-      }
-    } else if (provider === 'microsoft') {
-      const tokResp = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          client_id: env.MICROSOFT_CLIENT_ID || '',
-          client_secret: env.MICROSOFT_CLIENT_SECRET || '',
-          code,
-          redirect_uri: redirectUri,
-          grant_type: 'authorization_code',
-          scope: 'openid email profile User.Read'
-        })
-      });
-      const tokData = await tokResp.json();
-      if (!tokData || (!tokData.id_token && !tokData.access_token)) return redirectErr(origin, request, 'token_failed', provider);
-      const claims = decodeJwtPayload(tokData.id_token);
-      providerUserId = String((claims && (claims.oid || claims.sub)) || '');
-      email = String((claims && (claims.email || claims.preferred_username)) || '').trim().toLowerCase();
-      if ((!providerUserId || !email) && tokData.access_token) {
-        const gResp = await fetch('https://graph.microsoft.com/v1.0/me', {
-          headers: { Authorization: `Bearer ${tokData.access_token}` }
-        });
-        const gData = await gResp.json();
-        if (!providerUserId) providerUserId = String((gData && gData.id) || '');
-        if (!email) email = String((gData && (gData.mail || gData.userPrincipalName)) || '').trim().toLowerCase();
-      }
-    } else if (provider === 'apple') {
-      const tokResp = await fetch('https://appleid.apple.com/auth/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          grant_type: 'authorization_code',
-          code,
-          redirect_uri: redirectUri,
-          client_id: env.APPLE_CLIENT_ID || '',
-          client_secret: env.APPLE_CLIENT_SECRET || ''
-        })
-      });
-      const tokData = await tokResp.json();
-      const claims = decodeJwtPayload(tokData && tokData.id_token);
-      if (!claims || !claims.sub) return redirectErr(origin, request, 'token_failed', provider);
-      providerUserId = String(claims.sub);
-      email = String(claims.email || '').trim().toLowerCase();
+      displayName = String((uData && (uData.login || uData.name)) || '');
     } else {
       return redirectErr(origin, request, 'invalid_provider', provider);
     }
@@ -147,8 +165,8 @@ async function handleOAuthCallback(request, env, params, bodyForm = null) {
     return redirectErr(origin, request, 'exchange_error', provider);
   }
 
-  if (!providerUserId || !email) {
-    return redirectErr(origin, request, 'missing_email', provider);
+  if (!providerUserId) {
+    return redirectErr(origin, request, 'missing_id', provider);
   }
 
   const now = Date.now();
@@ -158,25 +176,19 @@ async function handleOAuthCallback(request, env, params, bodyForm = null) {
 
   let userId = linked ? linked.user_id : null;
   if (!userId) {
-    const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ? LIMIT 1').bind(email).first();
-    if (existing) {
-      userId = existing.id;
-      await env.DB.prepare('UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?').bind(now, userId).run();
-    } else {
-      userId = 'u_' + randomHex(10);
-      const emailPrefix = email.split('@')[0] || 'M';
-      const salt = randomHex(16);
-      const pwHash = await pbkdf2Hash(randomHex(24), salt);
-      const avatarObj = { type: 'preset', presetId: 'sprout', paletteId: 'mint', initials: emailPrefix.slice(0, 2).toUpperCase() };
-      await env.DB.prepare(
-        `INSERT INTO users (id, username, email, email_verified, role, bio, avatar_json, prefs_json, pw_salt, pw_hash, created_at, updated_at)
-         VALUES (?, ?, ?, 1, 'math', '', ?, '{"defaultMode":"last"}', ?, ?, ?, ?)`
-      ).bind(userId, emailPrefix, email, JSON.stringify(avatarObj), salt, pwHash, now, now).run();
-    }
+    userId = 'u_' + randomHex(10);
+    const username = await allocateUniqueUsername(env, sanitizeBaseUsername(displayName, provider));
+    const salt = randomHex(16);
+    const pwHash = await pbkdf2Hash(randomHex(24), salt);
+    const avatarObj = { type: 'preset', presetId: 'sprout', paletteId: 'mint', initials: username.slice(0, 2).toUpperCase() };
     await env.DB.prepare(
-      `INSERT OR IGNORE INTO oauth_accounts (provider, provider_user_id, user_id, email, created_at)
-       VALUES (?, ?, ?, ?, ?)`
-    ).bind(provider, providerUserId, userId, email, now).run();
+      `INSERT INTO users (id, username, role, bio, avatar_json, prefs_json, pw_salt, pw_hash, created_at, updated_at)
+       VALUES (?, ?, 'math', '', ?, '{"defaultMode":"last"}', ?, ?, ?, ?)`
+    ).bind(userId, username, JSON.stringify(avatarObj), salt, pwHash, now, now).run();
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO oauth_accounts (provider, provider_user_id, user_id, created_at)
+       VALUES (?, ?, ?, ?)`
+    ).bind(provider, providerUserId, userId, now).run();
   }
 
   const { rawToken } = await createSession(env, userId, true);

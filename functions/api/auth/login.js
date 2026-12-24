@@ -18,15 +18,15 @@ export async function onRequestPost({ request, env }) {
     if (!ts.ok) return jsonResponse({ error: ts.error || 'Verification failed' }, 400);
   }
 
-  const email = String(body.email || body.identifier || '').trim().toLowerCase();
+  const username = String(body.username || body.identifier || '').trim();
   const password = String(body.password || '');
   const remember = body.remember !== false;
 
-  if (!email || !password) return jsonResponse({ error: 'Email and password are required' }, 400);
+  if (!username || !password) return jsonResponse({ error: 'Username and password are required' }, 400);
 
   const user = await env.DB.prepare(
-    'SELECT * FROM users WHERE email = ? LIMIT 1'
-  ).bind(email).first();
+    'SELECT * FROM users WHERE username = ? COLLATE NOCASE LIMIT 1'
+  ).bind(username).first();
   if (!user) return jsonResponse({ error: 'Account not found or incorrect password' }, 401);
 
   const checkHash = await pbkdf2Hash(password, user.pw_salt);

@@ -14,8 +14,8 @@ export async function onRequestPost({ request, env }) {
 
   const inv = await env.DB.prepare('SELECT * FROM collab_invites WHERE id = ? LIMIT 1').bind(inviteId).first();
   if (!inv) return jsonResponse({ error: 'Invite not found' }, 404);
-  if (inv.invitee_email.toLowerCase() !== auth.user.email.toLowerCase()) {
-    return jsonResponse({ error: 'This invite belongs to another email' }, 403);
+  if (String(inv.invitee_username || '').toLowerCase() !== String(auth.user.username || '').toLowerCase()) {
+    return jsonResponse({ error: 'This invite belongs to another user' }, 403);
   }
 
   await env.DB.prepare('UPDATE collab_invites SET status = ? WHERE id = ?').bind(action, inviteId).run();
