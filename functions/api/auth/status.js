@@ -5,12 +5,6 @@ export async function onRequestGet({ env }) {
     cloudEnabled: Boolean(env && env.DB),
     r2Enabled: Boolean(env && env.AVATARS),
     provider: 'cloudflare-d1',
-    turnstileSiteKey: (env && env.TURNSTILE_SITE_KEY) ? String(env.TURNSTILE_SITE_KEY) : '',
-    oauth: {
-      google: Boolean(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
-      apple: Boolean(env && env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET),
-      microsoft: Boolean(env && env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
-      github: Boolean(env && env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET)
-    }
+    turnstileSiteKey: (env && env.TURNSTILE_SITE_KEY) ? String(env.TURNSTILE_SITE_KEY) : ''
   });
 }
