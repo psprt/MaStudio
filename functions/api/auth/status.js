@@ -10,6 +10,7 @@ export async function onRequestGet({ env }) {
     oauth: {
       google: Boolean(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
       github: Boolean(env && env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+      microsoft: Boolean(env && env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
       apple: Boolean(env && env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET)
     }
   });

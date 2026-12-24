@@ -97,6 +97,32 @@ async function handleOAuthCallback(request, env, params, bodyForm = null) {
           email = primary && primary.email ? String(primary.email).trim().toLowerCase() : '';
         }
       }
+    } else if (provider === 'microsoft') {
+      const tokResp = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: env.MICROSOFT_CLIENT_ID || '',
+          client_secret: env.MICROSOFT_CLIENT_SECRET || '',
+          code,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+          scope: 'openid email profile User.Read'
+        })
+      });
+      const tokData = await tokResp.json();
+      if (!tokData || (!tokData.id_token && !tokData.access_token)) return redirectErr(origin, request, 'token_failed', provider);
+      const claims = decodeJwtPayload(tokData.id_token);
+      providerUserId = String((claims && (claims.oid || claims.sub)) || '');
+      email = String((claims && (claims.email || claims.preferred_username)) || '').trim().toLowerCase();
+      if ((!providerUserId || !email) && tokData.access_token) {
+        const gResp = await fetch('https://graph.microsoft.com/v1.0/me', {
+          headers: { Authorization: `Bearer ${tokData.access_token}` }
+        });
+        const gData = await gResp.json();
+        if (!providerUserId) providerUserId = String((gData && gData.id) || '');
+        if (!email) email = String((gData && (gData.mail || gData.userPrincipalName)) || '').trim().toLowerCase();
+      }
     } else if (provider === 'apple') {
       const tokResp = await fetch('https://appleid.apple.com/auth/token', {
         method: 'POST',

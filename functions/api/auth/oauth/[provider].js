@@ -40,6 +40,20 @@ export async function onRequestGet({ request, env, params }) {
     return new Response(null, { status: 302, headers: { Location: authUrl.toString(), 'Set-Cookie': makeStateCookie(state, request) } });
   }
 
+  if (provider === 'microsoft') {
+    if (!env.MICROSOFT_CLIENT_ID || !env.MICROSOFT_CLIENT_SECRET) {
+      return Response.redirect(`${origin}/?oauth_err=unconfigured&provider=microsoft`, 302);
+    }
+    const authUrl = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
+    authUrl.searchParams.set('client_id', env.MICROSOFT_CLIENT_ID);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('response_mode', 'query');
+    authUrl.searchParams.set('scope', 'openid email profile User.Read');
+    authUrl.searchParams.set('state', state);
+    return new Response(null, { status: 302, headers: { Location: authUrl.toString(), 'Set-Cookie': makeStateCookie(state, request) } });
+  }
+
   if (provider === 'apple') {
     if (!env.APPLE_CLIENT_ID || !env.APPLE_CLIENT_SECRET) {
       return Response.redirect(`${origin}/?oauth_err=unconfigured&provider=apple`, 302);
