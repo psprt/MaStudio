@@ -2,11 +2,21 @@ import {
   jsonResponse, readJsonBody, pbkdf2Hash, timingSafeEqualHex,
   createSession, buildSessionCookie, sanitizeUser
 } from '../_lib/auth.js';
+import { checkRateLimit, verifyTurnstile } from '../_lib/security.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env || !env.DB) return jsonResponse({ error: 'Cloud database not configured' }, 503);
+  const rl = await checkRateLimit(env, request, 'login', { maxRequests: 20, windowMs: 10 * 60 * 1000, blockMs: 5 * 60 * 1000 });
+  if (!rl.ok) {
+    return jsonResponse({ error: 'Too many sign-in attempts, please retry later' }, 429, { 'Retry-After': String(rl.retryAfterSec) });
+  }
   const body = await readJsonBody(request);
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
+
+  if (env.TURNSTILE_SECRET_KEY && body.turnstileToken) {
+    const ts = await verifyTurnstile(env, request, body.turnstileToken);
+    if (!ts.ok) return jsonResponse({ error: ts.error || 'Verification failed' }, 400);
+  }
 
   const email = String(body.email || body.identifier || '').trim().toLowerCase();
   const password = String(body.password || '');

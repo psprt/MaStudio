@@ -1,8 +1,9 @@
 import { jsonResponse, readJsonBody, getAuthenticatedUser, randomHex } from '../_lib/auth.js';
+import { checkRateLimit } from '../_lib/security.js';
 
-const VALID_MODES = new Set(['calc', 'notebook', 'canvas']);
+const VALID_MODES = new Set(['calc', 'notebook', 'canvas', 'studio']);
 const VALID_ACCESS = new Set(['view', 'edit', 'invite_only']);
-const MAX_PAYLOAD_BYTES = 1500000;
+const MAX_PAYLOAD_BYTES = 2500000;
 
 export async function onRequestGet({ request, env }) {
   if (!env || !env.DB) return jsonResponse({ error: 'Cloud database not configured' }, 503);
@@ -32,6 +33,10 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   if (!env || !env.DB) return jsonResponse({ error: 'Cloud database not configured' }, 503);
+  const rl = await checkRateLimit(env, request, 'create_room', { maxRequests: 20, windowMs: 10 * 60 * 1000, blockMs: 5 * 60 * 1000 });
+  if (!rl.ok) {
+    return jsonResponse({ error: 'Too many rooms created, please retry later' }, 429, { 'Retry-After': String(rl.retryAfterSec) });
+  }
   const body = await readJsonBody(request);
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
 

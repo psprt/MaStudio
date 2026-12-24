@@ -138,6 +138,7 @@ export function sanitizeUser(row) {
   return {
     id: row.id,
     email: row.email,
+    emailVerified: Boolean(row.email_verified),
     role: row.role || 'math',
     bio: row.bio || '',
     avatar,
