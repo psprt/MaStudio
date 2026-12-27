@@ -65,7 +65,7 @@ export async function onRequestGet({ request, env, params }) {
 
   const identity = getClientIdentity(request);
   const perm = await resolvePermission(env, room, identity);
-  if (!perm) return jsonResponse({ error: 'Invite-only session: ask the host to invite your Room Code' }, 403);
+  if (!perm) return jsonResponse({ error: 'Invite-only session: ask the host to invite your Collab Code' }, 403);
 
   await touchParticipant(env, roomId, identity, perm).catch(() => {});
 

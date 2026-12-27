@@ -20,9 +20,9 @@ export async function onRequestPost({ request, env }) {
   const note = String(body.note || '').trim().slice(0, 200);
 
   if (!roomId) return jsonResponse({ error: 'Missing room ID' }, 400);
-  if (!isValidDeviceCode(inviteeCode)) return jsonResponse({ error: 'Invalid Room Code (4-12 letters/digits)' }, 400);
+  if (!isValidDeviceCode(inviteeCode)) return jsonResponse({ error: 'Invalid Collab Code (4-12 letters/digits)' }, 400);
   if (identity.clientCode && inviteeCode === identity.clientCode) {
-    return jsonResponse({ error: 'You cannot invite your own Room Code' }, 400);
+    return jsonResponse({ error: 'You cannot invite your own Collab Code' }, 400);
   }
 
   const room = await env.DB.prepare('SELECT * FROM collab_rooms WHERE id = ? LIMIT 1').bind(roomId).first();

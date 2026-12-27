@@ -6,7 +6,7 @@ export async function onRequestPost({ request, env }) {
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
 
   const { clientCode } = getClientIdentity(request, body);
-  if (!clientCode) return jsonResponse({ error: 'Missing Room Code' }, 400);
+  if (!clientCode) return jsonResponse({ error: 'Missing Collab Code' }, 400);
 
   const inviteId = String(body.inviteId || '').trim();
   const action = body.action === 'decline' ? 'declined' : 'accepted';
@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
   const inv = await env.DB.prepare('SELECT * FROM collab_invites WHERE id = ? LIMIT 1').bind(inviteId).first();
   if (!inv) return jsonResponse({ error: 'Invite not found' }, 404);
   if (String(inv.invitee_code || '').toUpperCase() !== clientCode) {
-    return jsonResponse({ error: 'This invite belongs to another Room Code' }, 403);
+    return jsonResponse({ error: 'This invite belongs to another Collab Code' }, 403);
   }
 
   await env.DB.prepare('UPDATE collab_invites SET status = ? WHERE id = ?').bind(action, inviteId).run();
