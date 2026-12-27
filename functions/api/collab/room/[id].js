@@ -1,19 +1,19 @@
-import { jsonResponse, readJsonBody, getAuthenticatedUser } from '../../_lib/auth.js';
+import { jsonResponse, readJsonBody, getClientIdentity } from '../../_lib/auth.js';
 
 const ACTIVE_WINDOW_MS = 25000;
 const MAX_PAYLOAD_BYTES = 2500000;
 const VALID_ACCESS = new Set(['view', 'edit', 'invite_only']);
 
-async function resolvePermission(env, room, auth) {
-  if (auth && room.owner_id && room.owner_id === auth.user.id) return 'owner';
+async function resolvePermission(env, room, identity) {
+  if (identity.clientId && room.owner_client_id && room.owner_client_id === identity.clientId) return 'owner';
   if (room.access_mode === 'view') return 'view';
   if (room.access_mode === 'edit') return 'edit';
-  if (auth && auth.user && auth.user.username) {
+  if (identity.clientCode) {
     const inv = await env.DB.prepare(
       `SELECT permission, status FROM collab_invites
-       WHERE room_id = ? AND invitee_username = ? COLLATE NOCASE AND status != 'declined'
+       WHERE room_id = ? AND invitee_code = ? COLLATE NOCASE AND status != 'declined'
        ORDER BY created_at DESC LIMIT 1`
-    ).bind(room.id, auth.user.username).first();
+    ).bind(room.id, identity.clientCode).first();
     if (inv) return inv.permission === 'edit' ? 'edit' : 'view';
   }
   return null;
@@ -26,35 +26,32 @@ async function listActiveParticipants(env, roomId) {
     `SELECT client_id, user_username, avatar_json, permission, last_seen
      FROM collab_participants WHERE room_id = ? AND last_seen >= ? ORDER BY last_seen DESC LIMIT 20`
   ).bind(roomId, cutoff).all();
-  return ((res && res.results) || []).map(p => {
-    let avatar = null;
-    try { avatar = JSON.parse(p.avatar_json || 'null'); } catch (_) {}
-    return {
-      clientId: p.client_id,
-      username: p.user_username,
-      avatar,
-      permission: p.permission,
-      lastSeen: p.last_seen
-    };
-  });
+  return ((res && res.results) || []).map(p => ({
+    clientId: p.client_id,
+    username: p.user_username,
+    avatar: null,
+    permission: p.permission,
+    lastSeen: p.last_seen
+  }));
 }
 
-async function touchParticipant(env, roomId, clientId, auth, perm) {
-  if (!clientId || typeof clientId !== 'string' || clientId.length > 64) return;
-  const username = auth ? auth.user.username : 'guest';
-  const avatarJson = auth ? (auth.user.avatar_json || '{}') : '{}';
+async function touchParticipant(env, roomId, identity, perm) {
+  if (!identity.clientId) return;
+  const label = identity.nickname !== 'guest'
+    ? identity.nickname
+    : (identity.clientCode ? identity.clientCode : 'guest');
   const now = Date.now();
   const exists = await env.DB.prepare(
     'SELECT client_id FROM collab_participants WHERE room_id = ? AND client_id = ?'
-  ).bind(roomId, clientId).first();
+  ).bind(roomId, identity.clientId).first();
   if (exists) {
     await env.DB.prepare(
       'UPDATE collab_participants SET user_username = ?, avatar_json = ?, permission = ?, last_seen = ? WHERE room_id = ? AND client_id = ?'
-    ).bind(username, avatarJson, perm, now, roomId, clientId).run();
+    ).bind(label, '{}', perm, now, roomId, identity.clientId).run();
   } else {
     await env.DB.prepare(
       'INSERT INTO collab_participants (room_id, client_id, user_username, avatar_json, permission, last_seen) VALUES (?, ?, ?, ?, ?, ?)'
-    ).bind(roomId, clientId, username, avatarJson, perm, now).run();
+    ).bind(roomId, identity.clientId, label, '{}', perm, now).run();
   }
 }
 
@@ -66,12 +63,11 @@ export async function onRequestGet({ request, env, params }) {
   const room = await env.DB.prepare('SELECT * FROM collab_rooms WHERE id = ? LIMIT 1').bind(roomId).first();
   if (!room || !room.is_active) return jsonResponse({ error: 'Session not found or ended' }, 404);
 
-  const auth = await getAuthenticatedUser(env, request);
-  const perm = await resolvePermission(env, room, auth);
-  if (!perm) return jsonResponse({ error: 'Invite-only session: please sign in with an invited username' }, 403);
+  const identity = getClientIdentity(request);
+  const perm = await resolvePermission(env, room, identity);
+  if (!perm) return jsonResponse({ error: 'Invite-only session: ask the host to invite your Room Code' }, 403);
 
-  const clientId = request.headers.get('X-Client-Id') || '';
-  if (clientId) await touchParticipant(env, roomId, clientId, auth, perm).catch(() => {});
+  await touchParticipant(env, roomId, identity, perm).catch(() => {});
 
   const url = new URL(request.url);
   const sinceVersion = Number(url.searchParams.get('sinceVersion'));
@@ -89,7 +85,7 @@ export async function onRequestGet({ request, env, params }) {
       title: room.title,
       mode: room.mode,
       accessMode: room.access_mode,
-      ownerUsername: room.owner_username,
+      ownerUsername: room.owner_nickname,
       version: room.version,
       isActive: Boolean(room.is_active),
       updatedAt: room.updated_at
@@ -109,15 +105,14 @@ export async function onRequestPut({ request, env, params }) {
   const room = await env.DB.prepare('SELECT * FROM collab_rooms WHERE id = ? LIMIT 1').bind(roomId).first();
   if (!room || !room.is_active) return jsonResponse({ error: 'Session not found or ended' }, 404);
 
-  const auth = await getAuthenticatedUser(env, request);
-  const perm = await resolvePermission(env, room, auth);
-  if (!perm) return jsonResponse({ error: 'Access denied' }, 403);
-
   const body = await readJsonBody(request);
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
 
-  const clientId = request.headers.get('X-Client-Id') || body.clientId || '';
-  if (clientId) await touchParticipant(env, roomId, clientId, auth, perm).catch(() => {});
+  const identity = getClientIdentity(request, body);
+  const perm = await resolvePermission(env, room, identity);
+  if (!perm) return jsonResponse({ error: 'Access denied' }, 403);
+
+  await touchParticipant(env, roomId, identity, perm).catch(() => {});
 
   const now = Date.now();
   let nextAccess = room.access_mode;
@@ -155,11 +150,11 @@ export async function onRequestPut({ request, env, params }) {
 export async function onRequestDelete({ request, env, params }) {
   if (!env || !env.DB) return jsonResponse({ error: 'Cloud database not configured' }, 503);
   const roomId = String((params && params.id) || '').trim();
-  const room = await env.DB.prepare('SELECT id, owner_id FROM collab_rooms WHERE id = ? LIMIT 1').bind(roomId).first();
+  const room = await env.DB.prepare('SELECT id, owner_client_id FROM collab_rooms WHERE id = ? LIMIT 1').bind(roomId).first();
   if (!room) return jsonResponse({ ok: true }, 200);
 
-  const auth = await getAuthenticatedUser(env, request);
-  if (!auth || (room.owner_id && room.owner_id !== auth.user.id)) {
+  const identity = getClientIdentity(request);
+  if (!identity.clientId || (room.owner_client_id && room.owner_client_id !== identity.clientId)) {
     return jsonResponse({ error: 'Only the host can end this session' }, 403);
   }
   await env.DB.prepare('DELETE FROM collab_rooms WHERE id = ?').bind(roomId).run();

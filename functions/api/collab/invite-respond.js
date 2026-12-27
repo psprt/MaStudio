@@ -1,12 +1,12 @@
-import { jsonResponse, readJsonBody, getAuthenticatedUser } from '../_lib/auth.js';
+import { jsonResponse, readJsonBody, getClientIdentity } from '../_lib/auth.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env || !env.DB) return jsonResponse({ error: 'Cloud database not configured' }, 503);
-  const auth = await getAuthenticatedUser(env, request);
-  if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
-
   const body = await readJsonBody(request);
   if (!body) return jsonResponse({ error: 'Invalid JSON body' }, 400);
+
+  const { clientCode } = getClientIdentity(request, body);
+  if (!clientCode) return jsonResponse({ error: 'Missing Room Code' }, 400);
 
   const inviteId = String(body.inviteId || '').trim();
   const action = body.action === 'decline' ? 'declined' : 'accepted';
@@ -14,8 +14,8 @@ export async function onRequestPost({ request, env }) {
 
   const inv = await env.DB.prepare('SELECT * FROM collab_invites WHERE id = ? LIMIT 1').bind(inviteId).first();
   if (!inv) return jsonResponse({ error: 'Invite not found' }, 404);
-  if (String(inv.invitee_username || '').toLowerCase() !== String(auth.user.username || '').toLowerCase()) {
-    return jsonResponse({ error: 'This invite belongs to another user' }, 403);
+  if (String(inv.invitee_code || '').toUpperCase() !== clientCode) {
+    return jsonResponse({ error: 'This invite belongs to another Room Code' }, 403);
   }
 
   await env.DB.prepare('UPDATE collab_invites SET status = ? WHERE id = ?').bind(action, inviteId).run();
