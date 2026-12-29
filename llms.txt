@@ -1,0 +1,61 @@
+# MaStudio AI Authoring Guide (llms.txt)
+
+MaStudio (https://mastudio.pages.dev/) is a STEM computable notebook with a physical page-turn Presentation Mode (`演示模式`). Use the v1 Document API to create or incrementally update live notebooks — never hand-craft internal DOM HTML.
+
+## Endpoints
+
+- `GET  /api/v1/schema` — Full machine-readable JSON schema & examples
+- `POST /api/v1/docs` — Compile `markdown` or `blocks` into a live room (`dryRun: true` validates without saving; `inviteCode` delivers to a user's 6-char Collab Code inbox)
+- `GET  /api/v1/docs/:roomId` — Read clean semantic blocks, Markdown & `version`
+- `PATCH /api/v1/docs/:roomId` — Incremental edits (`operations`, `appendBlocks`, `appendMarkdown`, `title`, `columns`) with optional `baseVersion` / `If-Match` optimistic locking
+
+If the host sets `MASTUDIO_API_KEY`, pass `Authorization: Bearer <key>` or `X-API-Key: <key>`.
+
+## Design & Layout Rules
+
+1. **LaTeX**: Use `$...$` inline and `$$...$$` display (`\(...\)` and `\[...\]` are auto-normalized).
+2. **Spacing**: Put a space between digits and Chinese characters (e.g. `5 分钟`, `3 个步骤`).
+3. **Presentation Mode (`演示模式`)**: Separate slides with `pagebreak` (`---`). Keep each slide under 6 blocks / ~1400 chars so mobile screens never overflow.
+4. **Live Math**: Put computable CAS/finance expressions in `calc` blocks (`diff`, `integrate`, `taylor`, `limit`, `rref`, `eigenvals`, `pv`, `npv`).
+
+## Semantic Block Types
+
+- `heading`: `{ "type": "heading", "level": 1|2|3, "text": "..." }`
+- `markdown`: `{ "type": "markdown", "content": "..." }`
+- `math`: `{ "type": "math", "tex": "...", "display": true }`
+- `calc`: `{ "type": "calc", "expr": "integrate(x^2, x)" }`
+- `callout`: `{ "type": "callout", "variant": "theorem|proof|note|key", "title": "...", "content": "..." }`
+- `table`: `{ "type": "table", "kind": "rich|calc", "headers": [...], "rows": [[...]] }`
+- `pagebreak`: `{ "type": "pagebreak", "label": "Slide Title" }`
+- `divider`: `{ "type": "divider" }`
+
+## Markdown Extensions (when posting `markdown`)
+
+- `---` or `<!-- pagebreak: Slide Title -->` → `pagebreak`
+- `***` → `divider`
+- Fenced ```` ```calc ```` → one live `calc` block per line
+- `> [!theorem|proof|note|key] Title` → styled academic `callout`
+
+## Golden Examples
+
+### 1. Create from Markdown (`POST /api/v1/docs`)
+```json
+{
+  "title": "Damped Oscillator Notes",
+  "inviteCode": "AB12CD",
+  "markdown": "# Damped Oscillator\n\nMotion satisfies $m\\ddot{x} + c\\dot{x} + kx = 0$.\n\n> [!theorem] Underdamped Solution\n> When $c^2 < 4mk$, $x(t) = Ae^{-\\gamma t}\\cos(\\omega_d t + \\varphi)$.\n\n```calc\ndiff(exp(-0.2*t)*cos(2*t), t)\n```\n\n---\n\n## Parameter Table\n\n| Run | m (kg) | k (N/m) |\n| --- | --- | --- |\n| 1 | 0.50 | 20 |\n| 2 | 1.00 | 20 |"
+}
+```
+
+### 2. Append Incrementally (`PATCH /api/v1/docs/:roomId`)
+```json
+{
+  "baseVersion": 1,
+  "operations": [
+    { "op": "append", "blocks": [
+      { "type": "pagebreak", "label": "Taylor Check" },
+      { "type": "calc", "expr": "taylor(exp(-x^2), x, 0, 6)" }
+    ]}
+  ]
+}
+```
