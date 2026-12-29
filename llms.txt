@@ -1,61 +1,86 @@
-# MaStudio AI Authoring Guide (llms.txt)
+# MaStudio AI Authoring Guide (llms.txt · API v1.1)
 
-MaStudio (https://mastudio.pages.dev/) is a STEM computable notebook with a physical page-turn Presentation Mode (`演示模式`). Use the v1 Document API to create or incrementally update live notebooks — never hand-craft internal DOM HTML.
+MaStudio (https://mastudio.pages.dev/) unifies 3 STEM modes: **Notebook (`notebook`)** with physical page-turn Presentation Mode, **Calculator (`calc`)** symbolic CAS, and **Sketchpad (`canvas`)** infinite diagram/geometry board — plus **`studio`** combining all 3.
+
+> **Gemini Web / URL-free Tip**: Paste this entire guide once into a custom **Gemini Gem** system prompt so it can generate valid MaStudio JSON without fetching any URL.
 
 ## Endpoints
 
 - `GET  /api/v1/schema` — Full machine-readable JSON schema & examples
-- `POST /api/v1/docs` — Compile `markdown` or `blocks` into a live room (`dryRun: true` validates without saving; `inviteCode` delivers to a user's 6-char Collab Code inbox)
-- `GET  /api/v1/docs/:roomId` — Read clean semantic blocks, Markdown & `version`
-- `PATCH /api/v1/docs/:roomId` — Incremental edits (`operations`, `appendBlocks`, `appendMarkdown`, `title`, `columns`) with optional `baseVersion` / `If-Match` optimistic locking
+- `POST /api/v1/docs` — Create room for `mode: "notebook" | "calc" | "canvas" | "studio"` (`dryRun: true` validates without saving; `inviteCode` sends to a 6-char Collab Code inbox)
+- `GET  /api/v1/docs/:roomId` — Read clean semantic content & `version`
+- `PATCH /api/v1/docs/:roomId` — Incremental updates with `baseVersion` / `If-Match` optimistic locking
 
-If the host sets `MASTUDIO_API_KEY`, pass `Authorization: Bearer <key>` or `X-API-Key: <key>`.
+If `MASTUDIO_API_KEY` is set, pass `Authorization: Bearer <key>` or `X-API-Key: <key>`.
 
-## Design & Layout Rules
+## Layout & Formula Rules
 
-1. **LaTeX**: Use `$...$` inline and `$$...$$` display (`\(...\)` and `\[...\]` are auto-normalized).
-2. **Spacing**: Put a space between digits and Chinese characters (e.g. `5 分钟`, `3 个步骤`).
-3. **Presentation Mode (`演示模式`)**: Separate slides with `pagebreak` (`---`). Keep each slide under 6 blocks / ~1400 chars so mobile screens never overflow.
-4. **Live Math**: Put computable CAS/finance expressions in `calc` blocks (`diff`, `integrate`, `taylor`, `limit`, `rref`, `eigenvals`, `pv`, `npv`).
+1. **LaTeX**: `$...$` inline, `$$...$$` display (`\(...\)` / `\[...\]` auto-normalized).
+2. **Spacing**: Space between digits and CJK text (e.g. `5 分钟`, `3 个步骤`).
+3. **Slides (`演示模式`)**: Split with `---` or `{ "type": "pagebreak", "label": "..." }`. Keep each slide under 6 blocks / ~1400 chars.
+4. **Canvas**: Prefer `nodes` + `edges` with `layout: "flow-lr" | "flow-tb" | "grid"` so coordinates never overlap.
 
-## Semantic Block Types
+## Mode Payloads (`POST /api/v1/docs`)
 
-- `heading`: `{ "type": "heading", "level": 1|2|3, "text": "..." }`
-- `markdown`: `{ "type": "markdown", "content": "..." }`
-- `math`: `{ "type": "math", "tex": "...", "display": true }`
-- `calc`: `{ "type": "calc", "expr": "integrate(x^2, x)" }`
-- `callout`: `{ "type": "callout", "variant": "theorem|proof|note|key", "title": "...", "content": "..." }`
-- `table`: `{ "type": "table", "kind": "rich|calc", "headers": [...], "rows": [[...]] }`
-- `pagebreak`: `{ "type": "pagebreak", "label": "Slide Title" }`
-- `divider`: `{ "type": "divider" }`
+### 1. Notebook (`mode: "notebook"`, default)
+- Send `markdown` (supports `---` pagebreak, `***` divider, ```` ```calc ```` live CAS, `> [!theorem|proof|note|key] Title`, GFM tables) **OR** `blocks` (`heading`, `markdown`, `math`, `calc`, `callout`, `table`, `pagebreak`, `divider`).
 
-## Markdown Extensions (when posting `markdown`)
-
-- `---` or `<!-- pagebreak: Slide Title -->` → `pagebreak`
-- `***` → `divider`
-- Fenced ```` ```calc ```` → one live `calc` block per line
-- `> [!theorem|proof|note|key] Title` → styled academic `callout`
-
-## Golden Examples
-
-### 1. Create from Markdown (`POST /api/v1/docs`)
 ```json
 {
-  "title": "Damped Oscillator Notes",
+  "mode": "notebook",
+  "title": "Taylor Series",
   "inviteCode": "AB12CD",
-  "markdown": "# Damped Oscillator\n\nMotion satisfies $m\\ddot{x} + c\\dot{x} + kx = 0$.\n\n> [!theorem] Underdamped Solution\n> When $c^2 < 4mk$, $x(t) = Ae^{-\\gamma t}\\cos(\\omega_d t + \\varphi)$.\n\n```calc\ndiff(exp(-0.2*t)*cos(2*t), t)\n```\n\n---\n\n## Parameter Table\n\n| Run | m (kg) | k (N/m) |\n| --- | --- | --- |\n| 1 | 0.50 | 20 |\n| 2 | 1.00 | 20 |"
+  "markdown": "# Taylor Series\n\n$$e^{-x^2}=\\sum_{n=0}^{\\infty}\\frac{(-1)^n x^{2n}}{n!}$$\n\n```calc\ntaylor(exp(-x^2), x, 0, 6)\n```\n\n---\n\n> [!key] Error Bound\n> Bounded by first omitted term."
 }
 ```
 
-### 2. Append Incrementally (`PATCH /api/v1/docs/:roomId`)
+### 2. Calculator (`mode: "calc"`)
+- Send `cells` (strings or `{ type: "code"|"table", expr?, headers?, rows? }`), or `expressions`, plus optional `sliders` & `angleMode` (`"rad" | "deg"`).
+
 ```json
 {
-  "baseVersion": 1,
-  "operations": [
-    { "op": "append", "blocks": [
-      { "type": "pagebreak", "label": "Taylor Check" },
-      { "type": "calc", "expr": "taylor(exp(-x^2), x, 0, 6)" }
-    ]}
+  "mode": "calc",
+  "title": "Damped Oscillator",
+  "angleMode": "rad",
+  "sliders": { "a": { "val": 0.2, "min": 0, "max": 2, "step": 0.05 } },
+  "cells": ["diff(exp(-0.2*t)*cos(2*t), t)", "integrate(exp(-x^2), x, -1, 1)"]
+}
+```
+
+### 3. Canvas (`mode: "canvas"`)
+- Themes: `auto | paper | blueprint | chalkboard | minimal`; `bgPattern`: `dot | grid | ruled | blank`.
+- Auto-layout `nodes` (`kind`: `rect | ellipse | diamond | sticky | text | calc`) + `edges` (`style`: `arrow | line`).
+- Explicit `elements` also supported (`sticky`, `text`, `calc`, `table`, `stroke`, `rect`, `ellipse`, `diamond`, `line`, `arrow`, `label`, `vector`, `polygon`, `point`, `axes`, `cube`, `sphere`, `cylinder`, `cone`, `pyramid`, `prism`).
+
+```json
+{
+  "mode": "canvas",
+  "title": "RLC Circuit Flow",
+  "theme": "blueprint",
+  "bgPattern": "grid",
+  "layout": "flow-lr",
+  "nodes": [
+    { "id": "src", "kind": "rect", "text": "AC Source V(t)" },
+    { "id": "imp", "kind": "diamond", "text": "Z = R + jX" },
+    { "id": "res", "kind": "calc", "expr": "sqrt(1/(L*C))" }
+  ],
+  "edges": [
+    { "from": "src", "to": "imp", "label": "Drive" },
+    { "from": "imp", "to": "res", "label": "ω₀" }
   ]
+}
+```
+
+### 4. Unified Studio (`mode: "studio"`)
+- Combine any subset of `notebook`, `calc`, and `canvas` plus `activeMode`.
+
+```json
+{
+  "mode": "studio",
+  "title": "Physics Pack",
+  "activeMode": "notebook",
+  "notebook": { "markdown": "# SHM\n\n$$x(t)=A\\cos(\\omega t)$$" },
+  "calc": { "expressions": ["diff(cos(2*t), t)"] },
+  "canvas": { "layout": "flow-lr", "nodes": [{ "id": "a", "text": "x(t)" }, { "id": "b", "text": "v(t)" }], "edges": [{ "from": "a", "to": "b", "label": "d/dt" }] }
 }
 ```

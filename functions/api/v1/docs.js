@@ -1,6 +1,6 @@
 import { readJsonBody, getClientIdentity, randomHex, isValidDeviceCode, normalizeCode } from '../_lib/auth.js';
 import { checkRateLimit } from '../_lib/security.js';
-import { apiJson, apiOptionsResponse, checkApiAuth, buildNotebookPayload } from '../_lib/doc-compiler.js';
+import { apiJson, apiOptionsResponse, checkApiAuth, buildDocumentPayload, VALID_DOC_MODES } from '../_lib/doc-compiler.js';
 
 const VALID_ACCESS = new Set(['view', 'edit', 'invite_only']);
 const MAX_PAYLOAD_BYTES = 2500000;
@@ -13,7 +13,8 @@ export async function onRequestGet({ request, env }) {
   const origin = new URL(request.url).origin;
   return apiJson({
     ok: true,
-    apiVersion: '1.0',
+    apiVersion: '1.1',
+    modes: ['notebook', 'calc', 'canvas', 'studio'],
     cloud: Boolean(env && env.DB),
     authRequired: Boolean(env && env.MASTUDIO_API_KEY),
     schemaUrl: `${origin}/api/v1/schema`,
@@ -26,6 +27,26 @@ export async function onRequestGet({ request, env }) {
   }, 200);
 }
 
+function hasModeContent(mode, body) {
+  if (mode === 'calc') {
+    return (Array.isArray(body.cells) && body.cells.length > 0) ||
+      (Array.isArray(body.expressions) && body.expressions.length > 0) ||
+      (typeof body.markdown === 'string' && body.markdown.trim().length > 0);
+  }
+  if (mode === 'canvas') {
+    return (Array.isArray(body.elements) && body.elements.length > 0) ||
+      (Array.isArray(body.nodes) && body.nodes.length > 0);
+  }
+  if (mode === 'studio') {
+    return Boolean(
+      (body.notebook && typeof body.notebook === 'object') ||
+      (body.calc && typeof body.calc === 'object') ||
+      (body.canvas && typeof body.canvas === 'object')
+    );
+  }
+  return Boolean(body.markdown || (Array.isArray(body.blocks) && body.blocks.length > 0));
+}
+
 export async function onRequestPost({ request, env }) {
   const auth = checkApiAuth(request, env);
   if (!auth.ok) return apiJson({ error: auth.error }, 401);
@@ -33,11 +54,22 @@ export async function onRequestPost({ request, env }) {
   const body = await readJsonBody(request);
   if (!body) return apiJson({ error: 'Invalid JSON body' }, 400);
 
-  if (!body.markdown && (!Array.isArray(body.blocks) || body.blocks.length === 0)) {
-    return apiJson({ error: 'Provide either "markdown" (string) or "blocks" (non-empty array).' }, 400);
+  const mode = body.mode ? String(body.mode).toLowerCase() : 'notebook';
+  if (!VALID_DOC_MODES.has(mode)) {
+    return apiJson({ error: 'Invalid mode. Expected one of: notebook, calc, canvas, studio.' }, 400);
   }
 
-  const compiled = buildNotebookPayload(body);
+  if (!hasModeContent(mode, body)) {
+    const hints = {
+      notebook: 'Provide "markdown" (string) or "blocks" (non-empty array).',
+      calc: 'Provide "cells", "expressions", or "markdown".',
+      canvas: 'Provide "elements" or auto-layout "nodes" (+ optional "edges").',
+      studio: 'Provide at least one of "notebook", "calc", or "canvas".'
+    };
+    return apiJson({ error: hints[mode] }, 400);
+  }
+
+  const compiled = buildDocumentPayload({ ...body, mode });
   const payloadJson = JSON.stringify(compiled.payload);
   if (payloadJson.length > MAX_PAYLOAD_BYTES) {
     return apiJson({ error: 'Compiled document too large (max 2.5 MB)' }, 413);
@@ -47,6 +79,7 @@ export async function onRequestPost({ request, env }) {
     return apiJson({
       ok: true,
       dryRun: true,
+      mode: compiled.mode,
       stats: compiled.stats,
       warnings: compiled.warnings,
       previewPayload: compiled.payload
@@ -72,13 +105,13 @@ export async function onRequestPost({ request, env }) {
   const ownerNick = identity.nickname !== 'guest' ? identity.nickname : 'AI Author';
 
   const roomId = randomHex(6);
-  const title = compiled.payload.title;
+  const title = compiled.title || `MaStudio ${compiled.mode}`;
   const now = Date.now();
 
   await env.DB.prepare(
     `INSERT INTO collab_rooms (id, owner_client_id, owner_nickname, title, mode, access_mode, payload_json, version, is_active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'notebook', ?, ?, 1, 1, ?, ?)`
-  ).bind(roomId, ownerClientId, ownerNick, title, accessMode, payloadJson, now, now).run();
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)`
+  ).bind(roomId, ownerClientId, ownerNick, title, compiled.mode, accessMode, payloadJson, now, now).run();
 
   let invited = null;
   if (body.inviteCode) {
@@ -86,11 +119,11 @@ export async function onRequestPost({ request, env }) {
     if (isValidDeviceCode(code)) {
       const invitePerm = body.invitePermission === 'view' ? 'view' : 'edit';
       const inviteId = 'inv_' + randomHex(6);
-      const note = String(body.inviteNote || 'Generated via MaStudio AI API').trim().slice(0, 120);
+      const note = String(body.inviteNote || `Generated via MaStudio AI API (${compiled.mode})`).trim().slice(0, 120);
       await env.DB.prepare(
         `INSERT INTO collab_invites (id, room_id, room_title, mode, inviter_client_id, inviter_nickname, invitee_code, permission, note, status, created_at)
-         VALUES (?, ?, ?, 'notebook', ?, ?, ?, ?, ?, 'pending', ?)`
-      ).bind(inviteId, roomId, title, ownerClientId, ownerNick, code, invitePerm, note, now).run();
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
+      ).bind(inviteId, roomId, title, compiled.mode, ownerClientId, ownerNick, code, invitePerm, note, now).run();
       invited = { id: inviteId, code, permission: invitePerm };
     }
   }
@@ -105,7 +138,7 @@ export async function onRequestPost({ request, env }) {
     doc: {
       id: roomId,
       title,
-      mode: 'notebook',
+      mode: compiled.mode,
       accessMode,
       version: 1,
       createdAt: now,

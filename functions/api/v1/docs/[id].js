@@ -3,8 +3,8 @@ import {
   apiJson,
   apiOptionsResponse,
   checkApiAuth,
-  decompileNotebookToSemantic,
-  applyPatchOperations
+  decompileDocumentToSemantic,
+  applyDocumentPatch
 } from '../../_lib/doc-compiler.js';
 
 const MAX_PAYLOAD_BYTES = 2500000;
@@ -68,25 +68,28 @@ export async function onRequestGet({ request, env, params }) {
 
   let parsed = null;
   try { parsed = JSON.parse(room.payload_json); } catch (_) { parsed = null; }
-  const semantic = decompileNotebookToSemantic(parsed);
+  const semantic = decompileDocumentToSemantic(parsed, room.mode);
   const origin = url.origin;
+  const openUrl = `${origin}/?${room.access_mode === 'view' ? 'share' : 'room'}=${room.id}`;
 
+  const doc = {
+    id: room.id,
+    title: room.title || semantic.title || '',
+    mode: room.mode,
+    accessMode: room.access_mode,
+    version: room.version,
+    updatedAt: room.updated_at
+  };
+  if (semantic.columns !== undefined) doc.columns = semantic.columns;
+
+  const { mode: _ignored, title: _t, columns: _c, stats, ...rest } = semantic;
   return apiJson({
     ok: true,
-    doc: {
-      id: room.id,
-      title: room.title || semantic.title,
-      mode: room.mode,
-      accessMode: room.access_mode,
-      version: room.version,
-      columns: semantic.columns,
-      updatedAt: room.updated_at
-    },
+    doc,
     permission: perm,
-    blocks: semantic.blocks,
-    markdown: semantic.markdown,
-    stats: semantic.stats,
-    url: `${origin}/?${room.access_mode === 'view' ? 'share' : 'room'}=${room.id}`
+    ...rest,
+    stats,
+    url: openUrl
   }, 200);
 }
 
@@ -124,7 +127,7 @@ export async function onRequestPatch({ request, env, params }) {
   let existingPayload = null;
   try { existingPayload = JSON.parse(room.payload_json); } catch (_) { existingPayload = null; }
 
-  const patched = applyPatchOperations(existingPayload, room.mode, body);
+  const patched = applyDocumentPatch(existingPayload, room.mode, body);
   if (patched.error) return apiJson({ error: patched.error }, patched.status || 400);
 
   const payloadJson = JSON.stringify(patched.payload);
@@ -133,7 +136,7 @@ export async function onRequestPatch({ request, env, params }) {
   }
 
   const nextVersion = (Number(room.version) || 0) + 1;
-  const nextTitle = patched.title || room.title;
+  const nextTitle = patched.title || (body.title !== undefined ? String(body.title).trim().slice(0, 80) : '') || room.title;
   const now = Date.now();
 
   await env.DB.prepare(
