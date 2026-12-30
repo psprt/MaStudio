@@ -660,6 +660,35 @@ export function compileSemanticBlocks(blocks, opts = {}) {
     }
   }
 
+  // Pagination hygiene: only run for full documents (never strip leading --- on patch fragments!)
+  if (!opts.isFragment) {
+    const dedup = [];
+    for (const b of out) {
+      if (b.type === 'pagebreak' && (!dedup.length || dedup[dedup.length - 1].type === 'pagebreak')) continue;
+      dedup.push(b);
+    }
+    while (dedup.length && dedup[dedup.length - 1].type === 'pagebreak') dedup.pop();
+    const totalCharsAll = dedup.reduce((s, b) => s + stripHtml(b.html || b.expr || '').length, 0);
+    const hasAnyBreak = dedup.some(b => b.type === 'pagebreak');
+    const isH2Block = (b) => b && b.type === 'text' && /^\s*<h2\b/i.test(String(b.html || ''));
+    const normalized = [];
+    if (!hasAnyBreak && (dedup.length > 10 || totalCharsAll > 2400)) {
+      let sb = 0, sc = 0;
+      for (const b of dedup) {
+        if (isH2Block(b) && (sb >= 3 || sc >= 550)) {
+          normalized.push({ id: `nb_pb_${normalized.length}`, type: 'pagebreak', label: '' });
+          sb = 0; sc = 0;
+        }
+        normalized.push(b);
+        sb++; sc += stripHtml(b.html || b.expr || '').length;
+      }
+    } else {
+      normalized.push(...dedup);
+    }
+    out.length = 0;
+    out.push(...normalized);
+  }
+
   // Presentation density linter: warn if any slide page exceeds 6 blocks or 1400 chars
   let pageBlocks = 0;
   let pageChars = 0;
@@ -907,19 +936,19 @@ export function applyPatchOperations(existingPayload, roomMode, body = {}) {
       const src = Array.isArray(step.blocks)
         ? step.blocks
         : (typeof step.markdown === 'string' ? parseMarkdownToSemanticBlocks(step.markdown, warnings) : []);
-      const comp = compileSemanticBlocks(src, { warnings });
+      const comp = compileSemanticBlocks(src, { warnings, isFragment: true });
       nb.blocks = comp.blocks.length ? comp.blocks : [{ id: makeBlockId('nb_ai', 0), type: 'text', html: '<p><br></p>' }];
     } else if (op === 'append') {
       const src = Array.isArray(step.blocks)
         ? step.blocks
         : (typeof step.markdown === 'string' ? parseMarkdownToSemanticBlocks(step.markdown, warnings) : []);
-      const comp = compileSemanticBlocks(src, { warnings });
+      const comp = compileSemanticBlocks(src, { warnings, isFragment: true });
       nb.blocks.push(...comp.blocks);
     } else if (op === 'insert_after') {
       const src = Array.isArray(step.blocks)
         ? step.blocks
         : (step.block ? [step.block] : (typeof step.markdown === 'string' ? parseMarkdownToSemanticBlocks(step.markdown, warnings) : []));
-      const comp = compileSemanticBlocks(src, { warnings });
+      const comp = compileSemanticBlocks(src, { warnings, isFragment: true });
       const idx = nb.blocks.findIndex(b => b && b.id === step.afterId);
       if (idx >= 0) nb.blocks.splice(idx + 1, 0, ...comp.blocks);
       else nb.blocks.push(...comp.blocks);
@@ -928,7 +957,7 @@ export function applyPatchOperations(existingPayload, roomMode, body = {}) {
       if (idx < 0) {
         return { error: `Block "${step.blockId}" not found.`, status: 404 };
       }
-      const comp = compileSemanticBlocks([step.block], { warnings });
+      const comp = compileSemanticBlocks([step.block], { warnings, isFragment: true });
       if (comp.blocks.length) {
         comp.blocks[0].id = step.blockId;
         nb.blocks[idx] = comp.blocks[0];
