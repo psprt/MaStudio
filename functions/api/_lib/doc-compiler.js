@@ -753,8 +753,8 @@ export function buildNotebookPayload(input = {}) {
       fontFamily: typeof input.fontFamily === 'string' && input.fontFamily.trim()
         ? input.fontFamily.trim().slice(0, 120)
         : 'system-ui, -apple-system, sans-serif',
-      fontSize: Math.max(12, Math.min(24, Number(input.fontSize) || 16)),
-      lineHeight: Math.max(1.2, Math.min(2.4, Number(input.lineHeight) || 1.75)),
+      fontSize: Math.max(12, Math.min(22, Number(input.fontSize) || 14)),
+      lineHeight: Math.max(1.2, Math.min(2.4, Number(input.lineHeight) || 1.62)),
       letterSpacing: 0,
       textIndent: 0,
       textAlign: 'left'
