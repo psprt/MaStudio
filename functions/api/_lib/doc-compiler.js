@@ -605,7 +605,7 @@ export function compileSemanticBlocks(blocks, opts = {}) {
     const type = String(raw.type || '').toLowerCase();
 
     if (type === 'heading') {
-      const level = Math.max(1, Math.min(3, Number(raw.level) || 2));
+      const level = Math.max(1, Math.min(6, Number(raw.level) || 2));
       const text = String(raw.text ?? raw.content ?? '').trim();
       if (!text) continue;
       const norm = normalizeLatexDelimiters(text, warnings);
@@ -719,11 +719,21 @@ export function computeStats(blocks) {
  * Builds a complete defaultNotebookState()-compatible MaStudio payload from either
  * structured `blocks` or rich `markdown`.
  */
+export function inferTitleFromMarkdown(md) {
+  const s = String(md || '');
+  const m = s.match(/^\s{0,3}#\s+(.+)$/m);
+  if (m && m[1]) {
+    return m[1].replace(/[*_`~$]+/g, '').trim().slice(0, 80);
+  }
+  return '';
+}
+
 export function buildNotebookPayload(input = {}) {
   const warnings = [];
   const lang = input.lang === 'en' ? 'en' : 'zh';
   const fallbackTitle = lang === 'en' ? 'Untitled AI Notebook' : 'AI 笔记本';
-  const title = String(input.title || fallbackTitle).trim().slice(0, 80) || fallbackTitle;
+  const inferred = !input.title && typeof input.markdown === 'string' ? inferTitleFromMarkdown(input.markdown) : '';
+  const title = String(input.title || inferred || fallbackTitle).trim().slice(0, 80) || fallbackTitle;
   const columns = Number(input.columns) === 2 ? 2 : 1;
 
   let semanticBlocks = [];
@@ -1095,7 +1105,12 @@ export function applyCalcPatch(existingPayload, body = {}) {
   if (Array.isArray(body.appendCells) && body.appendCells.length) ops.push({ op: 'append_cells', cells: body.appendCells });
 
   if (ops.length === 0) {
-    return { error: 'No calc patch operations supplied (use operations, appendCells, cells, expressions, sliders, or angleMode).', status: 400 };
+    if (body.title !== undefined) {
+      root.v = 2;
+      root.isDemo = false;
+      return { payload: root, stats: computeCalcStats(root), warnings };
+    }
+    return { error: 'No calc patch operations supplied (use operations, appendCells, cells, expressions, sliders, angleMode, or title).', status: 400 };
   }
 
   for (const step of ops) {
@@ -1156,6 +1171,10 @@ const SHAPE_SHORTHANDS = {
   tri: 'geo_tri',
   parabola: 'geo_parabola',
   hyperbola: 'geo_hyperbola',
+  polygon_dyn: 'geo_polygon_dyn',
+  angle: 'geo_angle',
+  measure: 'geo_measure',
+  locus: 'geo_locus',
   axes: 'geo_axes',
   cube: 'geo3d_cube',
   pyramid: 'geo3d_pyramid',
@@ -1168,7 +1187,8 @@ const SHAPE_SHORTHANDS = {
 
 const VALID_SHAPES = new Set([
   'rect', 'ellipse', 'diamond', 'line', 'arrow',
-  'geo_vector', 'geo_polygon', 'geo_point', 'geo_segment', 'geo_line', 'geo_ray',
+  'geo_vector', 'geo_polygon', 'geo_polygon_dyn', 'geo_angle', 'geo_measure', 'geo_locus',
+  'geo_point', 'geo_segment', 'geo_line', 'geo_ray',
   'geo_perp_bisector', 'geo_angle_bisector', 'geo_perp_line', 'geo_parallel_line',
   'geo_circle', 'geo_tri', 'geo_ellipse', 'geo_hyperbola', 'geo_parabola',
   'geo_tangent_normal', 'geo_pole_polar', 'geo_radical_axis', 'geo_inversion',
@@ -1180,7 +1200,11 @@ const VALID_SHAPES = new Set([
 const DEFAULT_SHAPE_FIELDS = [
   'color', 'width', 'opacity', 'fillColor', 'fillOpacity',
   'text', 'subText', 'fontSize', 'fontWeight', 'sides',
-  'x1', 'y1', 'x2', 'y2', 'gp', 'p1', 'p2', 'pa', 'pb', 'pc', 'r'
+  'x1', 'y1', 'x2', 'y2', 'gp', 'p1', 'p2', 'pa', 'pb', 'pc', 'r',
+  'po', 'pr', 'pp', 'pole', 'c1', 'c2', 'r1', 'r2', 'rInv', 'coeff',
+  'name', 'deps', 'isDerived', 'style', 'label', 'labelMode', 'labelOffset',
+  'pts', 'locusPoints', 'mx', 'my', 'reflex', 'hidden',
+  'funcs', 'xMin', 'xMax', 'yMin', 'yMax', 'showGrid', 'yaw', 'pitch'
 ];
 
 function numOr(v, fallback) {
@@ -1373,6 +1397,7 @@ function compileCanvasGraph(nodes, edges = [], layout = 'flow-lr', warnings = []
       const wrappedLines = Math.max(rawLines, Math.ceil(estW / 180));
       let defW, defH;
       if (kind === 'calc') { defW = 270; defH = 112; }
+      else if (kind === 'table') { defW = 340; defH = 160; }
       else if (kind === 'diamond') { defW = Math.max(200, Math.min(300, Math.round(estW * 1.65 + 56))); defH = Math.max(108, wrappedLines * 24 + 54); }
       else if (kind === 'ellipse') { defW = Math.max(176, Math.min(280, Math.round(estW + 64))); defH = Math.max(72, wrappedLines * 22 + 32); }
       else if (kind === 'sticky' || kind === 'text') { defW = 230; defH = 110; }
@@ -1510,6 +1535,17 @@ function compileCanvasGraph(nodes, edges = [], layout = 'flow-lr', warnings = []
         expr: String(n.expr ?? n.text ?? '').trim(),
         tex: '',
         raw: ''
+      });
+    } else if (kind === 'table') {
+      const headers = Array.isArray(n.headers) ? n.headers.map(h => String(h ?? '')) : ['Col A', 'Col B'];
+      const rows = Array.isArray(n.rows) ? n.rows.map(r => (Array.isArray(r) ? r.map(c => String(c ?? '')) : [String(r ?? '')])) : [];
+      out.push({
+        id: makeCanvasId(idPrefix, out.length),
+        type: 'table',
+        kind: n.tableKind === 'calc' ? 'calc' : 'rich',
+        x, y, w,
+        headers,
+        rows
       });
     } else {
       const shape = ['rect', 'ellipse', 'diamond'].includes(kind) ? kind : 'rect';
@@ -1660,7 +1696,11 @@ export function applyCanvasPatch(existingPayload, body = {}) {
   }
 
   if (ops.length === 0) {
-    return { error: 'No canvas patch operations supplied (use operations, appendElements, elements, nodes/edges, theme, or bgPattern).', status: 400 };
+    if (body.title !== undefined) {
+      root.canvas.isDemo = false;
+      return { payload: root, stats: computeCanvasStats(root), warnings };
+    }
+    return { error: 'No canvas patch operations supplied (use operations, appendElements, elements, nodes/edges, theme, bgPattern, or title).', status: 400 };
   }
 
   for (const step of ops) {
@@ -1694,6 +1734,63 @@ export function applyCanvasPatch(existingPayload, body = {}) {
 
 export const VALID_DOC_MODES = new Set(['notebook', 'calc', 'canvas', 'studio']);
 
+/**
+ * Markdown-first autoStudio compiler: extracts fenced ```calc, ```sliders, and ```canvas blocks
+ * from a single raw Markdown document so AI agents never have to double-escape JSON courseware.
+ */
+export function compileMarkdownAutoStudio(markdown, opts = {}) {
+  const src = String(markdown || '');
+  const lang = opts.lang === 'en' ? 'en' : (/[\u4e00-\u9fff]/.test(src) ? 'zh' : (opts.lang || 'en'));
+  const calcLines = [];
+  let sliders = {};
+  let canvasSpec = null;
+
+  // Extract ```sliders JSON/lines
+  src.replace(/```sliders[^\n]*\n([\s\S]*?)```/gi, (_, body) => {
+    try {
+      const parsed = JSON.parse(body.trim());
+      if (parsed && typeof parsed === 'object') Object.assign(sliders, parsed);
+    } catch (_) {
+      for (const ln of body.split('\n')) {
+        const m = ln.trim().match(/^([a-zA-Z_]\w*)\s*=\s*([+-]?\d+(?:\.\d+)?)$/);
+        if (m) sliders[m[1]] = Number(m[2]);
+      }
+    }
+    return '';
+  });
+
+  // Extract ```calc expressions
+  src.replace(/```calc[^\n]*\n([\s\S]*?)```/gi, (_, body) => {
+    for (const ln of body.split('\n')) {
+      const t = ln.trim();
+      if (t && !t.startsWith('//') && !t.startsWith('#')) calcLines.push(t);
+    }
+    return '';
+  });
+
+  // Extract first ```canvas JSON block and strip raw canvas JSON fences from notebook prose
+  const cleanMd = src.replace(/```canvas[^\n]*\n([\s\S]*?)```/gi, (_, body) => {
+    if (!canvasSpec) {
+      try {
+        const parsed = JSON.parse(body.trim());
+        if (parsed && typeof parsed === 'object') canvasSpec = parsed;
+      } catch (_) {}
+    }
+    return '';
+  }).replace(/```sliders[^\n]*\n[\s\S]*?```/gi, '').trim();
+
+  const title = opts.title || inferTitleFromMarkdown(src) || (lang === 'en' ? 'MaStudio Courseware' : 'MaStudio 课件');
+  return {
+    mode: 'studio',
+    title,
+    lang,
+    activeMode: opts.activeMode || 'notebook',
+    notebook: { markdown: cleanMd, title, lang },
+    calc: { expressions: calcLines, sliders },
+    canvas: canvasSpec || { nodes: [], edges: [] }
+  };
+}
+
 export function buildDocumentPayload(input = {}) {
   const mode = VALID_DOC_MODES.has(input.mode) ? input.mode : 'notebook';
   const lang = input.lang === 'en' ? 'en' : 'zh';
@@ -1708,20 +1805,35 @@ export function buildDocumentPayload(input = {}) {
     return { mode, title: String(input.title || fb).trim().slice(0, 80), ...res };
   }
   if (mode === 'studio') {
+    let eff = input;
+    if ((input.autoStudio || (typeof input.markdown === 'string' && input.markdown.trim())) && !input.notebook) {
+      const hoisted = compileMarkdownAutoStudio(input.markdown || '', { title: input.title, lang, activeMode: input.activeMode });
+      eff = {
+        ...input,
+        title: input.title || hoisted.title,
+        notebook: hoisted.notebook,
+        calc: input.calc && typeof input.calc === 'object' ? input.calc : hoisted.calc,
+        canvas: input.canvas && typeof input.canvas === 'object' ? input.canvas : hoisted.canvas
+      };
+    }
     const warnings = [];
     const fb = lang === 'en' ? 'AI MaStudio Workspace' : 'AI 工作区';
-    const title = String(input.title || fb).trim().slice(0, 80);
-    const nbRes = buildNotebookPayload(input.notebook && typeof input.notebook === 'object' ? { lang, title, ...input.notebook } : { lang, title });
-    const calcRes = buildCalcPayload(input.calc && typeof input.calc === 'object' ? input.calc : {});
-    const cvRes = buildCanvasPayload(input.canvas && typeof input.canvas === 'object' ? input.canvas : {});
+    const inferredT = !eff.title && typeof eff.notebook === 'string' ? inferTitleFromMarkdown(eff.notebook) : (!eff.title && eff.notebook && typeof eff.notebook.markdown === 'string' ? inferTitleFromMarkdown(eff.notebook.markdown) : '');
+    const title = String(eff.title || inferredT || fb).trim().slice(0, 80);
+    const nbInput = typeof eff.notebook === 'string'
+      ? { lang, title, markdown: eff.notebook }
+      : (eff.notebook && typeof eff.notebook === 'object' ? { lang, title, ...eff.notebook } : { lang, title });
+    const nbRes = buildNotebookPayload(nbInput);
+    const calcRes = buildCalcPayload(eff.calc && typeof eff.calc === 'object' ? eff.calc : {});
+    const cvRes = buildCanvasPayload(eff.canvas && typeof eff.canvas === 'object' ? eff.canvas : {});
     warnings.push(...nbRes.warnings, ...calcRes.warnings, ...cvRes.warnings);
 
     const allowedActive = new Set(['calc', 'notebook', 'canvas']);
-    let activeMode = allowedActive.has(input.activeMode) ? input.activeMode : '';
+    let activeMode = allowedActive.has(eff.activeMode) ? eff.activeMode : '';
     if (!activeMode) {
-      if (input.calc) activeMode = 'calc';
-      else if (input.notebook) activeMode = 'notebook';
-      else if (input.canvas) activeMode = 'canvas';
+      if (eff.calc) activeMode = 'calc';
+      else if (eff.notebook) activeMode = 'notebook';
+      else if (eff.canvas) activeMode = 'canvas';
       else activeMode = 'calc';
     }
     const payload = {

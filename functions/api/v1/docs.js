@@ -39,24 +39,56 @@ function hasModeContent(mode, body) {
   }
   if (mode === 'studio') {
     return Boolean(
-      (body.notebook && typeof body.notebook === 'object') ||
+      (body.notebook && (typeof body.notebook === 'object' || typeof body.notebook === 'string')) ||
       (body.calc && typeof body.calc === 'object') ||
-      (body.canvas && typeof body.canvas === 'object')
+      (body.canvas && typeof body.canvas === 'object') ||
+      (typeof body.markdown === 'string' && body.markdown.trim().length > 0)
     );
   }
   return Boolean(body.markdown || (Array.isArray(body.blocks) && body.blocks.length > 0));
+}
+
+function detectMode(body) {
+  const rawMode = body.mode ? String(body.mode).toLowerCase() : 'auto';
+  if (rawMode !== 'auto') return rawMode;
+  const hasNb = Boolean(body.notebook || (Array.isArray(body.blocks) && body.blocks.length > 0) || (typeof body.markdown === 'string' && body.markdown.trim()));
+  const hasCalc = Boolean(body.calc || (Array.isArray(body.cells) && body.cells.length > 0) || (Array.isArray(body.expressions) && body.expressions.length > 0));
+  const hasCanvas = Boolean(body.canvas || (Array.isArray(body.elements) && body.elements.length > 0) || (Array.isArray(body.nodes) && body.nodes.length > 0));
+  if (body.autoStudio || ((hasNb && hasCalc) || (hasNb && hasCanvas) || (hasCalc && hasCanvas))) return 'studio';
+  if (hasCanvas && !hasNb && !hasCalc) return 'canvas';
+  if (hasCalc && !hasNb && !hasCanvas) return 'calc';
+  return 'notebook';
 }
 
 export async function onRequestPost({ request, env }) {
   const auth = checkApiAuth(request, env);
   if (!auth.ok) return apiJson({ error: auth.error }, 401);
 
-  const body = await readJsonBody(request);
+  const reqUrl = new URL(request.url);
+  const ct = String(request.headers.get('content-type') || '').toLowerCase();
+  let body = null;
+  if (ct.includes('text/markdown') || ct.includes('text/plain')) {
+    const rawText = await request.text();
+    if (!rawText || !rawText.trim()) return apiJson({ error: 'Empty markdown/text body' }, 400);
+    const qMode = reqUrl.searchParams.get('mode') || (reqUrl.searchParams.get('autoStudio') === 'true' ? 'studio' : 'auto');
+    body = {
+      markdown: rawText,
+      mode: qMode,
+      title: reqUrl.searchParams.get('title') || undefined,
+      inviteCode: reqUrl.searchParams.get('inviteCode') || undefined,
+      lang: reqUrl.searchParams.get('lang') || undefined,
+      accessMode: reqUrl.searchParams.get('accessMode') || undefined,
+      dryRun: reqUrl.searchParams.get('dryRun') === 'true',
+      autoStudio: reqUrl.searchParams.get('autoStudio') === 'true' || qMode === 'studio'
+    };
+  } else {
+    body = await readJsonBody(request);
+  }
   if (!body) return apiJson({ error: 'Invalid JSON body' }, 400);
 
-  const mode = body.mode ? String(body.mode).toLowerCase() : 'notebook';
+  const mode = body.mode ? (String(body.mode).toLowerCase() === 'auto' ? detectMode(body) : String(body.mode).toLowerCase()) : detectMode(body);
   if (!VALID_DOC_MODES.has(mode)) {
-    return apiJson({ error: 'Invalid mode. Expected one of: notebook, calc, canvas, studio.' }, 400);
+    return apiJson({ error: 'Invalid mode. Expected one of: auto, notebook, calc, canvas, studio.' }, 400);
   }
 
   if (!hasModeContent(mode, body)) {
@@ -64,7 +96,7 @@ export async function onRequestPost({ request, env }) {
       notebook: 'Provide "markdown" (string) or "blocks" (non-empty array).',
       calc: 'Provide "cells", "expressions", or "markdown".',
       canvas: 'Provide "elements" or auto-layout "nodes" (+ optional "edges").',
-      studio: 'Provide at least one of "notebook", "calc", or "canvas".'
+      studio: 'Provide at least one of "notebook", "calc", "canvas", or "markdown".'
     };
     return apiJson({ error: hints[mode] }, 400);
   }
@@ -114,6 +146,7 @@ export async function onRequestPost({ request, env }) {
   ).bind(roomId, ownerClientId, ownerNick, title, compiled.mode, accessMode, payloadJson, now, now).run();
 
   let invited = null;
+  const warnings = Array.isArray(compiled.warnings) ? compiled.warnings.slice() : [];
   if (body.inviteCode) {
     const code = normalizeCode(body.inviteCode);
     if (isValidDeviceCode(code)) {
@@ -125,6 +158,8 @@ export async function onRequestPost({ request, env }) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
       ).bind(inviteId, roomId, title, compiled.mode, ownerClientId, ownerNick, code, invitePerm, note, now).run();
       invited = { id: inviteId, code, permission: invitePerm };
+    } else {
+      warnings.push({ code: 'invalid_invite_code', message: `inviteCode "${String(body.inviteCode)}" ignored (expected format e.g. XXXX-XXXX).` });
     }
   }
 
@@ -142,13 +177,14 @@ export async function onRequestPost({ request, env }) {
       accessMode,
       version: 1,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
+      ...(accessMode === 'invite_only' && !identity.clientId ? { ownerClientId } : {})
     },
     url,
     shareUrl,
     apiUrl,
     stats: compiled.stats,
-    warnings: compiled.warnings,
+    warnings,
     invited
   }, 201);
 }

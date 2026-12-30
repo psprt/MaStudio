@@ -4,10 +4,16 @@ MaStudio (https://mastudio.pages.dev/) unifies 3 STEM modes: **Notebook (`notebo
 
 > **Gemini Web / URL-free Tip**: Paste this entire guide once into a custom **Gemini Gem** system prompt so it can generate valid MaStudio JSON without fetching any URL.
 
+## Quickest 1-Call & 1-URL Integration
+
+- **Remote Streamable HTTP MCP (Zero Install)**: Connect any cloud/desktop MCP client directly to **`https://mastudio.pages.dev/api/v1/mcp`**! Exposes `mastudio_publish` (1-call Markdown-first), `mastudio_append` (auto-versioned), all legacy 7 tools, and 6 bilingual courseware MCP Prompts.
+- **Raw Markdown REST (Zero JSON Escaping)**: `POST /api/v1/docs` with `Content-Type: text/markdown` and optional `?mode=auto&autoStudio=true&inviteCode=XXXX`. Automatically infers title from `# Heading`, hoists ```` ```calc ```` / ```` ```sliders ```` / ```` ```canvas ```` blocks into a 3-mode **Studio** pack!
+
 ## Endpoints
 
+- `POST /api/v1/mcp` — Remote Streamable HTTP MCP server (JSON-RPC 2.0)
 - `GET  /api/v1/schema` — Full machine-readable JSON schema & examples
-- `POST /api/v1/docs` — Create room for `mode: "notebook" | "calc" | "canvas" | "studio"` (`dryRun: true` validates without saving; `inviteCode` sends to a 6-char Collab Code inbox)
+- `POST /api/v1/docs` — Create room (`mode: "auto" | "notebook" | "calc" | "canvas" | "studio"`, accepts JSON **or** raw `text/markdown`)
 - `GET  /api/v1/docs/:roomId` — Read clean semantic content & `version`
 - `PATCH /api/v1/docs/:roomId` — Incremental updates with `baseVersion` / `If-Match` optimistic locking
 
@@ -59,7 +65,7 @@ If `MASTUDIO_API_KEY` is set, pass `Authorization: Bearer <key>` or `X-API-Key: 
 
 ### 3. Canvas (`mode: "canvas"`)
 - Themes: `auto | paper | blueprint | chalkboard | minimal`; `bgPattern`: `dot | grid | ruled | blank`.
-- Auto-layout `nodes` (`kind`: `rect | ellipse | diamond | sticky | text | calc`) + `edges` (`style`: `arrow | line`).
+- Auto-layout `nodes` (`kind`: `rect | ellipse | diamond | sticky | text | calc | table`) + `edges` (`style`: `arrow | line`). Omit `theme` / `bgPattern` so the user's own board background is preserved!
 - Explicit `elements` also supported (`sticky`, `text`, `calc`, `table`, `stroke`, `rect`, `ellipse`, `diamond`, `line`, `arrow`, `label`, `vector`, `polygon`, `point`, `axes`, `cube`, `sphere`, `cylinder`, `cone`, `pyramid`, `prism`).
 
 ```json
