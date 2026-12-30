@@ -158,6 +158,25 @@ function renderInlineSafe(rawText) {
         }
       }
     }
+    // Bare mhchem chemistry/unit macros \ce{...} and \pu{...}
+    if (ch === '\\' && (src.startsWith('\\ce{', i) || src.startsWith('\\pu{', i))) {
+      let depth = 0;
+      let endPos = -1;
+      for (let k = i + 3; k < src.length; k++) {
+        if (src[k] === '\\' && k + 1 < src.length) { k++; continue; }
+        if (src[k] === '{') depth++;
+        else if (src[k] === '}') {
+          depth--;
+          if (depth === 0) { endPos = k + 1; break; }
+        }
+      }
+      if (endPos !== -1) {
+        savedMath.push(`$${src.slice(i, endPos)}$`);
+        work += `\uE000M${savedMath.length - 1}\uE001`;
+        i = endPos;
+        continue;
+      }
+    }
     // Display math $$...$$
     if (ch === '$' && src[i + 1] === '$') {
       let j = i + 2;
