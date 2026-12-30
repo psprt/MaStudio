@@ -72,13 +72,25 @@ export async function onRequestGet({ request }) {
     casCheatsheet: [
       'diff(exp(-0.2*t)*cos(2*t), t)',
       'integrate(x^2 * sin(x), x)',
-      'integrate(exp(-x^2), x, -1, 1)',
       'taylor(exp(-x^2), x, 0, 6)',
       'limit(sin(x)/x, x, 0)',
       'rref([[1,2,3],[4,5,6]])',
       'eigenvals([[2,1],[1,2]])',
+      'kinematics("v0=0, a=9.8, t=3")',
+      'rlc(100, 0.1, 10e-6, 159)',
+      'dampedSHM(1, 0.8, 16, 1, 0)',
+      'balance("KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2")',
+      'pH(0.1, 1.8e-5)',
+      'gibbs(-92.2, -198.7, 298.15)',
+      'equilibrium(100 - 2*Q, 20 + 2*Q, 10)',
+      'islm(200, 0.8, 300, 20, 250, 200, 1000, 0.5, 50)',
+      'nashEq([[3,0],[5,1]], [[3,5],[0,1]])',
       'pv(0.05/12, 60, -2000)',
-      'npv(0.08, [-1000, 350, 450, 500])'
+      'npv(0.08, [-1000, 350, 450, 500])',
+      'irr([-1000, 400, 450, 500])',
+      'dupont(120, 1000, 800, 400)',
+      'wacc(600, 400, 0.12, 0.06, 0.25)',
+      'blackScholes(100, 100, 1, 0.05, 0.2)'
     ],
     layoutGuidelines: [
       'Use `$...$` for inline LaTeX and `$$...$$` for display equations (\\(...\\) and \\[...\\] are auto-normalized).',

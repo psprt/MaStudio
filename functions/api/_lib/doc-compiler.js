@@ -102,51 +102,175 @@ function sanitizeHttpUrl(raw) {
 }
 
 /**
- * Renders inline Markdown safely (all HTML escaped first) while preserving $...$ and $$...$$ intact.
+ * Renders inline Markdown safely (all HTML escaped first) while preserving $...$, $$...$$,
+ * bare \begin{env}...\end{env} math, escaped \$ currency, and inline code intact.
  */
+const DOC_MATH_ENV_RE = /^\\begin\{(align\*?|aligned|equation\*?|gather\*?|multline\*?|cases|dcases|pmatrix|bmatrix|Bmatrix|vmatrix|Vmatrix|matrix|array|split)\}/;
+function looksLikeCurrencySpan(inner, nextCh) {
+  if (!inner || !inner.trim()) return true;
+  if (/^\d/.test(inner) && /\d/.test(nextCh)) return true;
+  const hasMathSyntax = /\\|[\^_{}=<>+\-*/()[\]|~∈≤≥≠→∞∑∫∏√±×÷∂∇α-ωΑ-Ω]/.test(inner);
+  if (hasMathSyntax) return false;
+  if (/^\s+\d/.test(inner)) return true;
+  if (/^\d[\d.,]*\s+[A-Za-z\u4e00-\u9fff]/.test(inner.trim())) return true;
+  const words = inner.trim().split(/\s+/);
+  if (words.length >= 3 && words.every(w => /^[A-Za-z\u4e00-\u9fff,.;:!?'"]+$/.test(w))) return true;
+  return false;
+}
+
 function renderInlineSafe(rawText) {
+  const src = String(rawText ?? '');
   const savedMath = [];
   const savedCode = [];
   let work = '';
-  const codeRe = /`([^`\n]+?)`/g;
-  let last = 0;
-  let m;
-  const protectMath = (chunk) => {
-    let out = '';
-    const mathRe = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
-    let ml = 0;
-    let mm;
-    while ((mm = mathRe.exec(chunk)) !== null) {
-      out += chunk.slice(ml, mm.index);
-      savedMath.push(mm[0]);
-      out += `\uE000M${savedMath.length - 1}\uE001`;
-      ml = mathRe.lastIndex;
+  for (let i = 0; i < src.length; ) {
+    const ch = src[i];
+    // Inline code span (protects $ and markdown inside code)
+    if (ch === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== '`' && src[j] !== '\n') j++;
+      if (j < src.length && src[j] === '`' && j > i + 1) {
+        savedCode.push(src.slice(i + 1, j));
+        work += `\uE000K${savedCode.length - 1}\uE001`;
+        i = j + 1;
+        continue;
+      }
+      work += ch; i++; continue;
     }
-    out += chunk.slice(ml);
-    return out;
-  };
-  while ((m = codeRe.exec(rawText)) !== null) {
-    if (m.index > last) work += protectMath(rawText.slice(last, m.index));
-    savedCode.push(m[1]);
-    work += `\uE000K${savedCode.length - 1}\uE001`;
-    last = codeRe.lastIndex;
+    // Escaped \$ (accounting/economics currency)
+    if (ch === '\\' && src[i + 1] === '$') {
+      savedCode.push('$'); // preserve as literal escaped dollar (not re-parsed by KaTeX)
+      work += `\uE000D${savedCode.length - 1}\uE001`;
+      i += 2;
+      continue;
+    }
+    // Bare LaTeX display environments \begin{align*}...\end{align*}
+    if (ch === '\\' && src.startsWith('\\begin{', i)) {
+      const envM = src.slice(i).match(DOC_MATH_ENV_RE);
+      if (envM) {
+        const endTag = `\\end{${envM[1]}}`;
+        const endIdx = src.indexOf(endTag, i + envM[0].length);
+        if (endIdx !== -1) {
+          savedMath.push(src.slice(i, endIdx + endTag.length));
+          work += `\uE000M${savedMath.length - 1}\uE001`;
+          i = endIdx + endTag.length;
+          continue;
+        }
+      }
+    }
+    // Display math $$...$$
+    if (ch === '$' && src[i + 1] === '$') {
+      let j = i + 2;
+      let found = -1;
+      while (j < src.length - 1) {
+        if (src[j] === '\\' && src[j + 1] === '$') { j += 2; continue; }
+        if (src[j] === '$' && src[j + 1] === '$') { found = j; break; }
+        j++;
+      }
+      if (found !== -1 && src.slice(i + 2, found).trim()) {
+        savedMath.push(src.slice(i, found + 2));
+        work += `\uE000M${savedMath.length - 1}\uE001`;
+        i = found + 2;
+        continue;
+      }
+      work += '$$'; i += 2; continue;
+    }
+    // Inline math $...$
+    if (ch === '$') {
+      let j = i + 1;
+      let found = -1;
+      while (j < src.length && src[j] !== '\n') {
+        if (src[j] === '\\' && j + 1 < src.length && src[j + 1] === '$') { j += 2; continue; }
+        if (src[j] === '$') { found = j; break; }
+        j++;
+      }
+      if (found > i + 1) {
+        const inner = src.slice(i + 1, found);
+        const nextCh = src[found + 1] || '';
+        if (!looksLikeCurrencySpan(inner, nextCh) && inner.trim()) {
+          savedMath.push(`$${inner.trim()}$`);
+          work += `\uE000M${savedMath.length - 1}\uE001`;
+          i = found + 1;
+          continue;
+        }
+      }
+      work += '$'; i++; continue;
+    }
+    work += ch; i++;
   }
-  if (last < rawText.length) work += protectMath(rawText.slice(last));
 
   let out = escapeHtml(work);
+  out = out.replace(/!\[([^\]]*?)\]\(([^)\s]+)\)/g, (_, alt, url) => {
+    const safeUrl = sanitizeHttpUrl(decodeEntities(url));
+    if (!safeUrl) return alt;
+    return `<img src="${escapeHtml(safeUrl)}" alt="${alt}" style="max-width:100%;height:auto;border-radius:6px;" />`;
+  });
   out = out.replace(/\[([^\]]+?)\]\(([^)\s]+)\)/g, (_, label, url) => {
     const safeUrl = sanitizeHttpUrl(decodeEntities(url));
     if (!safeUrl) return `${label}`;
     return `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   });
+  out = out.replace(/&lt;(https?:\/\/[^\s<>]+)&gt;/g, (_, url) => {
+    const safeUrl = sanitizeHttpUrl(decodeEntities(url));
+    if (!safeUrl) return `&lt;${url}&gt;`;
+    return `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safeUrl)}</a>`;
+  });
   out = out
+    .replace(/\*\*\*([^*]+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__([^_\n]+?)__/g, '<strong>$1</strong>')
     .replace(/\*([^*]+?)\*/g, '<em>$1</em>')
-    .replace(/~~([^~]+?)~~/g, '<del>$1</del>');
+    .replace(/(?<![A-Za-z0-9])_([^_\s][^_\n]*?)_(?![A-Za-z0-9])/g, '<em>$1</em>')
+    .replace(/~~([^~]+?)~~/g, '<del>$1</del>')
+    .replace(/==([^=\n]+?)==/g, '<mark>$1</mark>');
 
-  out = out.replace(/\uE000K(\d+)\uE001/g, (_, i) => `<code>${escapeHtml(savedCode[Number(i)] || '')}</code>`);
-  out = out.replace(/\uE000M(\d+)\uE001/g, (_, i) => escapeHtml(savedMath[Number(i)] || ''));
+  out = out.replace(/\uE000K(\d+)\uE001/g, (_, idx) => `<code>${escapeHtml(savedCode[Number(idx)] || '')}</code>`);
+  out = out.replace(/\uE000D(\d+)\uE001/g, () => '<span>$</span>');
+  out = out.replace(/\uE000M(\d+)\uE001/g, (_, idx) => escapeHtml(savedMath[Number(idx)] || ''));
   return out;
+}
+
+function renderListBlock(listLines) {
+  const root = { children: [] };
+  const stack = [{ indent: -1, node: root }];
+  for (const raw of listLines) {
+    const m = raw.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+    if (!m) continue;
+    const indent = m[1].replace(/\t/g, '  ').length;
+    const ordered = /^\d+\.$/.test(m[2]);
+    let content = m[3];
+    let taskAttr = '';
+    const tm = content.match(/^\[([ xX])\]\s+(.*)$/);
+    if (tm && !ordered) {
+      const checked = tm[1].toLowerCase() === 'x';
+      taskAttr = ` class="nb-task-item"`;
+      content = `<input type="checkbox"${checked ? ' checked' : ''} disabled /> ${renderInlineSafe(tm[2])}`;
+    } else {
+      content = renderInlineSafe(content);
+    }
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
+    const parent = stack[stack.length - 1].node;
+    const item = { ordered, taskAttr, content, children: [] };
+    parent.children.push(item);
+    stack.push({ indent, node: item });
+  }
+  const serialize = (items) => {
+    if (!items.length) return '';
+    let out = '';
+    let i = 0;
+    while (i < items.length) {
+      const tag = items[i].ordered ? 'ol' : 'ul';
+      const group = [];
+      while (i < items.length && items[i].ordered === (tag === 'ol')) {
+        const it = items[i];
+        group.push(`<li${it.taskAttr}>${it.content}${serialize(it.children)}</li>`);
+        i++;
+      }
+      out += `<${tag}>${group.join('')}</${tag}>`;
+    }
+    return out;
+  };
+  return serialize(root.children);
 }
 
 /**
@@ -179,6 +303,13 @@ export function markdownToSafeHtml(md, warnings = []) {
       continue;
     }
 
+    // Horizontal rule inside callout/markdown blocks
+    if (/^(?:\*{3,}|_{3,}|-{3,})$/.test(trimmed)) {
+      html.push('<hr>');
+      i++;
+      continue;
+    }
+
     // Standalone display math block $$ ... $$
     if (trimmed.startsWith('$$')) {
       if (trimmed.endsWith('$$') && trimmed.length > 4) {
@@ -197,8 +328,28 @@ export function markdownToSafeHtml(md, warnings = []) {
       continue;
     }
 
-    // Headings
-    const hm = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    // Standalone bare LaTeX environment \begin{align*}...\end{align*}
+    const envStart = trimmed.match(DOC_MATH_ENV_RE);
+    if (envStart) {
+      const endTag = `\\end{${envStart[1]}}`;
+      if (trimmed.includes(endTag)) {
+        html.push(escapeHtml(trimmed));
+        i++;
+        continue;
+      }
+      const mathLines = [raw];
+      i++;
+      while (i < lines.length) {
+        mathLines.push(lines[i]);
+        if (lines[i].includes(endTag)) { i++; break; }
+        i++;
+      }
+      html.push(escapeHtml(mathLines.join('\n')));
+      continue;
+    }
+
+    // Headings H1-H6
+    const hm = trimmed.match(/^(#{1,6})\s+(.+)$/);
     if (hm) {
       const lvl = hm[1].length;
       html.push(`<h${lvl}>${renderInlineSafe(hm[2])}</h${lvl}>`);
@@ -206,44 +357,34 @@ export function markdownToSafeHtml(md, warnings = []) {
       continue;
     }
 
-    // Blockquote
+    // Blockquote (recursive for nested lists / display math / headings)
     if (/^>\s?/.test(trimmed)) {
       const qLines = [];
       while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
         qLines.push(lines[i].trim().replace(/^>\s?/, ''));
         i++;
       }
-      html.push(`<blockquote>${renderInlineSafe(qLines.join('\n')).replace(/\n/g, '<br>')}</blockquote>`);
+      html.push(`<blockquote>${markdownToSafeHtml(qLines.join('\n'), warnings)}</blockquote>`);
       continue;
     }
 
-    // Unordered list
-    if (/^[-*]\s+/.test(trimmed)) {
-      const items = [];
-      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
-        items.push(`<li>${renderInlineSafe(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`);
+    // Nested ordered/unordered/task lists
+    if (/^(\s*)([-*+]|\d+\.)\s+/.test(raw)) {
+      const listLines = [];
+      while (i < lines.length && /^(\s*)([-*+]|\d+\.)\s+/.test(lines[i])) {
+        listLines.push(lines[i]);
         i++;
       }
-      html.push(`<ul>${items.join('')}</ul>`);
-      continue;
-    }
-
-    // Ordered list
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        items.push(`<li>${renderInlineSafe(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`);
-        i++;
-      }
-      html.push(`<ol>${items.join('')}</ol>`);
+      html.push(renderListBlock(listLines));
       continue;
     }
 
     // Paragraph (gather until blank line or block boundary)
     const pLines = [];
     while (i < lines.length) {
-      const t = lines[i].trim();
-      if (!t || t.startsWith('```') || t.startsWith('$$') || /^#{1,3}\s+/.test(t) || /^>\s?/.test(t) || /^[-*]\s+/.test(t) || /^\d+\.\s+/.test(t)) {
+      const lr = lines[i];
+      const t = lr.trim();
+      if (!t || t.startsWith('```') || t.startsWith('$$') || DOC_MATH_ENV_RE.test(t) || /^(?:\*{3,}|_{3,}|-{3,})$/.test(t) || /^#{1,6}\s+/.test(t) || /^>\s?/.test(t) || /^(\s*)([-*+]|\d+\.)\s+/.test(lr)) {
         break;
       }
       pLines.push(t);
@@ -260,8 +401,44 @@ export function markdownToSafeHtml(md, warnings = []) {
 function splitTableRow(line) {
   let s = line.trim();
   if (s.startsWith('|')) s = s.slice(1);
-  if (s.endsWith('|')) s = s.slice(0, -1);
-  return s.split('|').map(c => c.trim());
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+  const cells = [];
+  let cur = '';
+  let inCode = false;
+  let mathMode = null; // null | '$' | '$$' | '\\(' | '\\['
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length) {
+      const nxt = s[i + 1];
+      if (nxt === '|' && !mathMode && !inCode) { cur += '|'; i++; continue; }
+      if (!inCode && mathMode === null && nxt === '(') { mathMode = '\\('; cur += '\\('; i++; continue; }
+      if (!inCode && mathMode === null && nxt === '[') { mathMode = '\\['; cur += '\\['; i++; continue; }
+      if (mathMode === '\\(' && nxt === ')') { mathMode = null; cur += '\\)'; i++; continue; }
+      if (mathMode === '\\[' && nxt === ']') { mathMode = null; cur += '\\]'; i++; continue; }
+      cur += ch + nxt; i++; continue;
+    }
+    if (ch === '`' && !mathMode) { inCode = !inCode; cur += ch; continue; }
+    if (!inCode) {
+      if (ch === '$' && s[i + 1] === '$') {
+        if (mathMode === '$$') mathMode = null;
+        else if (mathMode === null) mathMode = '$$';
+        cur += '$$'; i++; continue;
+      }
+      if (ch === '$') {
+        if (mathMode === '$') mathMode = null;
+        else if (mathMode === null) mathMode = '$';
+        cur += '$'; continue;
+      }
+    }
+    if (ch === '|' && !inCode && !mathMode) {
+      cells.push(cur.trim());
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  cells.push(cur.trim());
+  return cells;
 }
 
 function isTableSeparator(line) {
@@ -272,17 +449,27 @@ function isTableSeparator(line) {
 }
 
 const VALID_CALLOUTS = new Set(['theorem', 'proof', 'note', 'key']);
-const DEFAULT_CALLOUT_TITLES = {
-  theorem: '定理 Theorem',
-  proof: '证明 Proof',
-  note: '注释 Note',
-  key: '要点 Key Idea'
+const DEFAULT_CALLOUT_TITLES_ZH = {
+  theorem: '定理',
+  proof: '证明',
+  note: '注释',
+  key: '要点'
 };
+const DEFAULT_CALLOUT_TITLES_EN = {
+  theorem: 'Theorem',
+  proof: 'Proof',
+  note: 'Note',
+  key: 'Key Idea'
+};
+function defaultCalloutTitle(variant, lang) {
+  const map = lang === 'en' ? DEFAULT_CALLOUT_TITLES_EN : DEFAULT_CALLOUT_TITLES_ZH;
+  return map[variant] || map.note;
+}
 
 /**
  * Parses rich MaStudio Markdown into semantic blocks suitable for compileSemanticBlocks().
  */
-export function parseMarkdownToSemanticBlocks(markdown, warnings = []) {
+export function parseMarkdownToSemanticBlocks(markdown, warnings = [], lang = 'zh') {
   const normalized = normalizeLatexDelimiters(String(markdown ?? '').replace(/\r\n/g, '\n'), warnings);
   const lines = normalized.split('\n');
   const blocks = [];
@@ -357,7 +544,7 @@ export function parseMarkdownToSemanticBlocks(markdown, warnings = []) {
     if (calloutMatch) {
       flushText();
       const variant = calloutMatch[1].toLowerCase();
-      const title = calloutMatch[2].trim() || DEFAULT_CALLOUT_TITLES[variant];
+      const title = calloutMatch[2].trim() || defaultCalloutTitle(variant, lang);
       const bodyLines = [];
       i++;
       while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
@@ -448,7 +635,7 @@ export function compileSemanticBlocks(blocks, opts = {}) {
     } else if (type === 'callout') {
       const v = String(raw.variant || 'note').toLowerCase();
       const variant = VALID_CALLOUTS.has(v) ? v : 'note';
-      const title = String(raw.title || DEFAULT_CALLOUT_TITLES[variant]).trim().slice(0, 80);
+      const title = String(raw.title || defaultCalloutTitle(variant, opts.lang)).trim().slice(0, 80);
       const src = raw.content ?? raw.markdown ?? raw.text ?? '';
       out.push({
         id,
@@ -534,19 +721,21 @@ export function computeStats(blocks) {
  */
 export function buildNotebookPayload(input = {}) {
   const warnings = [];
-  const title = String(input.title || 'Untitled AI Notebook').trim().slice(0, 80) || 'Untitled AI Notebook';
+  const lang = input.lang === 'en' ? 'en' : 'zh';
+  const fallbackTitle = lang === 'en' ? 'Untitled AI Notebook' : 'AI 笔记本';
+  const title = String(input.title || fallbackTitle).trim().slice(0, 80) || fallbackTitle;
   const columns = Number(input.columns) === 2 ? 2 : 1;
 
   let semanticBlocks = [];
   if (Array.isArray(input.blocks) && input.blocks.length > 0) {
     semanticBlocks = input.blocks;
   } else if (typeof input.markdown === 'string' && input.markdown.trim()) {
-    semanticBlocks = parseMarkdownToSemanticBlocks(input.markdown, warnings);
+    semanticBlocks = parseMarkdownToSemanticBlocks(input.markdown, warnings, lang);
   } else {
     semanticBlocks = [{ type: 'markdown', content: '' }];
   }
 
-  const compiled = compileSemanticBlocks(semanticBlocks, { warnings });
+  const compiled = compileSemanticBlocks(semanticBlocks, { warnings, lang });
   const finalBlocks = compiled.blocks.length ? compiled.blocks : [{ id: makeBlockId('nb_ai', 0), type: 'text', html: '<p><br></p>' }];
 
   const payload = {
@@ -1117,95 +1306,236 @@ function compileCanvasElements(rawElements, warnings = [], startIdx = 0) {
   return out;
 }
 
+const CANVAS_TEX_MAP = {
+  '\\Delta': 'Δ', '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\delta': 'δ',
+  '\\epsilon': 'ε', '\\varepsilon': 'ε', '\\zeta': 'ζ', '\\eta': 'η', '\\theta': 'θ',
+  '\\lambda': 'λ', '\\mu': 'μ', '\\nu': 'ν', '\\pi': 'π', '\\rho': 'ρ',
+  '\\sigma': 'σ', '\\tau': 'τ', '\\phi': 'φ', '\\omega': 'ω', '\\Omega': 'Ω',
+  '\\Sigma': 'Σ', '\\Pi': 'Π', '\\Phi': 'Φ', '\\Lambda': 'Λ',
+  '\\le': '≤', '\\leq': '≤', '\\ge': '≥', '\\geq': '≥', '\\neq': '≠', '\\ne': '≠',
+  '\\approx': '≈', '\\equiv': '≡', '\\pm': '±', '\\times': '×', '\\cdot': '·',
+  '\\div': '÷', '\\to': '→', '\\rightarrow': '→', '\\Rightarrow': '⇒',
+  '\\leftarrow': '←', '\\leftrightarrow': '↔', '\\infty': '∞', '\\partial': '∂',
+  '\\nabla': '∇', '\\sum': 'Σ', '\\int': '∫', '\\sqrt': '√', '\\in': '∈', '\\forall': '∀',
+  '\\degree': '°', '\\circ': '°'
+};
+
+const SUB_MAP = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', 'n': 'ₙ', 'i': 'ᵢ', 't': 'ₜ' };
+const SUP_MAP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', 'n': 'ⁿ' };
+
+function prettifyCanvasLabel(raw) {
+  let s = String(raw ?? '').trim();
+  if (!s) return '';
+  s = s.replace(/\$\$([\s\S]*?)\$\$/g, '$1').replace(/\$([^$]+)\$/g, '$1').replace(/\\\(([^)]+)\\\)/g, '$1');
+  s = s.replace(/\\ce\{([^}]+)\}/g, '$1').replace(/\\pu\{([^}]+)\}/g, '$1');
+  s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^}]+)\}/g, '$1');
+  s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2');
+  s = s.replace(/\\[a-zA-Z]+/g, (cmd) => CANVAS_TEX_MAP[cmd] ?? cmd.slice(1));
+  s = s.replace(/_\{?([0-9nit])\}?/g, (_, c) => SUB_MAP[c] || `_${c}`);
+  s = s.replace(/\^\{?([0-9+\-n])\}?/g, (_, c) => SUP_MAP[c] || `^${c}`);
+  return s.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function estimateVisualWidth(str, fontSize = 15) {
+  let w = 0;
+  for (const ch of String(str || '')) {
+    w += /[\u2e80-\u9fff\uff00-\uffef]/.test(ch) ? fontSize * 1.02 : fontSize * 0.56;
+  }
+  return w;
+}
+
+const FLOW_KIND_COLORS = {
+  rect: '#60a5fa',
+  diamond: '#f59e0b',
+  ellipse: '#34d399'
+};
+
 /**
- * Auto-layouts high-level `nodes` + `edges` into native MaStudio canvas elements
- * so AI callers do not need to guess pixel coordinates.
+ * Auto-layouts high-level `nodes` + `edges` into crisp, centerline-aligned MaStudio canvas
+ * elements using topological DAG layering so AI callers never guess pixel coordinates.
  */
 function compileCanvasGraph(nodes, edges = [], layout = 'flow-lr', warnings = []) {
   const out = [];
   if (!Array.isArray(nodes) || nodes.length === 0) return out;
   const idPrefix = `cv_g_${Date.now()}`;
-  const boxMap = new Map();
   const mode = ['flow-lr', 'flow-tb', 'grid'].includes(String(layout)) ? String(layout) : 'flow-lr';
+  const safeEdges = Array.isArray(edges) ? edges.filter(e => e && typeof e === 'object') : [];
 
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i];
-    if (!n || typeof n !== 'object') continue;
-    const nodeId = String(n.id || `n${i + 1}`);
-    const kind = String(n.kind || 'rect').toLowerCase();
-    const w = Math.max(120, numOr(n.w, kind === 'calc' ? 260 : 210));
-    const h = Math.max(60, numOr(n.h, kind === 'diamond' ? 110 : 96));
+  const nodeInfos = nodes
+    .filter(n => n && typeof n === 'object')
+    .map((n, i) => {
+      const nodeId = String(n.id || `n${i + 1}`);
+      const kind = String(n.kind || 'rect').toLowerCase();
+      const text = prettifyCanvasLabel(n.text ?? n.title ?? '');
+      const subText = n.subText ? prettifyCanvasLabel(n.subText) : '';
+      const estW = Math.max(estimateVisualWidth(text, 15), subText ? estimateVisualWidth(subText, 12) : 0);
+      const rawLines = text ? text.split('\n').length : 1;
+      const wrappedLines = Math.max(rawLines, Math.ceil(estW / 180));
+      let defW, defH;
+      if (kind === 'calc') { defW = 270; defH = 112; }
+      else if (kind === 'diamond') { defW = Math.max(200, Math.min(300, Math.round(estW * 1.65 + 56))); defH = Math.max(108, wrappedLines * 24 + 54); }
+      else if (kind === 'ellipse') { defW = Math.max(176, Math.min(280, Math.round(estW + 64))); defH = Math.max(72, wrappedLines * 22 + 32); }
+      else if (kind === 'sticky' || kind === 'text') { defW = 230; defH = 110; }
+      else { defW = Math.max(180, Math.min(300, Math.round(estW + 52))); defH = Math.max(76, wrappedLines * 22 + 34 + (subText ? 18 : 0)); }
+      return {
+        raw: n,
+        nodeId,
+        kind,
+        text,
+        subText,
+        w: Math.max(120, numOr(n.w, defW)),
+        h: Math.max(60, numOr(n.h, defH)),
+        idx: i,
+        layer: 0
+      };
+    });
 
-    let defX = 80;
-    let defY = 120;
-    if (mode === 'flow-lr') {
-      defX = 80 + (i % 4) * 320;
-      defY = 120 + Math.floor(i / 4) * 220;
-    } else if (mode === 'flow-tb') {
-      defX = 180 + Math.floor(i / 5) * 340;
-      defY = 80 + (i % 5) * 185;
-    } else {
-      defX = 80 + (i % 3) * 320;
-      defY = 100 + Math.floor(i / 3) * 210;
+  const infoMap = new Map(nodeInfos.map(ni => [ni.nodeId, ni]));
+
+  // Compute topological DAG layers for flow-lr / flow-tb
+  if ((mode === 'flow-lr' || mode === 'flow-tb') && safeEdges.length > 0) {
+    const incoming = new Map(nodeInfos.map(ni => [ni.nodeId, []]));
+    const outgoing = new Map(nodeInfos.map(ni => [ni.nodeId, []]));
+    for (const e of safeEdges) {
+      const f = String(e.from), t = String(e.to);
+      if (infoMap.has(f) && infoMap.has(t) && f !== t) {
+        outgoing.get(f).push(t);
+        incoming.get(t).push(f);
+      }
     }
-    const x = numOr(n.x, defX);
-    const y = numOr(n.y, defY);
-    const text = String(n.text ?? n.title ?? '');
-    const color = typeof n.color === 'string' && n.color.trim() ? n.color.trim() : '#38bdf8';
+    const memo = new Map();
+    const getLayer = (id, stack = new Set()) => {
+      if (memo.has(id)) return memo.get(id);
+      if (stack.has(id)) return 0;
+      stack.add(id);
+      const parents = incoming.get(id) || [];
+      let best = 0;
+      for (const p of parents) {
+        best = Math.max(best, getLayer(p, stack) + 1);
+      }
+      stack.delete(id);
+      memo.set(id, best);
+      return best;
+    };
+    for (const ni of nodeInfos) ni.layer = getLayer(ni.nodeId);
+  } else if (mode === 'flow-lr' || mode === 'flow-tb') {
+    for (const ni of nodeInfos) ni.layer = ni.idx;
+  }
 
-    boxMap.set(nodeId, { x, y, w, h });
+  const boxMap = new Map();
+  if (mode === 'grid') {
+    const cols = 3, colGap = 64, rowGap = 56, startX = 80, startY = 100;
+    const colWidths = [];
+    const rowHeights = [];
+    nodeInfos.forEach((ni, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      colWidths[c] = Math.max(colWidths[c] || 0, ni.w);
+      rowHeights[r] = Math.max(rowHeights[r] || 0, ni.h);
+    });
+    nodeInfos.forEach((ni, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      let gx = startX;
+      for (let cc = 0; cc < c; cc++) gx += colWidths[cc] + colGap;
+      let gy = startY;
+      for (let rr = 0; rr < r; rr++) gy += rowHeights[rr] + rowGap;
+      const x = numOr(ni.raw.x, gx + (colWidths[c] - ni.w) / 2);
+      const y = numOr(ni.raw.y, gy + (rowHeights[r] - ni.h) / 2);
+      boxMap.set(ni.nodeId, { x, y, w: ni.w, h: ni.h, kind: ni.kind });
+    });
+  } else {
+    const layers = new Map();
+    for (const ni of nodeInfos) {
+      if (!layers.has(ni.layer)) layers.set(ni.layer, []);
+      layers.get(ni.layer).push(ni);
+    }
+    const sortedLayerKeys = [...layers.keys()].sort((a, b) => a - b);
+    if (mode === 'flow-lr') {
+      const colGap = 96, rowGap = 48, centerY = 260;
+      let curX = 80;
+      for (const lk of sortedLayerKeys) {
+        const group = layers.get(lk);
+        const maxW = Math.max(...group.map(g => g.w));
+        const totalH = group.reduce((s, g) => s + g.h, 0) + rowGap * Math.max(0, group.length - 1);
+        let curY = Math.round(centerY - totalH / 2);
+        for (const ni of group) {
+          const x = numOr(ni.raw.x, Math.round(curX + (maxW - ni.w) / 2));
+          const y = numOr(ni.raw.y, curY);
+          boxMap.set(ni.nodeId, { x, y, w: ni.w, h: ni.h, kind: ni.kind });
+          curY += ni.h + rowGap;
+        }
+        curX += maxW + colGap;
+      }
+    } else {
+      const colGap = 64, rowGap = 86, centerX = 460;
+      let curY = 80;
+      for (const lk of sortedLayerKeys) {
+        const group = layers.get(lk);
+        const maxH = Math.max(...group.map(g => g.h));
+        const totalW = group.reduce((s, g) => s + g.w, 0) + colGap * Math.max(0, group.length - 1);
+        let curX = Math.round(centerX - totalW / 2);
+        for (const ni of group) {
+          const x = numOr(ni.raw.x, curX);
+          const y = numOr(ni.raw.y, Math.round(curY + (maxH - ni.h) / 2));
+          boxMap.set(ni.nodeId, { x, y, w: ni.w, h: ni.h, kind: ni.kind });
+          curX += ni.w + colGap;
+        }
+        curY += maxH + rowGap;
+      }
+    }
+  }
+
+  for (const ni of nodeInfos) {
+    const n = ni.raw;
+    const box = boxMap.get(ni.nodeId);
+    const { x, y, w, h } = box;
+    const kind = ni.kind;
+    const color = typeof n.color === 'string' && n.color.trim()
+      ? n.color.trim()
+      : (FLOW_KIND_COLORS[kind] || '#60a5fa');
 
     if (kind === 'sticky') {
       out.push({
         id: makeCanvasId(idPrefix, out.length),
         type: 'sticky',
-        x, y, w, text,
+        x, y, w, text: ni.text,
         bg: typeof n.bg === 'string' && n.bg.trim() ? n.bg.trim() : '#fef08a'
       });
     } else if (kind === 'text') {
-      out.push({ id: makeCanvasId(idPrefix, out.length), type: 'text', x, y, w, text });
+      out.push({ id: makeCanvasId(idPrefix, out.length), type: 'text', x, y, w, text: ni.text });
     } else if (kind === 'calc') {
       out.push({
         id: makeCanvasId(idPrefix, out.length),
         type: 'calc',
         x, y, w,
-        expr: String(n.expr ?? text).trim(),
+        expr: String(n.expr ?? n.text ?? '').trim(),
         tex: '',
         raw: ''
       });
     } else {
       const shape = ['rect', 'ellipse', 'diamond'].includes(kind) ? kind : 'rect';
-      out.push({
+      const el = {
         id: makeCanvasId(idPrefix, out.length),
         type: 'shape',
         shape,
+        flowNode: true,
+        radius: shape === 'diamond' ? 10 : 14,
         x, y, w, h,
         color,
-        width: 2.2,
+        width: 2,
         fillColor: n.fillColor || color,
-        fillOpacity: numOr(n.fillOpacity, 0.08)
-      });
-      if (text) {
-        out.push({
-          id: makeCanvasId(idPrefix, out.length),
-          type: 'shape',
-          shape: 'geo_label',
-          x: x + 16,
-          y: y + Math.round(h / 2) - 12,
-          w: w - 32,
-          h: 28,
-          text,
-          subText: n.subText ? String(n.subText) : undefined,
-          color: n.textColor || '#e2e8f0',
-          fontSize: 15,
-          fontWeight: 600
-        });
-      }
+        fillOpacity: numOr(n.fillOpacity, 0.14),
+        text: ni.text,
+        fontSize: 15,
+        fontWeight: 600
+      };
+      if (ni.subText) el.subText = ni.subText;
+      if (typeof n.textColor === 'string' && n.textColor.trim()) el.textColor = n.textColor.trim();
+      out.push(el);
     }
   }
 
-  for (const e of Array.isArray(edges) ? edges : []) {
-    if (!e || typeof e !== 'object') continue;
+  const gap = 6;
+  for (const e of safeEdges) {
     const a = boxMap.get(String(e.from));
     const b = boxMap.get(String(e.to));
     if (!a || !b) {
@@ -1216,41 +1546,33 @@ function compileCanvasGraph(nodes, edges = [], layout = 'flow-lr', warnings = []
     const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
     const dx = bcx - acx, dy = bcy - acy;
     let x1, y1, x2, y2;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      if (dx >= 0) { x1 = a.x + a.w; y1 = acy; x2 = b.x; y2 = bcy; }
-      else { x1 = a.x; y1 = acy; x2 = b.x + b.w; y2 = bcy; }
+    if (mode === 'flow-tb' || (mode !== 'flow-lr' && Math.abs(dy) > Math.abs(dx))) {
+      if (dy >= 0) { x1 = acx; y1 = a.y + a.h + gap; x2 = bcx; y2 = b.y - gap; }
+      else { x1 = acx; y1 = a.y - gap; x2 = bcx; y2 = b.y + b.h + gap; }
     } else {
-      if (dy >= 0) { x1 = acx; y1 = a.y + a.h; x2 = bcx; y2 = b.y; }
-      else { x1 = acx; y1 = a.y; x2 = bcx; y2 = b.y + b.h; }
+      if (dx >= 0) { x1 = a.x + a.w + gap; y1 = acy; x2 = b.x - gap; y2 = bcy; }
+      else { x1 = a.x - gap; y1 = acy; x2 = b.x + b.w + gap; y2 = bcy; }
     }
     const shape = e.style === 'line' ? 'line' : 'arrow';
-    out.push({
+    const curved = Math.abs(x2 - x1) > 12 && Math.abs(y2 - y1) > 12;
+    const edgeEl = {
       id: makeCanvasId(idPrefix, out.length),
       type: 'shape',
       shape,
+      curved,
       x: Math.min(x1, x2),
       y: Math.min(y1, y2),
       w: Math.max(4, Math.abs(x2 - x1)),
       h: Math.max(4, Math.abs(y2 - y1)),
-      x1, y1, x2, y2,
+      x1: Math.round(x1),
+      y1: Math.round(y1),
+      x2: Math.round(x2),
+      y2: Math.round(y2),
       color: typeof e.color === 'string' && e.color.trim() ? e.color.trim() : '#94a3b8',
-      width: 2.2
-    });
-    if (e.label) {
-      out.push({
-        id: makeCanvasId(idPrefix, out.length),
-        type: 'shape',
-        shape: 'geo_label',
-        x: Math.round((x1 + x2) / 2) - 24,
-        y: Math.round((y1 + y2) / 2) - 22,
-        w: 120,
-        h: 22,
-        text: String(e.label),
-        color: e.color || '#cbd5e1',
-        fontSize: 12,
-        fontWeight: 500
-      });
-    }
+      width: 2
+    };
+    if (e.label) edgeEl.label = prettifyCanvasLabel(e.label);
+    out.push(edgeEl);
   }
   return out;
 }
@@ -1371,18 +1693,22 @@ export const VALID_DOC_MODES = new Set(['notebook', 'calc', 'canvas', 'studio'])
 
 export function buildDocumentPayload(input = {}) {
   const mode = VALID_DOC_MODES.has(input.mode) ? input.mode : 'notebook';
+  const lang = input.lang === 'en' ? 'en' : 'zh';
   if (mode === 'calc') {
     const res = buildCalcPayload(input);
-    return { mode, title: String(input.title || 'AI Calc Workbench').trim().slice(0, 80), ...res };
+    const fb = lang === 'en' ? 'AI Calc Workbench' : 'AI 计算台';
+    return { mode, title: String(input.title || fb).trim().slice(0, 80), ...res };
   }
   if (mode === 'canvas') {
     const res = buildCanvasPayload(input);
-    return { mode, title: String(input.title || 'AI Canvas Diagram').trim().slice(0, 80), ...res };
+    const fb = lang === 'en' ? 'AI Canvas Diagram' : 'AI 演草板';
+    return { mode, title: String(input.title || fb).trim().slice(0, 80), ...res };
   }
   if (mode === 'studio') {
     const warnings = [];
-    const title = String(input.title || 'AI MaStudio Workspace').trim().slice(0, 80);
-    const nbRes = buildNotebookPayload(input.notebook && typeof input.notebook === 'object' ? { title, ...input.notebook } : { title });
+    const fb = lang === 'en' ? 'AI MaStudio Workspace' : 'AI 工作区';
+    const title = String(input.title || fb).trim().slice(0, 80);
+    const nbRes = buildNotebookPayload(input.notebook && typeof input.notebook === 'object' ? { lang, title, ...input.notebook } : { lang, title });
     const calcRes = buildCalcPayload(input.calc && typeof input.calc === 'object' ? input.calc : {});
     const cvRes = buildCanvasPayload(input.canvas && typeof input.canvas === 'object' ? input.canvas : {});
     warnings.push(...nbRes.warnings, ...calcRes.warnings, ...cvRes.warnings);
@@ -1390,10 +1716,10 @@ export function buildDocumentPayload(input = {}) {
     const allowedActive = new Set(['calc', 'notebook', 'canvas']);
     let activeMode = allowedActive.has(input.activeMode) ? input.activeMode : '';
     if (!activeMode) {
-      if (input.notebook) activeMode = 'notebook';
-      else if (input.calc) activeMode = 'calc';
+      if (input.calc) activeMode = 'calc';
+      else if (input.notebook) activeMode = 'notebook';
       else if (input.canvas) activeMode = 'canvas';
-      else activeMode = 'notebook';
+      else activeMode = 'calc';
     }
     const payload = {
       studioVersion: 1,
@@ -1415,7 +1741,7 @@ export function buildDocumentPayload(input = {}) {
       }
     };
   }
-  const res = buildNotebookPayload(input);
+  const res = buildNotebookPayload({ ...input, lang });
   return { mode: 'notebook', title: res.payload.title, ...res };
 }
 

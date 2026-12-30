@@ -15,10 +15,20 @@ If `MASTUDIO_API_KEY` is set, pass `Authorization: Bearer <key>` or `X-API-Key: 
 
 ## Layout & Formula Rules
 
-1. **LaTeX**: `$...$` inline, `$$...$$` display (`\(...\)` / `\[...\]` auto-normalized).
-2. **Spacing**: Space between digits and CJK text (e.g. `5 分钟`, `3 个步骤`).
-3. **Slides (`演示模式`)**: Split with `---` or `{ "type": "pagebreak", "label": "..." }`. Keep each slide under 6 blocks / ~1400 chars.
-4. **Canvas**: Prefer `nodes` + `edges` with `layout: "flow-lr" | "flow-tb" | "grid"` so coordinates never overlap.
+1. **LaTeX**: `$...$` inline, `$$...$$` display (`\(...\)` / `\[...\]` auto-normalized). Chemistry `\ce{H2O}` and units `\pu{9.8 m/s^2}` are natively supported via KaTeX `mhchem`.
+2. **Currency**: Escape literal dollar signs in economics/accounting text as `\$100` so they are never treated as math delimiters.
+3. **Notebook Wrapper**: Wrap full Markdown decks in a **4-backtick** ```` ````markdown ```` fence so inner ```` ```calc ```` 3-backtick blocks never break copying.
+4. **Spacing**: Space between digits and CJK text (e.g. `5 分钟`, `3 个步骤`).
+5. **Slides (`演示模式`)**: Split with `---` or `{ "type": "pagebreak", "label": "..." }`. Keep each slide under 6 blocks / ~1400 chars.
+6. **Canvas**: Prefer `nodes` + `edges` with `layout: "flow-lr" | "flow-tb" | "grid"` so topological DAG layering aligns nodes cleanly without overlap.
+
+## All-Discipline CAS Cheatsheet
+
+- **Math & Stats**: `diff(...)`, `integrate(...)`, `limit(...)`, `taylor(...)`, `ode(...)`, `rref(...)`, `eigs(...)`, `lm([x...],[y...])`, `summary([...])`
+- **Physics**: `kinematics("v0=0, a=9.8, t=3")`, `projectile(25, 45)`, `dampedSHM(m, c, k, x0, v0)`, `rlc(R, L, C, f)`, `idealGas("n=1, T=300, V=0.025")`, `bohr(n1, n2)`, `unitConvert(100, "km/h", "m/s")`
+- **Chemistry**: `molarMass("CuSO4*5H2O")`, `balance("KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2")`, `pH(0.1, 1.8e-5)`, `titration(0.1, 25, 0.1, 1.8e-5)`, `gibbs(-92.2, -198.7, 298.15)`, `nernst(1.10, 2, 0.01)`, `vsepr("SF4")`
+- **Economics**: `equilibrium(100 - 2*Q, 20 + 2*Q, 10)`, `elasticity(P1, Q1, P2, Q2)`, `profitMax(Pd, TC)`, `islm(...)`, `solow(s, n, delta, alpha)`, `nashEq(A, B)`, `cournot(a, b, c1, c2)`, `gini([...])`
+- **Accounting & Finance**: `pv(r, n, pmt)`, `fv(...)`, `pmt(...)`, `npv(r, [cfs])`, `irr([cfs])`, `loan(P, r, yrs)`, `depreciation(cost, salvage, life, "all")`, `inventoryCost(batches, sold)`, `breakeven(FC, P, VC)`, `dupont(NI, Rev, Assets, Eq)`, `wacc(E, D, Re, Rd, tax)`, `trialBalance([...])`, `bondPrice(...)`, `blackScholes(S, K, T, r, sigma)`
 
 ## Mode Payloads (`POST /api/v1/docs`)
 
