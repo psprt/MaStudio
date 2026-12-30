@@ -1592,8 +1592,8 @@ export function computeCanvasStats(payload) {
 
 export function buildCanvasPayload(input = {}) {
   const warnings = [];
-  const theme = VALID_CANVAS_THEMES.has(input.theme) ? input.theme : 'auto';
-  const bgPattern = VALID_CANVAS_BG.has(input.bgPattern) ? input.bgPattern : 'dot';
+  const hasTheme = VALID_CANVAS_THEMES.has(input.theme);
+  const hasBg = VALID_CANVAS_BG.has(input.bgPattern);
 
   const elements = [];
   if (Array.isArray(input.nodes) && input.nodes.length > 0) {
@@ -1603,18 +1603,21 @@ export function buildCanvasPayload(input = {}) {
     elements.push(...compileCanvasElements(input.elements, warnings, elements.length));
   }
 
+  const canvasObj = {
+    id: 'default_canvas',
+    tx: 0,
+    ty: 0,
+    scale: 1,
+    isDemo: false,
+    elements
+  };
+  if (hasTheme) canvasObj.theme = input.theme;
+  if (hasBg) canvasObj.bgPattern = input.bgPattern;
+  if (!hasTheme || !hasBg) canvasObj.preserveAppearance = true;
+
   const payload = {
     mode: 'canvas',
-    canvas: {
-      id: 'default_canvas',
-      theme,
-      bgPattern,
-      tx: 0,
-      ty: 0,
-      scale: 1,
-      isDemo: false,
-      elements
-    },
+    canvas: canvasObj,
     images: {}
   };
   return { payload, warnings, stats: computeCanvasStats(payload) };
