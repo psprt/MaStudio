@@ -146,7 +146,7 @@ function renderInlineSafe(rawText) {
     }
     // Bare LaTeX display environments \begin{align*}...\end{align*}
     if (ch === '\\' && src.startsWith('\\begin{', i)) {
-      const envM = src.slice(i).match(DOC_MATH_ENV_RE);
+      const envM = src.slice(i, i + 32).match(DOC_MATH_ENV_RE);
       if (envM) {
         const endTag = `\\end{${envM[1]}}`;
         const endIdx = src.indexOf(endTag, i + envM[0].length);
